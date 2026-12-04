@@ -1,0 +1,12 @@
+# Results (v1) — test set n=50 (+10 adversarial)
+
+All numbers from `eval/score.py`. Quality vs two references: DeepSeek gold (the student's teacher) / Fable gold.
+
+| model | schema-valid % | checks pass % | req F1 (DS / Fable) | con F1 (DS / Fable) | halluc./call | adv. req F1 | p50 / p95 s | $ / 1k calls |
+|---|---|---|---|---|---|---|---|---|
+| claude-fable-5-2 (medium) | 100 | 98 | 0.869 / 0.892 | 0.696 / 0.765 | 0.00 | 0.918 | 96 / 96 (n=1) | 205.15 (list 410.29) |
+| claude-sonnet-5-5 (high) | 98 | 94 | 0.867 / 0.864 | 0.694 / 0.719 | 0.00 | 0.906 | 90 / 90 (n=1) | 72.79 (list 145.59) |
+| claude-haiku-5-5 (high) | 86 | 68 | 0.792 / 0.791 | 0.573 / 0.578 | 0.00 | 0.906 | 105 / 118 (n=2) | 6.20 (list 12.40) |
+
+Notes: Claude $ at Message Batches price (list = 2x). Student $ = GPU $/h x measured batch throughput.
+Claude latency = sequential API calls incl. network; student latency = single-stream on the GPU, no network.

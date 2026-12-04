@@ -6,3 +6,4 @@ __pycache__/
 checkpoints/
 data/raw_cache/
 .playwright-mcp/
+build/

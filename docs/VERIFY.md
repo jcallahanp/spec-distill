@@ -51,3 +51,5 @@ Research done read-only by a Claude Code subagent. Model names and prices in PLA
 - Student: Qwen3 8B (`Qwen/Qwen3-8B`, `Qwen3ForCausalLM`, CMI-supported); stretch Qwen3 4B.
 - Claude benchmark: Anthropic API.
 - AWS dropped (John, 2026-12-04): account on free plan / registration incomplete, so no IAM, Ergo or Bedrock CMI. Student is served with vLLM inside an HF Job; latency there is GPU-local (no network hop) — noted as a caveat next to the API latencies. Qwen3 8B stays (no CMI constraint now, but switching back would cost nothing; keep it for stability).
+- Claude baseline settings (2026-12-04): same prompt as all models (eval/prompt.py), no structured-output constraint, max_tokens 32000. Effort: Haiku 5.5 and Sonnet 5.5 `high`; Fable 5.2 `medium` (probe on s0001: high $0.82 / 19k out vs medium $0.53 / 12k out, same check pass and F1 ±0.05; cost of high on 60 calls would crowd out GPU budget). Quality/cost from Message Batches (50% price, reported $/1k at batch price AND list price); latency from 5 sequential real-time calls per model.
+- GPU jobs: John approved up to $15 total on HF credit (2026-12-04), A100 $2.50/h.

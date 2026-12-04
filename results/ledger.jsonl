@@ -1330,3 +1330,14 @@
 {"ts": "2026-12-04T19:53:22Z", "usd": 0.0094, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 3752, "tokens_out": 18023}
 {"ts": "2026-12-04T19:53:33Z", "usd": 0.00797, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 3836, "tokens_out": 26202}
 {"ts": "2026-12-04T19:58:11Z", "usd": 0.008043, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 4471, "tokens_out": 29042}
+{"ts": "2026-12-04T20:01:09Z", "usd": 0.013121, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-haiku-5-5 test realtime s0001", "tokens_in": 6013, "tokens_out": 25040}
+{"ts": "2026-12-04T20:02:41Z", "usd": 0.164676, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-sonnet-5-5 test realtime s0001", "tokens_in": 6013, "tokens_out": 15265}
+{"ts": "2026-12-04T20:05:27Z", "usd": 0.817344, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-fable-5-2 test realtime s0001", "tokens_in": 6013, "tokens_out": 19231}
+{"ts": "2026-12-04T20:07:23Z", "usd": 0.527944, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-fable-5-2 test realtime s0001", "tokens_in": 6013, "tokens_out": 11996}
+{"ts": "2026-12-04T20:09:44Z", "usd": 0.428265, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-sonnet-5-5 adversarial batch msgbatch_01BXpbX58FVMJ1ajbWGM3PgJ"}
+{"ts": "2026-12-04T20:09:47Z", "usd": 0.016636, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-haiku-5-5 test realtime s0006", "tokens_in": 6355, "tokens_out": 32000}
+{"ts": "2026-12-04T20:10:14Z", "usd": 0.0368, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-haiku-5-5 adversarial batch msgbatch_01W18rmMNyS9jj7qxSgB1WbH"}
+{"ts": "2026-12-04T20:11:14Z", "usd": 1.27802, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-fable-5-2 adversarial batch msgbatch_01342vEqZGdDKExGpJTUYAkY"}
+{"ts": "2026-12-04T20:11:15Z", "usd": 0.309909, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-haiku-5-5 test batch msgbatch_01LG8NV5j45mhDa6pjbJ4f9C"}
+{"ts": "2026-12-04T20:11:15Z", "usd": 10.257252, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-fable-5-2 test batch msgbatch_01Ev7ohZSgov4R19GthD3YUk"}
+{"ts": "2026-12-04T20:11:15Z", "usd": 3.639733, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-sonnet-5-5 test batch msgbatch_01B64oAneA3kGKyjX5kXJCrj"}

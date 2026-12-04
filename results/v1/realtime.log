@@ -1,0 +1,32 @@
+claude-haiku-5-5 s0006 118.4s $0.0166 out=32000 max_tokens
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/john/projects/spec-distill/eval/run_claude.py", line 98, in <module>
+    if __name__ == "__main__":
+            ^^^^^^^^^^^^^^^^^^
+  File "/home/john/projects/spec-distill/eval/run_claude.py", line 59, in realtime
+    m = s.get_final_message()
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py", line 104, in get_final_message
+    self.until_done()
+    ~~~~~~~~~~~~~~~^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py", line 131, in until_done
+    consume_sync_iterator(self)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/_utils/_streams.py", line 6, in consume_sync_iterator
+    for _ in iterator:
+             ^^^^^^^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py", line 78, in __iter__
+    for item in self._iterator:
+                ^^^^^^^^^^^^^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/lib/streaming/_messages.py", line 142, in __stream__
+    for sse_event in self._raw_stream:
+                     ^^^^^^^^^^^^^^^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/_streaming.py", line 67, in __iter__
+    for item in self._iterator:
+                ^^^^^^^^^^^^^^
+  File "/home/john/projects/spec-distill/.venv/lib/python3.14/site-packages/anthropic/_streaming.py", line 110, in __stream__
+    raise self._client._make_status_error(
+    ...<3 lines>...
+    )
+anthropic.APIStatusError: Your credit balance is too low to access the Anthropic API. Please go to Plans & Billing to upgrade or purchase credits. (request_id: req_011ChhHuW7F9cmvB4Nd9QvMZ, path: /v1/messages, type: invalid_request_error)
