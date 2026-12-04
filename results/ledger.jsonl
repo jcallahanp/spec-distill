@@ -1,3 +1,16 @@
 {"ts": "2026-12-04T17:33:01Z", "usd": 4e-06, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-haiku-5-5", "tokens_in": 18, "tokens_out": 4}
 {"ts": "2026-12-04T17:33:02Z", "usd": 7.6e-05, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-sonnet-5-5", "tokens_in": 18, "tokens_out": 4}
 {"ts": "2026-12-04T17:33:05Z", "usd": 0.000304, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-fable-5-2", "tokens_in": 18, "tokens_out": 4}
+{"ts": "2026-12-04T17:51:33Z", "usd": 1.4e-05, "provider": "openrouter", "step": "chunk1-smoke", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 37, "tokens_out": 13}
+{"ts": "2026-12-04T17:52:02Z", "usd": 0.005511, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 837, "tokens_out": 4715}
+{"ts": "2026-12-04T17:52:10Z", "usd": 0.009353, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 794, "tokens_out": 8000}
+{"ts": "2026-12-04T17:52:17Z", "usd": 0.003418, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 772, "tokens_out": 6651}
+{"ts": "2026-12-04T17:52:21Z", "usd": 0.004093, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 778, "tokens_out": 8000}
+{"ts": "2026-12-04T17:52:34Z", "usd": 0.004126, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 792, "tokens_out": 6678}
+{"ts": "2026-12-04T17:53:36Z", "usd": 0.001499, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 772, "tokens_out": 4805}
+{"ts": "2026-12-04T17:53:40Z", "usd": 0.002554, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 792, "tokens_out": 4822}
+{"ts": "2026-12-04T17:54:26Z", "usd": 0.003539, "provider": "openrouter", "step": "chunk3-transcripts", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 792, "tokens_out": 7174}
+{"ts": "2026-12-04T18:11:50Z", "usd": 0.005729, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 3654, "tokens_out": 8003}
+{"ts": "2026-12-04T18:11:59Z", "usd": 0.002508, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 6919, "tokens_out": 3356}
+{"ts": "2026-12-04T18:12:50Z", "usd": 0.021216, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 4342, "tokens_out": 23170}
+{"ts": "2026-12-04T18:13:11Z", "usd": 0.005146, "provider": "openrouter", "step": "chunk4-labels", "note": "deepseek/deepseek-v4.1-flash-1017", "tokens_in": 10404, "tokens_out": 5976}

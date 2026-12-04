@@ -45,21 +45,37 @@ def label_system():
             "(no markdown fences, no commentary):\n" + SCHEMA_TXT)
 
 
-def chat(messages, step, max_tokens=16000, json_mode=False, temperature=0.8):
-    """One cached call. Returns (text, usd)."""
-    body = {"model": MODEL, "messages": messages, "max_tokens": max_tokens, "temperature": temperature}
+class Truncated(Exception):
+    pass
+
+
+def chat(messages, step, max_tokens=24000, json_mode=False, temperature=0.8, attempt=0):
+    """One cached call. Returns (text, usd). Raises Truncated if the model hit max_tokens."""
+    body = {"model": MODEL, "messages": messages, "max_tokens": max_tokens, "temperature": temperature,
+            "reasoning": {"effort": "low"}}
+    if attempt:
+        body["seed"] = attempt
     if json_mode:
         body["response_format"] = {"type": "json_object"}
     h = hashlib.sha256(json.dumps(body, sort_keys=True).encode()).hexdigest()
     cp = CACHE / f"{h}.json"
     if cp.exists():
-        return json.loads(cp.read_text())["text"], 0.0
+        d = json.loads(cp.read_text())
+        if d.get("finish") == "length":
+            raise Truncated(h)
+        return d["text"], 0.0
     budget.require(0.05)
     for attempt in range(5):
         try:
-            r = client().chat.completions.create(**body, extra_body={"usage": {"include": True}})
+            extra = {"usage": {"include": True}, "reasoning": body["reasoning"]}
+            if "seed" in body:
+                extra["seed"] = body["seed"]
+            r = client().chat.completions.create(**{k: v for k, v in body.items() if k not in ("reasoning", "seed")},
+                                                 extra_body=extra)
             break
         except Exception as e:  # network / 429 / 5xx
+            if getattr(e, "status_code", None) == 402 and "add credits" in str(e):
+                raise SystemExit("OpenRouter: out of credits (402). Top up, then rerun; finished work is kept.")
             if attempt == 4:
                 raise
             time.sleep(5 * (attempt + 1))
@@ -71,7 +87,37 @@ def chat(messages, step, max_tokens=16000, json_mode=False, temperature=0.8):
         budget.log(usd, "openrouter", step, MODEL, tokens_in=u.prompt_tokens, tokens_out=u.completion_tokens)
         CACHE.mkdir(parents=True, exist_ok=True)
         cp.write_text(json.dumps({"text": text, "usd": usd, "finish": r.choices[0].finish_reason}))
+    if r.choices[0].finish_reason == "length":
+        raise Truncated(h)
     return text, usd
+
+
+LINE_RE = __import__("re").compile(r"^\[(\d{2}):(\d{2}):(\d{2})\] ([^:]+): \S")
+
+
+def transcript_problems(text, sc):
+    """Deterministic format checks on a generated transcript."""
+    lines = [l for l in text.strip().splitlines() if l.strip()]
+    probs = []
+    if len(lines) < 4 or not lines[0].startswith("# SYNTHETIC CALL"):
+        return ["missing header"]
+    names = {p["name"] for p in sc["participants"]["customer"]} | {sc["participants"]["vendor"]["name"]}
+    last, turns, speakers = -1, 0, set()
+    for l in lines[3:]:
+        m = LINE_RE.match(l)
+        if not m:
+            probs.append(f"bad line: {l[:60]}")
+            continue
+        t = int(m[1]) * 3600 + int(m[2]) * 60 + int(m[3])
+        if t <= last:
+            probs.append(f"timestamp not increasing at {l[:12]}")
+        last, turns = t, turns + 1
+        speakers.add(m[4].strip())
+    if speakers - names:
+        probs.append(f"unknown speakers {sorted(speakers - names)}")
+    if abs(turns - sc["turns"]) > max(6, sc["turns"] // 4):
+        probs.append(f"{turns} turns, wanted {sc['turns']}")
+    return probs
 
 
 def write_transcript(sc):
@@ -80,9 +126,16 @@ def write_transcript(sc):
     spec["messiness"] = f"{sc['messiness']}: {sc['messiness_desc']}"
     spec["start_timestamp"] = f"00:00:{sc['start_offset_s']:02d}"
     prompt = TRANSCRIPT_TXT.replace("{scenario}", json.dumps(spec, indent=1))
-    text, _ = chat([{"role": "user", "content": prompt}], "chunk3-transcripts", max_tokens=8000, temperature=1.0)
-    return {"id": sc["scenario_id"], "scenario": sc, "transcript": text.strip() + "\n",
-            "provenance": {"author_model": MODEL, "prompt_id": PROMPT_IDS["transcript"]}}
+    for attempt in range(4):
+        try:
+            text, _ = chat([{"role": "user", "content": prompt}], "chunk3-transcripts", temperature=1.0, attempt=attempt)
+        except Truncated:
+            continue
+        probs = transcript_problems(text, sc)
+        if not probs:
+            return {"id": sc["scenario_id"], "scenario": sc, "transcript": text.strip() + "\n", "attempts": attempt + 1,
+                    "provenance": {"author_model": MODEL, "prompt_id": PROMPT_IDS["transcript"]}}
+    raise RuntimeError(f"no valid transcript after 4 attempts: {probs if 'probs' in dir() else 'truncated'}")
 
 
 def strip_fences(t):
@@ -97,7 +150,11 @@ def write_label(rec, tries=3):
             {"role": "user", "content": "Transcript (call 1):\n\n" + rec["transcript"]}]
     fails, label = ["no attempt"], None
     for i in range(tries):
-        text, _ = chat(msgs, "chunk4-labels", max_tokens=16000, json_mode=True, temperature=0.2 if i == 0 else 0.6)
+        try:
+            text, _ = chat(msgs, "chunk4-labels", json_mode=True, temperature=0.2 if i == 0 else 0.6)
+        except Truncated:
+            fails = ["truncated"]
+            continue
         try:
             label = json.loads(strip_fences(text))
             fails = check(label, rec["transcript"])
