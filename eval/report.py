@@ -50,13 +50,13 @@ def main(d):
         files[(model, setting)][(split, mode)] = jl(p)
     out = {}
     for (model, setting), f in files.items():
-        q = f.get(("test", "batch")) or f.get(("test", "gpu"))
+        q = f.get(("test", "batch")) or f.get(("test", "gpu")) or f.get(("test", "api"))
         if not q:
             continue
         r = {"model": model, "setting": setting, "n_test": len(q)}
         r["vs_deepseek"] = score(q, ds, tr)
         r["vs_fable"] = score(q, fb, tr)
-        adv = f.get(("adversarial", "batch")) or f.get(("adversarial", "gpu"))
+        adv = f.get(("adversarial", "batch")) or f.get(("adversarial", "gpu")) or f.get(("adversarial", "api"))
         if adv:
             r["adversarial"] = score(adv, adv_g, adv_t)
         lat_rows = f.get(("test", "realtime")) or [x for x in q if x.get("latency_s") is not None]
