@@ -44,3 +44,9 @@
 - Dev loss 0.470 → 0.274 (monotone at every eval). Token accuracy 0.896 → 0.920.
 - Pushed PRIVATE: `jcallahanp/spec-distill-qwen3-8b-lora` (adapter + train_log.json), `jcallahanp/spec-distill-qwen3-8b-merged`.
 - Spend $29.32. Next: chunk 8, fine-tuned eval on HF Jobs (running).
+
+## 2026-12-04 — Chunk 8: fine-tuned eval ✅
+- Merged v1 on A100 via vLLM (27 min, $1.13): `results/v2/table.md`. Base → fine-tuned: schema-valid 56→72%, checks pass 2→32% (call-to-spec checks 2→28%), req F1 vs Fable 0.586→0.703, con F1 0.435→0.486, hallucinated quotes/call 0.96→0.14, adversarial req F1 0.796→0.826. $/1k calls $4.73 (529 calls/h batched on A100 at $2.50/h).
+- Still below Haiku 5.5 (req F1 0.79). 9/50 outputs hit the 12k output cap (long, mostly not loops; train labels reach ~11.7k tokens). Check failures are mostly topic_coverage↔open_question bookkeeping.
+- No Bedrock import (AWS dropped), so nothing to delete. HF job finished (verified COMPLETED).
+- Spend $30.45. Next: chunk 9 error analysis (Fable subagent, Max plan) → targeted DeepSeek data → retrain.

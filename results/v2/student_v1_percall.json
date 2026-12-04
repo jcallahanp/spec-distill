@@ -1,0 +1,1222 @@
+[
+ {
+  "id": "s0001",
+  "finish": "stop",
+  "tokens_out": 6774,
+  "traits": [
+   "vague_numbers",
+   "phased_scope",
+   "vendor_suggestion"
+  ],
+  "industry": "distribution",
+  "pair": "edi_sap",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 20,
+  "req_pred": 32,
+  "req_gold": 29,
+  "con_tp": 6,
+  "con_pred": 7,
+  "con_gold": 8,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0006",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "vague_numbers",
+   "conflicting_speakers",
+   "vendor_suggestion"
+  ],
+  "industry": "saas",
+  "pair": "bamboohr_okta",
+  "length": "long",
+  "messiness": "natural",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 16,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 8,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0041",
+  "finish": "stop",
+  "tokens_out": 7262,
+  "traits": [
+   "small_talk_numbers",
+   "many_participants",
+   "words_for_numbers",
+   "changed_mind"
+  ],
+  "industry": "financial",
+  "pair": "salesforce_netsuite",
+  "length": "long",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 26,
+  "req_pred": 35,
+  "req_gold": 30,
+  "con_tp": 2,
+  "con_pred": 6,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0044",
+  "finish": "stop",
+  "tokens_out": 6118,
+  "traits": [
+   "vague_numbers",
+   "changed_mind",
+   "nonnative_jargon",
+   "phased_scope"
+  ],
+  "industry": "manufacturing",
+  "pair": "salesforce_netsuite",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 22,
+  "req_pred": 26,
+  "req_gold": 24,
+  "con_tp": 2,
+  "con_pred": 10,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0056",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "explicit_no",
+   "missing_topics"
+  ],
+  "industry": "healthcare",
+  "pair": "epic_datalake",
+  "length": "long",
+  "messiness": "natural",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 31,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0058",
+  "finish": "stop",
+  "tokens_out": 3339,
+  "traits": [
+   "vague_numbers",
+   "missing_topics"
+  ],
+  "industry": "higher_ed",
+  "pair": "banner_canvas",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 13,
+  "req_pred": 13,
+  "req_gold": 22,
+  "con_tp": 1,
+  "con_pred": 2,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0062",
+  "finish": "stop",
+  "tokens_out": 3609,
+  "traits": [
+   "small_talk_numbers",
+   "conflicting_speakers",
+   "missing_topics",
+   "vague_numbers"
+  ],
+  "industry": "retail",
+  "pair": "salesforce_netsuite",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', ",
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', ",
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', "
+  ],
+  "check_fails": [],
+  "req_tp": 5,
+  "req_pred": 14,
+  "req_gold": 6,
+  "con_tp": 1,
+  "con_pred": 4,
+  "con_gold": 1,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0123",
+  "finish": "stop",
+  "tokens_out": 4005,
+  "traits": [
+   "words_for_numbers",
+   "many_participants",
+   "missing_topics"
+  ],
+  "industry": "healthcare",
+  "pair": "workday_adp",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.error_handling is partial but no open question has topic \"error_handling\"",
+   "topic_coverage.compliance is missing but no open question has topic \"compliance\""
+  ],
+  "req_tp": 8,
+  "req_pred": 15,
+  "req_gold": 14,
+  "con_tp": 3,
+  "con_pred": 4,
+  "con_gold": 8,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0126",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "nonnative_jargon",
+   "phased_scope"
+  ],
+  "industry": "logistics",
+  "pair": "servicenow_jira",
+  "length": "medium",
+  "messiness": "messy",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 21,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 12,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0135",
+  "finish": "stop",
+  "tokens_out": 3708,
+  "traits": [
+   "vague_numbers",
+   "words_for_numbers",
+   "small_talk_numbers"
+  ],
+  "industry": "hospitality",
+  "pair": "opera_snowflake",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 11,
+  "req_pred": 15,
+  "req_gold": 15,
+  "con_tp": 3,
+  "con_pred": 4,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0146",
+  "finish": "stop",
+  "tokens_out": 6145,
+  "traits": [
+   "nonnative_jargon",
+   "small_talk_numbers",
+   "explicit_no",
+   "phased_scope"
+  ],
+  "industry": "retail",
+  "pair": "hubspot_quickbooks",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 25,
+  "req_pred": 27,
+  "req_gold": 30,
+  "con_tp": 4,
+  "con_pred": 4,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0151",
+  "finish": "stop",
+  "tokens_out": 5542,
+  "traits": [
+   "words_for_numbers",
+   "vendor_suggestion"
+  ],
+  "industry": "distribution",
+  "pair": "dynamics_salesforce",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "R-CMP-2: quote not found in call 1 transcript: \"We need an audit trail for who changed what\""
+  ],
+  "req_tp": 22,
+  "req_pred": 26,
+  "req_gold": 28,
+  "con_tp": 2,
+  "con_pred": 5,
+  "con_gold": 2,
+  "hallucinated": 1
+ },
+ {
+  "id": "s0162",
+  "finish": "stop",
+  "tokens_out": 3101,
+  "traits": [
+   "changed_mind",
+   "vague_numbers",
+   "vendor_suggestion"
+  ],
+  "industry": "financial",
+  "pair": "workday_adp",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.success_criteria is partial but no open question has topic \"success_criteria\""
+  ],
+  "req_tp": 10,
+  "req_pred": 10,
+  "req_gold": 17,
+  "con_tp": 1,
+  "con_pred": 3,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0165",
+  "finish": "stop",
+  "tokens_out": 3833,
+  "traits": [
+   "phased_scope",
+   "explicit_no",
+   "compliance_heavy",
+   "words_for_numbers"
+  ],
+  "industry": "public_sector",
+  "pair": "coupa_sap",
+  "length": "medium",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 12,
+  "req_pred": 13,
+  "req_gold": 15,
+  "con_tp": 2,
+  "con_pred": 4,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0178",
+  "finish": "stop",
+  "tokens_out": 3752,
+  "traits": [
+   "small_talk_numbers",
+   "vendor_suggestion"
+  ],
+  "industry": "public_sector",
+  "pair": "coupa_sap",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.data is partial but no open question has topic \"data\""
+  ],
+  "req_tp": 11,
+  "req_pred": 15,
+  "req_gold": 11,
+  "con_tp": 2,
+  "con_pred": 5,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0181",
+  "finish": "stop",
+  "tokens_out": 5495,
+  "traits": [
+   "conflicting_speakers"
+  ],
+  "industry": "hospitality",
+  "pair": "servicenow_jira",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 20,
+  "req_pred": 21,
+  "req_gold": 24,
+  "con_tp": 2,
+  "con_pred": 5,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0198",
+  "finish": "stop",
+  "tokens_out": 4251,
+  "traits": [
+   "explicit_no",
+   "words_for_numbers",
+   "small_talk_numbers"
+  ],
+  "industry": "higher_ed",
+  "pair": "bamboohr_okta",
+  "length": "long",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.error_handling is partial but no open question has topic \"error_handling\""
+  ],
+  "req_tp": 10,
+  "req_pred": 16,
+  "req_gold": 16,
+  "con_tp": 4,
+  "con_pred": 6,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0222",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "compliance_heavy"
+  ],
+  "industry": "manufacturing",
+  "pair": "coupa_sap",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 30,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 7,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0226",
+  "finish": "stop",
+  "tokens_out": 4984,
+  "traits": [
+   "vendor_suggestion",
+   "nonnative_jargon",
+   "explicit_no"
+  ],
+  "industry": "hospitality",
+  "pair": "opera_snowflake",
+  "length": "medium",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 16,
+  "req_pred": 23,
+  "req_gold": 20,
+  "con_tp": 3,
+  "con_pred": 5,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0247",
+  "finish": "stop",
+  "tokens_out": 5195,
+  "traits": [
+   "conflicting_speakers",
+   "small_talk_numbers",
+   "changed_mind",
+   "many_participants"
+  ],
+  "industry": "nonprofit",
+  "pair": "salesforce_netsuite",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.latency_sla is partial but no open question has topic \"latency_sla\""
+  ],
+  "req_tp": 16,
+  "req_pred": 23,
+  "req_gold": 17,
+  "con_tp": 3,
+  "con_pred": 4,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0256",
+  "finish": "stop",
+  "tokens_out": 4905,
+  "traits": [
+   "phased_scope",
+   "vague_numbers",
+   "words_for_numbers"
+  ],
+  "industry": "healthcare",
+  "pair": "epic_datalake",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', ",
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', ",
+   "'timeline' is not one of ['systems', 'data', 'volume', 'latency_sla', 'auth_security', 'error_handling', 'compliance', 'users_workflow', 'reporting', "
+  ],
+  "check_fails": [],
+  "req_tp": 22,
+  "req_pred": 24,
+  "req_gold": 23,
+  "con_tp": 4,
+  "con_pred": 4,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0257",
+  "finish": "stop",
+  "tokens_out": 6241,
+  "traits": [
+   "compliance_heavy",
+   "nonnative_jargon",
+   "explicit_no",
+   "vendor_suggestion"
+  ],
+  "industry": "manufacturing",
+  "pair": "magento_sap_b1",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.success_criteria is partial but no open question has topic \"success_criteria\""
+  ],
+  "req_tp": 21,
+  "req_pred": 34,
+  "req_gold": 23,
+  "con_tp": 3,
+  "con_pred": 3,
+  "con_gold": 7,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0263",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "nonnative_jargon",
+   "small_talk_numbers",
+   "many_participants"
+  ],
+  "industry": "public_sector",
+  "pair": "sftp_oracle",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 26,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0266",
+  "finish": "stop",
+  "tokens_out": 5879,
+  "traits": [
+   "nonnative_jargon",
+   "small_talk_numbers"
+  ],
+  "industry": "financial",
+  "pair": "sftp_oracle",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [
+   "'topic' is a required property"
+  ],
+  "check_fails": [],
+  "req_tp": 19,
+  "req_pred": 25,
+  "req_gold": 19,
+  "con_tp": 3,
+  "con_pred": 4,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0271",
+  "finish": "stop",
+  "tokens_out": 3022,
+  "traits": [
+   "explicit_no",
+   "missing_topics"
+  ],
+  "industry": "distribution",
+  "pair": "shopify_netsuite",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 11,
+  "req_pred": 12,
+  "req_gold": 11,
+  "con_tp": 2,
+  "con_pred": 2,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0272",
+  "finish": "stop",
+  "tokens_out": 5005,
+  "traits": [
+   "vague_numbers",
+   "vendor_suggestion",
+   "compliance_heavy"
+  ],
+  "industry": "financial",
+  "pair": "hubspot_quickbooks",
+  "length": "medium",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 16,
+  "req_pred": 22,
+  "req_gold": 21,
+  "con_tp": 1,
+  "con_pred": 6,
+  "con_gold": 1,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0285",
+  "finish": "stop",
+  "tokens_out": 5343,
+  "traits": [
+   "changed_mind",
+   "compliance_heavy",
+   "vague_numbers"
+  ],
+  "industry": "retail",
+  "pair": "workday_adp",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "C-6: quote too short to verify: \"Yes, SOX.\"",
+   "topic_coverage.auth_security is partial but no open question has topic \"auth_security\"",
+   "topic_coverage.timeline is partial but no open question has topic \"timeline\""
+  ],
+  "req_tp": 18,
+  "req_pred": 22,
+  "req_gold": 20,
+  "con_tp": 4,
+  "con_pred": 8,
+  "con_gold": 5,
+  "hallucinated": 1
+ },
+ {
+  "id": "s0287",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "words_for_numbers",
+   "explicit_no"
+  ],
+  "industry": "distribution",
+  "pair": "dynamics_salesforce",
+  "length": "long",
+  "messiness": "messy",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 33,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0288",
+  "finish": "stop",
+  "tokens_out": 3248,
+  "traits": [
+   "compliance_heavy",
+   "phased_scope",
+   "vague_numbers"
+  ],
+  "industry": "public_sector",
+  "pair": "workday_adp",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.volume: unknown requirement R-VOL-1",
+   "topic_coverage.latency_sla is missing but no open question has topic \"latency_sla\""
+  ],
+  "req_tp": 10,
+  "req_pred": 11,
+  "req_gold": 16,
+  "con_tp": 3,
+  "con_pred": 5,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0294",
+  "finish": "stop",
+  "tokens_out": 3825,
+  "traits": [
+   "changed_mind",
+   "explicit_no",
+   "compliance_heavy"
+  ],
+  "industry": "saas",
+  "pair": "stripe_netsuite",
+  "length": "short",
+  "messiness": "messy",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 13,
+  "req_pred": 14,
+  "req_gold": 18,
+  "con_tp": 3,
+  "con_pred": 4,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0300",
+  "finish": "stop",
+  "tokens_out": 4692,
+  "traits": [
+   "explicit_no",
+   "words_for_numbers",
+   "small_talk_numbers",
+   "changed_mind"
+  ],
+  "industry": "distribution",
+  "pair": "dynamics_salesforce",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.error_handling is missing but no open question has topic \"error_handling\""
+  ],
+  "req_tp": 12,
+  "req_pred": 21,
+  "req_gold": 12,
+  "con_tp": 3,
+  "con_pred": 3,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0315",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "phased_scope"
+  ],
+  "industry": "financial",
+  "pair": "workday_adp",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 25,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 6,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0323",
+  "finish": "stop",
+  "tokens_out": 6361,
+  "traits": [
+   "changed_mind",
+   "compliance_heavy"
+  ],
+  "industry": "manufacturing",
+  "pair": "sftp_oracle",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [
+   "'success_criteria' is not one of ['budget', 'timeline', 'technology', 'compliance', 'organizational', 'other']",
+   "'success_criteria' is not one of ['budget', 'timeline', 'technology', 'compliance', 'organizational', 'other']",
+   "'success_criteria' is not one of ['budget', 'timeline', 'technology', 'compliance', 'organizational', 'other']",
+   "'success_criteria' is not one of ['budget', 'timeline', 'technology', 'compliance', 'organizational', 'other']"
+  ],
+  "check_fails": [],
+  "req_tp": 18,
+  "req_pred": 22,
+  "req_gold": 24,
+  "con_tp": 3,
+  "con_pred": 13,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0330",
+  "finish": "stop",
+  "tokens_out": 6732,
+  "traits": [
+   "vague_numbers"
+  ],
+  "industry": "healthcare",
+  "pair": "epic_datalake",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 30,
+  "req_pred": 33,
+  "req_gold": 38,
+  "con_tp": 3,
+  "con_pred": 5,
+  "con_gold": 5,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0341",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "changed_mind",
+   "explicit_no",
+   "many_participants"
+  ],
+  "industry": "manufacturing",
+  "pair": "magento_sap_b1",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 26,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0358",
+  "finish": "stop",
+  "tokens_out": 5909,
+  "traits": [
+   "changed_mind",
+   "vague_numbers",
+   "missing_topics",
+   "explicit_no"
+  ],
+  "industry": "retail",
+  "pair": "edi_sap",
+  "length": "long",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 16,
+  "req_pred": 25,
+  "req_gold": 17,
+  "con_tp": 4,
+  "con_pred": 6,
+  "con_gold": 6,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0370",
+  "finish": "stop",
+  "tokens_out": 4074,
+  "traits": [
+   "words_for_numbers",
+   "changed_mind",
+   "small_talk_numbers"
+  ],
+  "industry": "healthcare",
+  "pair": "salesforce_netsuite",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "requirements: bad id \"R-DUP-1\"",
+   "requirements: bad id \"R-DUP-2\""
+  ],
+  "req_tp": 11,
+  "req_pred": 15,
+  "req_gold": 11,
+  "con_tp": 2,
+  "con_pred": 3,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0373",
+  "finish": "length",
+  "tokens_out": 12000,
+  "traits": [
+   "small_talk_numbers",
+   "phased_scope",
+   "words_for_numbers"
+  ],
+  "industry": "saas",
+  "pair": "stripe_netsuite",
+  "length": "medium",
+  "messiness": "clean",
+  "schema_errors": [
+   "unparseable"
+  ],
+  "check_fails": [],
+  "req_tp": 0,
+  "req_pred": 0,
+  "req_gold": 21,
+  "con_tp": 0,
+  "con_pred": 0,
+  "con_gold": 7,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0376",
+  "finish": "stop",
+  "tokens_out": 4991,
+  "traits": [
+   "vague_numbers",
+   "vendor_suggestion",
+   "words_for_numbers"
+  ],
+  "industry": "hospitality",
+  "pair": "opera_snowflake",
+  "length": "long",
+  "messiness": "natural",
+  "schema_errors": [
+   "'scope' is not one of ['budget', 'timeline', 'technology', 'compliance', 'organizational', 'other']"
+  ],
+  "check_fails": [],
+  "req_tp": 18,
+  "req_pred": 22,
+  "req_gold": 23,
+  "con_tp": 2,
+  "con_pred": 6,
+  "con_gold": 6,
+  "hallucinated": 2
+ },
+ {
+  "id": "s0391",
+  "finish": "stop",
+  "tokens_out": 2704,
+  "traits": [
+   "vague_numbers",
+   "many_participants"
+  ],
+  "industry": "manufacturing",
+  "pair": "sap_salesforce",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "R-SYS-1: quote too short to verify: \"Yes.\""
+  ],
+  "req_tp": 8,
+  "req_pred": 8,
+  "req_gold": 12,
+  "con_tp": 2,
+  "con_pred": 3,
+  "con_gold": 2,
+  "hallucinated": 1
+ },
+ {
+  "id": "s0396",
+  "finish": "stop",
+  "tokens_out": 3406,
+  "traits": [
+   "changed_mind",
+   "explicit_no",
+   "missing_topics"
+  ],
+  "industry": "financial",
+  "pair": "sftp_oracle",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.success_criteria is partial but no open question has topic \"success_criteria\""
+  ],
+  "req_tp": 13,
+  "req_pred": 13,
+  "req_gold": 13,
+  "con_tp": 1,
+  "con_pred": 3,
+  "con_gold": 2,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0399",
+  "finish": "stop",
+  "tokens_out": 2257,
+  "traits": [
+   "explicit_no",
+   "vendor_suggestion",
+   "missing_topics"
+  ],
+  "industry": "saas",
+  "pair": "stripe_netsuite",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.latency_sla is missing but no open question has topic \"latency_sla\""
+  ],
+  "req_tp": 7,
+  "req_pred": 7,
+  "req_gold": 10,
+  "con_tp": 1,
+  "con_pred": 3,
+  "con_gold": 1,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0403",
+  "finish": "stop",
+  "tokens_out": 6426,
+  "traits": [
+   "words_for_numbers",
+   "vendor_suggestion",
+   "compliance_heavy"
+  ],
+  "industry": "manufacturing",
+  "pair": "workday_adp",
+  "length": "medium",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.data is partial but no open question has topic \"data\""
+  ],
+  "req_tp": 20,
+  "req_pred": 22,
+  "req_gold": 28,
+  "con_tp": 3,
+  "con_pred": 13,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0405",
+  "finish": "stop",
+  "tokens_out": 9192,
+  "traits": [
+   "explicit_no",
+   "small_talk_numbers"
+  ],
+  "industry": "hospitality",
+  "pair": "opera_snowflake",
+  "length": "long",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 27,
+  "req_pred": 42,
+  "req_gold": 28,
+  "con_tp": 2,
+  "con_pred": 16,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0410",
+  "finish": "stop",
+  "tokens_out": 6748,
+  "traits": [
+   "many_participants",
+   "vendor_suggestion",
+   "vague_numbers",
+   "changed_mind"
+  ],
+  "industry": "distribution",
+  "pair": "edi_sap",
+  "length": "long",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [],
+  "req_tp": 22,
+  "req_pred": 28,
+  "req_gold": 26,
+  "con_tp": 6,
+  "con_pred": 6,
+  "con_gold": 6,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0426",
+  "finish": "stop",
+  "tokens_out": 8658,
+  "traits": [
+   "changed_mind",
+   "vague_numbers"
+  ],
+  "industry": "logistics",
+  "pair": "coupa_sap",
+  "length": "long",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.latency_sla is partial but no open question has topic \"latency_sla\""
+  ],
+  "req_tp": 25,
+  "req_pred": 37,
+  "req_gold": 29,
+  "con_tp": 8,
+  "con_pred": 10,
+  "con_gold": 11,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0431",
+  "finish": "stop",
+  "tokens_out": 4622,
+  "traits": [
+   "nonnative_jargon",
+   "explicit_no",
+   "many_participants"
+  ],
+  "industry": "energy",
+  "pair": "servicenow_jira",
+  "length": "medium",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.auth_security is missing but no open question has topic \"auth_security\""
+  ],
+  "req_tp": 15,
+  "req_pred": 17,
+  "req_gold": 19,
+  "con_tp": 3,
+  "con_pred": 7,
+  "con_gold": 4,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0432",
+  "finish": "stop",
+  "tokens_out": 3571,
+  "traits": [
+   "conflicting_speakers",
+   "vendor_suggestion"
+  ],
+  "industry": "retail",
+  "pair": "servicenow_jira",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.error_handling is missing but no open question has topic \"error_handling\"",
+   "topic_coverage.compliance is missing but no open question has topic \"compliance\""
+  ],
+  "req_tp": 8,
+  "req_pred": 12,
+  "req_gold": 10,
+  "con_tp": 2,
+  "con_pred": 3,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0433",
+  "finish": "stop",
+  "tokens_out": 4819,
+  "traits": [
+   "small_talk_numbers"
+  ],
+  "industry": "saas",
+  "pair": "dynamics_salesforce",
+  "length": "short",
+  "messiness": "natural",
+  "schema_errors": [],
+  "check_fails": [
+   "topic_coverage.error_handling is partial but no open question has topic \"error_handling\""
+  ],
+  "req_tp": 17,
+  "req_pred": 20,
+  "req_gold": 17,
+  "con_tp": 3,
+  "con_pred": 3,
+  "con_gold": 3,
+  "hallucinated": 0
+ },
+ {
+  "id": "s0439",
+  "finish": "stop",
+  "tokens_out": 4015,
+  "traits": [
+   "words_for_numbers",
+   "vendor_suggestion",
+   "missing_topics",
+   "changed_mind"
+  ],
+  "industry": "higher_ed",
+  "pair": "banner_canvas",
+  "length": "short",
+  "messiness": "clean",
+  "schema_errors": [],
+  "check_fails": [
+   "R-SEC-3: quote not found in call 1 transcript: \"we require role-based access so only the registrar and finance can see the exception report.\"",
+   "C-5: quote not found in call 1 transcript: \"we require role-based access so only the registrar and finance can see the exception report.\""
+  ],
+  "req_tp": 14,
+  "req_pred": 15,
+  "req_gold": 15,
+  "con_tp": 1,
+  "con_pred": 5,
+  "con_gold": 1,
+  "hallucinated": 2
+ }
+]
