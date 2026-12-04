@@ -50,3 +50,9 @@
 - Still below Haiku 5.5 (req F1 0.79). 9/50 outputs hit the 12k output cap (long, mostly not loops; train labels reach ~11.7k tokens). Check failures are mostly topic_coverage↔open_question bookkeeping.
 - No Bedrock import (AWS dropped), so nothing to delete. HF job finished (verified COMPLETED).
 - Spend $30.45. Next: chunk 9 error analysis (Fable subagent, Max plan) → targeted DeepSeek data → retrain.
+
+## 2026-12-04 — Chunk 9 (in progress): error analysis → targeted data → retrain
+- Error analysis (Fable subagent, Max plan): `results/v2/error-analysis.md`. All 9 length-capped v1 outputs are loops (only on calls with >15 gold requirements); 16 calls miss open questions for partial/missing topics; weakest slices messy / medium+long / phased_scope / many_participants. Weights derived from TEST errors (disclosed; adversarial set is the cleaner comparison).
+- 110 extra scenarios (weighted sampler, seed 11, prefix x) → DeepSeek transcripts + labels: 110/110 pass checks, 0 near-dups vs all 440 originals (`results/data-checks-extra.md`). Canonical JSON key order (formatting only, values verified identical). Provenance PASS (460 records), LOCK OK.
+- DeepSeek V4.1 Flash added as a benchmark row (single attempt, same prompt): 78% valid, req F1 0.741 vs Fable gold, $9.62/1k calls, p50 79s. Its labels reached 0.85 only via the checker-retry loop.
+- Retrain v2 running: 410 train, 3 epochs, A100.
