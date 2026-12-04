@@ -1,0 +1,511 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kinsella Home Goods",
+    "date": "2026-03-26",
+    "participants": [
+      {
+        "name": "Noor Mbeki",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Rafael Bianchi",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Leila Bianchi",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kinsella Home Goods moves orders, inventory, customers and pricing from Adobe Commerce to SAP Business One with manual exports and a struggling scheduled job, and finance reconciles by hand. They want near-real-time order sync, retries with a dead-letter queue, and daily ops and finance reporting ready by ten a.m. A go-live on the first of June was floated but needs validating.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Adobe Commerce (storefront) with SAP Business One (ERP).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order placed in Adobe Commerce, then it is posted in SAP Business One."
+      ],
+      "source": {
+        "quote": "Adobe Commerce is our storefront, and SAP Business One is the ERP.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync orders, inventory, customer records and some pricing.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of orders, inventory, customer records and the agreed pricing data, then it syncs between Adobe Commerce and SAP Business One."
+      ],
+      "source": {
+        "quote": "Orders, inventory, customer records, and some pricing come over.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about two thousand five hundred orders on weekdays with peaks around four thousand.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,500 orders in a day, and peaks of 4,000, then all sync within the latency targets."
+      ],
+      "source": {
+        "quote": "And I misspoke on volume — weekdays are more like two thousand five hundred orders, with peaks around four thousand.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall cut finance's manual invoice and payment matching by about eighty percent.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given go-live, then manual matching effort is about eighty percent lower than before."
+      ],
+      "source": {
+        "quote": "Success for me would be cutting that manual matching by about eighty percent and having a clean daily reconciliation by ten a.m. each morning.",
+        "speaker": "Rafael Bianchi",
+        "timestamp": "00:01:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is placed in Adobe Commerce, the system shall sync it to SAP Business One in under two minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order placed in Adobe Commerce, then it is in SAP Business One in under two minutes."
+      ],
+      "source": {
+        "quote": "I said five minutes earlier, but actually let’s tighten orders to under two minutes.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall update inventory every fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inventory change, then it is reflected within fifteen minutes."
+      ],
+      "source": {
+        "quote": "inventory updating every fifteen minutes",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall keep the sync error rate under one percent.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given all synced orders over a period, then fewer than one percent fail."
+      ],
+      "source": {
+        "quote": "an error rate under one percent",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle bursts at peak, which falls on weekends and promotional drops.",
+      "priority": "should",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Peak is weekends and promotional drops.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to post to SAP Business One, the system shall retry three times over fifteen minutes, then move it to a dead-letter queue and alert the e-commerce ops channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order that fails three retries over fifteen minutes, then it is in the dead-letter queue and the e-commerce ops channel has an alert."
+      ],
+      "source": {
+        "quote": "We’d want three retries over fifteen minutes, then it goes to a dead-letter queue and alerts the e-commerce ops channel.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:03:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall let a user see the payload of a failed order and reprocess it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order in the dead-letter queue, then a user can view its payload and reprocess it."
+      ],
+      "source": {
+        "quote": "Someone should be able to see the payload and reprocess it.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:03:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily exception report.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "And, um, maybe a daily exception report.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:03:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use an IP allowlist, rotate secrets every ninety days, and use TLS in transit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a connection from an IP not on the allowlist, then it is refused.",
+        "Given any secret, then it is rotated every ninety days.",
+        "Given data in transit, then it uses TLS."
+      ],
+      "source": {
+        "quote": "We need an IP allowlist, secrets rotated every ninety days, and TLS in transit.",
+        "speaker": "Rafael Bianchi",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not use a shared admin account for SAP access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SAP credentials in use, then none is a shared admin account."
+      ],
+      "source": {
+        "quote": "We can’t have a shared admin account sitting in a script.",
+        "speaker": "Rafael Bianchi",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep audit logs alongside the allowlist and ninety-day rotation.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a credential or configuration change, then an audit log entry exists."
+      ],
+      "source": {
+        "quote": "Would you be open to us proposing an allowlist plus rotation every ninety days, with audit logs?",
+        "speaker": "Leila Bianchi",
+        "timestamp": "00:03:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a daily ops dashboard showing order counts, failed orders and inventory sync status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the daily dashboard, then it shows order counts, failed orders and inventory sync status."
+      ],
+      "source": {
+        "quote": "We need a daily dashboard showing order counts, failed orders, and inventory sync status.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a daily finance reconciliation report ready by ten a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each day, then the finance reconciliation report is ready by ten a.m."
+      ],
+      "source": {
+        "quote": "And the daily finance report needs to be ready by ten a.m.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:05:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order takes longer than two minutes, the system shall show it in an exception queue before ten a.m.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an order not in SAP within two minutes, then it is listed in the exception queue before ten a.m."
+      ],
+      "source": {
+        "quote": "If it’s longer, we need a clear exception queue before ten a.m. so we’re not reconciling blind.",
+        "speaker": "Rafael Bianchi",
+        "timestamp": "00:04:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use token-based authentication.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's connection to SAP Business One, then it authenticates with a token."
+      ],
+      "source": {
+        "quote": "token auth with IP allowlist and ninety-day secret rotation",
+        "speaker": "Leila Bianchi",
+        "timestamp": "00:04:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When volume peaks, the system shall allow non-critical syncs such as some pricing updates to be paused so orders get priority.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given peak load, when non-critical syncs are paused, then orders continue to sync within target."
+      ],
+      "source": {
+        "quote": "One nuance: during peak we may need to pause non-critical syncs, like some pricing updates, so orders get priority.",
+        "speaker": "Noor Mbeki",
+        "timestamp": "00:05:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Possible go-live on the first of June, still to be validated.",
+      "source": {
+        "quote": "I’d also like a rough implementation timeline — maybe target go-live the first of June, but let’s validate that.",
+        "speaker": "Rafael Bianchi",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Token-based auth and audit logs are accepted; Noor answered 'Yes' and 'That covers it' to the vendor's proposal and recap.",
+      "risk_if_wrong": "Security design would need rework if Rafael wants something different."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which pricing data syncs, in which direction does each object flow, and which fields are needed?",
+      "why_it_matters": "Only 'some pricing' and object names were given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "Do any compliance rules apply (for example payment data or retention)?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is the first of June go-live confirmed, and are there pilot dates?",
+      "why_it_matters": "Rafael said 'maybe' and asked to validate.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Adobe Commerce to SAP Business One."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Objects named; pricing scope, direction and fields unclear."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "2,500 orders on weekdays, peaks around 4,000 (corrected from 1,200)."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Orders under two minutes (tightened from five), inventory every fifteen minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "Token auth, IP allowlist, ninety-day rotation, TLS, no shared admin account, audit logs."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Three retries over fifteen minutes, dead-letter queue, alerts, reprocess."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "First of June floated, not validated."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-OTH-2",
+        "R-RPT-3"
+      ],
+      "note": "80% less manual matching, reconciliation by ten a.m., error rate under 1%, latency targets."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Order sync latency changed from within five minutes to under two minutes; final position is under two minutes.",
+      "sources": [
+        {
+          "quote": "For us, good is orders syncing within five minutes",
+          "speaker": "Noor Mbeki",
+          "timestamp": "00:01:55",
+          "call_number": 1
+        },
+        {
+          "quote": "I said five minutes earlier, but actually let’s tighten orders to under two minutes.",
+          "speaker": "Noor Mbeki",
+          "timestamp": "00:04:24",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Daily order volume changed from about 1,200 to about 2,500 on weekdays with peaks around 4,000; final position is the later figure.",
+      "sources": [
+        {
+          "quote": "on a normal day it’s about one thousand two hundred orders",
+          "speaker": "Noor Mbeki",
+          "timestamp": "00:01:10",
+          "call_number": 1
+        },
+        {
+          "quote": "And I misspoke on volume — weekdays are more like two thousand five hundred orders, with peaks around four thousand.",
+          "speaker": "Noor Mbeki",
+          "timestamp": "00:04:24",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Dining Co. (fictional event venues). Date: 2026-06-06. Call 1.
+# Participants: Mei Castillo (E-commerce Manager, Calderwick Dining Co.), Elena Mbeki (Finance Lead, Calderwick Dining Co.), Darnell Petrov (Solutions Engineer, vendor)
+
+[00:00:03] Darnell Petrov: Hi Mei, Elena, thanks for making time. Agenda is workflow, systems, security, reporting, timeline. Anything before we dive in?
+[00:00:14] Mei Castillo: No, we're good. Small week — two venue buyouts and a tasting, so if I glance away, that's why.
+[00:00:27] Elena Mbeki: And I may hop for a minute if finance pings, but I'm here for the data questions.
+[00:00:37] Darnell Petrov: Great. How do your teams use OPERA today, and what do you want in Snowflake?
+[00:00:50] Mei Castillo: E-commerce pulls event space availability and rate codes from OPERA for the website and inquiries. Venue sales uses bookings and catering notes; finance gets folio and revenue data later.
+[00:01:09] Elena Mbeki: Right. I get exported reports and spreadsheets now, lots of copy-paste. We want a cleaner feed into Snowflake for revenue and event profitability.
+[00:01:24] Darnell Petrov: When you say feed, is that near real-time, hourly, nightly? And what does cleaner mean?
+[00:01:36] Elena Mbeki: Daily is enough for most finance, but event changes during the day are annoying. If a booking moves spaces, we'd like that reflected pretty fast — not instant, but pretty fast.
+[00:01:54] Mei Castillo: For the website we only need availability refreshed a few times a day, not every second.
+[00:02:06] Darnell Petrov: So maybe hourly for availability and nightly for financials. Rough volume — how many bookings or folios?
+[00:02:20] Mei Castillo: Event bookings, maybe a few thousand a year across the venues. Folios are bigger; I don't have the exact count.
+[00:02:33] Elena Mbeki: I can get exacts later. I'd estimate two thousand five hundred event folios a month, give or take.
+[00:02:48] Darnell Petrov: Helpful. Users and access — who needs Snowflake data, and any permission splits?
+[00:03:01] Mei Castillo: E-commerce is three of us, plus maybe two in venue sales. Finance has Elena's team and a couple analysts. Under ten readers, I'd say.
+[00:03:16] Elena Mbeki: But permissions matter. Venue sales shouldn't see all margin detail — bookings and maybe revenue, not cost breakdowns.
+[00:03:30] Darnell Petrov: Understood: role-based access in Snowflake, mapped from OPERA department codes where reliable. How about authentication today?
+[00:03:44] Mei Castillo: Most systems use single sign-on. OPERA is a mix — some shared logins, unfortunately. Snowflake is SSO through our identity provider.
+[00:03:59] Elena Mbeki: The shared logins are a sore point. For audit, I need to know who changed a folio or moved a booking, not just "venue user."
+[00:04:14] Darnell Petrov: We can pass through OPERA audit fields where they exist and flag records from shared accounts. Is OPERA hosted or on-premise, and do you know the version?
+[00:04:31] Mei Castillo: Hosted, I believe, and accessed through a browser mostly. Version I'd have to check with IT. We do have some API access for the website availability widget.
+[00:04:49] Darnell Petrov: Good sign. One feature that might help: stage raw OPERA payloads in Snowflake first, then build clean views on top. That gives audit trail and easier reprocessing. Would that fit?
+[00:05:08] Mei Castillo: Maybe. Let's see. I like raw data, but I don't want to overcomplicate phase one. We can look at it.
+[00:05:22] Elena Mbeki: I'm non-committal too. If it helps reconciliations, fine, but finance tables being usable matters more.
+[00:05:35] Darnell Petrov: Fair — park it as an option. Error handling: if a booking fails to sync or a folio is missing, who should know, and how?
+[00:05:51] Mei Castillo: E-commerce should get an alert if availability is stale; that affects inquiries. For finance, maybe a daily exception report.
+[00:06:05] Elena Mbeki: Yes, daily report of failed or incomplete records, and a way to re-run just those, not the whole night's load. Sorry — one second. [pause] Okay, back. Signature request.
+[00:06:24] Darnell Petrov: No problem. What's your tolerance for a failed record sitting there?
+[00:06:36] Elena Mbeki: Finance can wait until morning if flagged. Availability, no — if older than fifteen minutes during business hours, someone should look. Maybe twenty on weekends.
+[00:06:53] Mei Castillo: Stale availability is the main risk. That's the one customers notice.
+[00:07:04] Darnell Petrov: Reporting and success criteria — what first reports would prove this works?
+[00:07:17] Elena Mbeki: Event profitability by venue and month: revenue, food and beverage, labor where we can get it, space utilization. Right now that's a manual workbook.
+[00:07:34] Mei Castillo: And for me, inquiry-to-booking conversion by space, plus availability accuracy. If the website says open and OPERA says blocked, that's a problem.
+[00:07:50] Darnell Petrov: So success could be availability refresh within fifteen minutes, finance data by six a.m., and reconciliation within a small tolerance. Timeline?
+[00:08:06] Mei Castillo: Busy fall season. Ideally before end of August, but that's aggressive — maybe early September.
+[00:08:20] Elena Mbeki: I'd rather have smaller scope on time. Bookings and folios first; reporting can follow. And I need a reconciliation report before I trust the numbers.
+[00:08:36] Darnell Petrov: So phase one: OPERA bookings, folios, availability, basic error handling, core Snowflake tables, documentation for venue teams. I'll send a requirements summary and IT questions. Can you send a sample export and better folio count?
+[00:08:56] Elena Mbeki: Yes, I'll send the sample and a better count. The two thousand five hundred was an estimate. Thanks, Darnell.

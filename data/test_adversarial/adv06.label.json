@@ -1,0 +1,341 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Oxbow Tarn Water Cooperative",
+    "date": "2026-07-08",
+    "participants": [
+      {
+        "name": "Thaddeus Mbeki-Lowe",
+        "role": "Metering Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Carys Ellingham",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Oxbow Tarn Water Cooperative loads meter data into SAP by hand once a week, and about 8 percent of bills are estimated. They want hourly readings from 42,000 smart meters turned into daily totals in SAP by 6 a.m. and alarms turned into Maximo work orders within five minutes. Budget of $120,000 is approved and go-live is due by the first of November.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall take the hourly readings from the head-end system and post one daily consumption total per meter into SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a meter with hourly readings for a day, when the daily run completes, then SAP holds exactly one consumption total for that meter and day."
+      ],
+      "source": {
+        "quote": "The integration needs to take the hourly readings from the head-end and post one daily consumption total per meter into SAP.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:00:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process hourly readings from 42,000 meters (24 readings per meter per day, a little over 1 million readings per day) and post 42,000 records per day into SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given one day of readings from 42,000 meters (about 1,008,000 readings), when the daily run completes, then 42,000 records are posted to SAP, one per meter."
+      ],
+      "source": {
+        "quote": "so it has to handle forty-two thousand records per day into SAP",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 200 alarm events per day normally and peaks of 900 alarm events per hour during a storm.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 900 alarm events arriving in one hour, when they are processed, then every alarm creates a work order."
+      ],
+      "source": {
+        "quote": "in a storm we have seen nine hundred per hour, and it has to cope with that",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:02:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a leak or tamper alarm is raised, the system shall create a work order in Maximo.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an alarm event from the head-end, when the flow runs, then a work order exists in Maximo and nothing is sent to SAP for it."
+      ],
+      "source": {
+        "quote": "No, alarms have to create a work order in Maximo.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an alarm is raised, the system shall create the Maximo work order within 5 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an alarm at time T, when the flow runs, then the work order exists in Maximo by T + 5 minutes."
+      ],
+      "source": {
+        "quote": "an alarm must become a work order within five minutes",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall have the previous day's daily totals in SAP by 6 in the morning.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the readings for day D, when it is 06:00 on day D + 1, then all daily totals for day D are in SAP."
+      ],
+      "source": {
+        "quote": "The daily totals for the previous day must be in SAP by six in the morning.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:03:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a meter has fewer than 20 readings in a day, the system shall flag that day's total as estimated instead of posting it as actual.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a meter with 19 or fewer readings in a day, when the total is posted, then it is flagged as estimated.",
+        "Given a meter with 20 or more readings in a day, when the total is posted, then it is posted as actual."
+      ],
+      "source": {
+        "quote": "If a meter has fewer than twenty readings in a day, the total must be flagged as estimated instead of posted as actual.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP is down, the system shall retry every 10 minutes for up to 3 hours and then page the on-call billing analyst.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given SAP unavailable, when posting fails, then a retry happens every 10 minutes.",
+        "Given SAP still unavailable after 3 hours of retries, then the on-call billing analyst is paged."
+      ],
+      "source": {
+        "quote": "It has to retry every ten minutes for up to three hours, and then page the on-call billing analyst.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use mutual TLS with certificates for connections between the systems.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection between the systems, when it is inspected, then it uses mutual TLS with certificates."
+      ],
+      "source": {
+        "quote": "Connections between the systems must use mutual TLS with certificates.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "When certificates are rotated (every 90 days), the system shall continue to operate without downtime.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a certificate rotation, when the new certificate is installed, then no readings or alarms are delayed or lost."
+      ],
+      "source": {
+        "quote": "Our security team rotates certificates every ninety days, so rotation has to work without downtime.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall deliver daily totals such that estimated bills fall from about 8 percent to under 2 percent within three months of go-live.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given three months after go-live, when the share of estimated bills is measured, then it is under 2 percent (baseline about 8 percent)."
+      ],
+      "source": {
+        "quote": "Today about eight percent of bills are estimated, and I want that under two percent within three months of go-live.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "The regulator requires interval readings to be kept for seven years; this is the head-end system's job today and it is unknown whether the integration must retain anything.",
+      "source": {
+        "quote": "The regulator requires us to keep interval readings for seven years.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:04:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Budget of one hundred and twenty thousand dollars is approved.",
+      "source": {
+        "quote": "One hundred and twenty thousand dollars, approved.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:05:23",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Go-live by the first of November.",
+      "source": {
+        "quote": "And it has to go live by the first of November.",
+        "speaker": "Thaddeus Mbeki-Lowe",
+        "timestamp": "00:05:23",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Seven-year retention of interval readings stays with the head-end system and the integration does not need to retain readings.",
+      "risk_if_wrong": "If the integration must also retain data, storage and retention design are missing."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Does the integration itself have to retain any readings to meet the regulator's seven-year rule?",
+      "why_it_matters": "The customer does not know; today it is the head-end system's job.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which fields make up a daily total record in SAP and an alarm work order in Maximo (meter identifier, units, alarm type)?",
+      "why_it_matters": "Only totals and alarm types were named, no field mapping.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Head-end system to SAP for daily totals; alarms to Maximo."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "One daily consumption total per meter; estimated flag; field mapping not discussed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "42,000 meters, hourly readings (a little over 1 million per day), 42,000 records per day into SAP; alarms about 200 per day, peak 900 per hour."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Alarms to work order within 5 minutes; daily totals in SAP by 6 a.m."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Mutual TLS with certificates; 90-day rotation without downtime."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Fewer than 20 readings flagged estimated; retry every 10 minutes up to 3 hours, then page."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Regulator requires seven-year retention of interval readings; unclear whether it applies to the integration."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$120,000 approved."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Go-live by the first of November."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "Estimated bills from about 8 percent to under 2 percent within three months."
+    }
+  },
+  "conflicts": []
+}

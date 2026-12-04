@@ -1,0 +1,33 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Fenmarrow Clinics (fictional dental group). Date: 2026-05-02. Call 1.
+# Participants: Femi Ng (CIO, Fenmarrow Clinics), Hannah Haddad (Director of IT, Fenmarrow Clinics), Sofia Yilmaz (Controller, Fenmarrow Clinics), Rosa Okafor (Clinical Systems Analyst, Fenmarrow Clinics), Isabel Kowalski (Sales Engineer, vendor)
+
+[00:00:11] Isabel Kowalski: Hi, everyone, thanks for making time. I’m Isabel Kowalski, sales engineer on our platform side. Before we dig into Workday to ADP, can I get a quick round of intros and what you’re hoping to fix?
+[00:00:22] Femi Ng: Sure. I’m Femi Ng, CIO at Fenmarrow Clinics. We’re a dental group with eighteen clinics, and payroll is still too manual between Workday and ADP. I’d like this call to clarify scope and whether we can hit a fall rollout.
+[00:00:36] Hannah Haddad: Hannah Haddad, Director of IT. I’ll probably be the one chasing the data mapping. Right now we export from Workday, someone in payroll cleans it up, and ADP gets a file. It works, but it’s brittle.
+[00:00:52] Sofia Yilmaz: Sofia Yilmaz, Controller. I care about the finance side and the budget. We have approved one hundred twenty thousand dollars for implementation and up to twenty thousand dollars annually for the platform, so I need us to stay in that lane.
+[00:01:08] Rosa Okafor: Rosa Okafor, Clinical Systems Analyst. I mostly need reporting out of this to line up by clinic and department. Today I’m pulling three separate reports and stitching them together, which is not fun.
+[00:01:25] Isabel Kowalski: That helps. So the source is Workday and target ADP, but I’m hearing payroll, finance, and clinical reporting all depend on the same worker data. What fields are nonnegotiable in the first release?
+[00:01:39] Femi Ng: Worker ID, legal name, location, department, cost center, pay rate, hire date, and termination date. If those are wrong, payroll and our month-end reports both suffer.
+[00:01:58] Hannah Haddad: Sorry, Femi, one clarification—the pay rate has to be effective-dated. We have mid-cycle changes, and ADP needs the right rate for the right pay period. That’s been a pain point.
+[00:02:12] Sofia Yilmaz: And from my side, I need to see the integration cost against the budget before we get deep into custom work. If reporting needs a separate phase, I’d rather know now.
+[00:02:28] Isabel Kowalski: Understood. Let’s talk success criteria, because that will keep the scope honest. What has to be true ninety days after go-live for you to call this a win?
+[00:02:43] Femi Ng: Success is cutting the manual payroll rekey by most of it—say, down to one manual check per pay cycle—and getting the standard finance reports by the second business day after payroll close.
+[00:03:01] Rosa Okafor: For reporting, I need a daily active-worker-by-location report by seven in the morning, plus a monthly department cost view. Those two reports are the baseline.
+[00:03:20] Isabel Kowalski: Okay. Are those reports coming from ADP after the load, or from Workday, or from our platform as a joined view? That affects the data model.
+[00:03:38] Rosa Okafor: I’d prefer a joined view in your platform if it’s stable. ADP has the payroll result, but Workday has the org structure. I need both sides in one place, with location and department as drill-downs.
+[00:03:57] Hannah Haddad: On data format, Workday will give us a custom report as a CSV, and ADP wants a flat file. We can’t rely on someone renaming columns every week. The mapping needs to be versioned and testable.
+[00:04:18] Isabel Kowalski: Got it. What latency do you need between a change in Workday and the corresponding update in ADP? I’m asking because that drives whether we run scheduled syncs or event-based.
+[00:04:31] Femi Ng: During payroll week, we need changes reflected within fifteen minutes. Outside payroll week, within one hour is fine. If it’s slower than that, supervisors start calling IT and finance loses confidence.
+[00:04:49] Sofia Yilmaz: And I’ll just say it—if we need event-based to hit fifteen minutes, I need the cost impact against that one hundred twenty thousand dollar implementation budget. I can’t approve a surprise.
+[00:05:10] Isabel Kowalski: That’s fair. I’ll bring back a phased option: core worker sync first, then reporting, then the tighter latency window if the cost is justified. Does that sequencing work for you?
+[00:05:24] Hannah Haddad: Timeline-wise, we want a pilot by the first of September and go-live by the fifteenth of October. The pilot would be two clinics and a limited payroll group.
+[00:05:43] Femi Ng: Hold on, Hannah—can we actually do pilot by September first with the Workday custom report still being built? I don’t want to promise that to the board if IT doesn’t have the bandwidth.
+[00:06:00] Rosa Okafor: I can help with the report definitions in June, but I’m out the first week of July. So if we need clinical sign-off, it has to be before or after that.
+[00:06:19] Isabel Kowalski: That’s helpful. I’m hearing a natural split: data mapping and report definitions in June, pilot in September, go-live in October. What are the biggest unknowns on your side?
+[00:06:36] Hannah Haddad: The biggest unknown is ADP’s file layout for our pay groups. We have three pay groups and they don’t all use the same earning codes. I need a mapping workshop with payroll and ADP before we lock the timeline.
+[00:06:58] Sofia Yilmaz: And from a budget standpoint, I need the implementation estimate broken into those phases—core sync, reporting, and the tighter latency option. If the third phase pushes us past the approved amount, we pause and re-plan.
+[00:07:16] Isabel Kowalski: Understood. I’ll send a phased estimate and a draft success scorecard. For next steps, I’d like a working session with Hannah and Rosa on the data fields and reports, and a separate review with Sofia on the budget model. Does early next week work?
+[00:07:32] Femi Ng: Yes, early next week works. Please include the latency assumptions in writing—fifteen minutes during payroll week, one hour otherwise—so we can compare that to the cost.
+[00:07:48] Hannah Haddad: I’ll send the Workday report spec and the ADP file samples I have. They’re not perfect, but they’ll give your team something concrete to map against.
+[00:08:03] Isabel Kowalski: Perfect. I’ll follow up with the working-session invite, the phased estimate, and the draft success criteria. Thanks, everyone—this was a useful first pass.

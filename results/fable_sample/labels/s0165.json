@@ -1,0 +1,403 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Glimmerton County",
+    "date": "2026-11-03",
+    "participants": [
+      {
+        "name": "Theo Oyelaran",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Maren Petrov",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Beatriz Lindgren",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Aisha Duarte",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Glimmerton County moves purchase order and invoice data from Coupa to SAP S/4HANA through a nightly flat file and manual keying, which causes up to a two-day lag and rework. Phase one should sync purchase orders and invoice status in both directions within five minutes and give compliance a traceable link and an exception reconciliation report. Supplier banking details and paratransit eligibility or medical records must stay out of the integration.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Coupa, the procurement front end, with SAP S/4HANA, the finance system of record, replacing the nightly flat file and manual keying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Coupa purchase order or invoice, then it reaches SAP without manual keying."
+      ],
+      "source": {
+        "quote": "SAP S/4HANA is the system of record for finance",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 purchase orders per month and about 18,000 invoices per year for the whole county.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,500 purchase orders in a month, then all are synced within the latency target."
+      ],
+      "source": {
+        "quote": "about two thousand five hundred purchase orders a month, and somewhere around eighteen thousand invoices a year",
+        "speaker": "Beatriz Lindgren",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 300 purchase orders per month for the paratransit program.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 300 paratransit purchase orders in a month, then all are synced."
+      ],
+      "source": {
+        "quote": "I'd say three hundred purchase orders a month for the program, and most of those are under ten thousand dollars.",
+        "speaker": "Beatriz Lindgren",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall keep a traceable link from each SAP document back to the original Coupa requisition and approval.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an SAP document, then an auditor can follow it to the Coupa requisition and approval."
+      ],
+      "source": {
+        "quote": "We need a traceable link from the SAP document back to the original Coupa requisition and approval, so an auditor can follow one thread.",
+        "speaker": "Maren Petrov",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a reconciliation report of exceptions: anything that failed to post or posted with a value or cost center mismatch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that failed to post, then it is on the report.",
+        "Given a record posted with a value difference or a wrong cost center, then it is on the report."
+      ],
+      "source": {
+        "quote": "And we need a reconciliation report on exceptions, meaning anything that failed to post or posted with a mismatch.",
+        "speaker": "Maren Petrov",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a purchase order or invoice status changes, the system shall complete the round trip in no more than five minutes end to end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a purchase order or invoice status change, then the round trip completes within five minutes."
+      ],
+      "source": {
+        "quote": "For purchase orders and invoice status we'd want the round trip to complete in no more than five minutes end to end.",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:04:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync master data and reference tables in a scheduled batch once an hour.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a master data change, then it is synced within one hour."
+      ],
+      "source": {
+        "quote": "Once an hour is fine.",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:05:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync purchase orders and invoice status in both directions in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given phase one, then purchase orders and invoice status flow both ways between Coupa and SAP."
+      ],
+      "source": {
+        "quote": "Phase one is purchase orders and invoice status in both directions, plus the exception report Maren described.",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall leave supplier master and the budget check call to phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one, then supplier master and the budget check call are not included."
+      ],
+      "source": {
+        "quote": "Phase two is where we'd bring over supplier master and the budget check call.",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall leave catalog and punch-out work to a possible phase three, treated separately.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phases one and two, then catalog and punch-out are not included."
+      ],
+      "source": {
+        "quote": "would be the catalog and punch-out work, which we'd treat separately",
+        "speaker": "Theo Oyelaran",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not move supplier banking details, including bank account and remittance data, not even as a read-only feed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then no bank account or remittance data is moved or read."
+      ],
+      "source": {
+        "quote": "We are not going to move supplier banking details through this integration.",
+        "speaker": "Maren Petrov",
+        "timestamp": "00:06:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not carry paratransit eligibility records or rider medical certification.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then no eligibility record or rider medical certification is moved."
+      ],
+      "source": {
+        "quote": "The paratransit eligibility records and any rider medical certification are out of scope.",
+        "speaker": "Beatriz Lindgren",
+        "timestamp": "00:07:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall provide the purchase order and the receiving confirmation from Coupa so the paratransit program can reconcile its transport vendor spend.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a paratransit purchase order, then the order and its receiving confirmation are available for reconciliation."
+      ],
+      "source": {
+        "quote": "What we do need from Coupa is just the purchase order and the receiving confirmation so the program can reconcile its transport vendor spend.",
+        "speaker": "Beatriz Lindgren",
+        "timestamp": "00:07:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "Bank account and remittance data stay manual in SAP with dual control; a design that syncs them will not be approved.",
+      "source": {
+        "quote": "Bank account and remittance data stay manual in SAP with dual control",
+        "speaker": "Maren Petrov",
+        "timestamp": "00:06:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "Paratransit eligibility data is covered by HIPAA and must never transit a procurement integration.",
+      "source": {
+        "quote": "We're covered by HIPAA on that side, and none of it should ever transit a procurement integration.",
+        "speaker": "Beatriz Lindgren",
+        "timestamp": "00:07:00",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Hourly master data sync applies to reference data needed in phase one, since supplier master is phase two.",
+      "risk_if_wrong": "Phase one scope could grow if supplier master is expected early."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which purchase order and invoice fields, including cost center, are in scope?",
+      "why_it_matters": "Field list was not given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How will the integration authenticate to Coupa and SAP S/4HANA, and what access model does security require?",
+      "why_it_matters": "The security architect said he would review data handling and access, but no requirement was stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when a record fails to post (retries, alerts, owner)?",
+      "why_it_matters": "Only the exception report was stated.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "What retention period and audit evidence does compliance require?",
+      "why_it_matters": "Retention was named as a concern without a figure.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the target date for phase one?",
+      "why_it_matters": "No date was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-7",
+      "question": "How will success of phase one be measured?",
+      "why_it_matters": "The vendor asked but no measure was given.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4"
+      ],
+      "note": "Coupa and SAP S/4HANA, three phases."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Records and exclusions stated; field list not given."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "2,500 purchase orders a month, 18,000 invoices a year, 300 paratransit purchase orders a month."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Five minutes for transactions, hourly for master data."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Exception reconciliation report only."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Traceability, banking and HIPAA exclusions; retention not given."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

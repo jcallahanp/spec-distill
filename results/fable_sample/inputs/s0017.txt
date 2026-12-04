@@ -1,0 +1,33 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Juniperra Medical Group (fictional outpatient clinics). Date: 2026-01-21. Call 1.
+# Participants: Omar Moreau (Compliance Officer, Juniperra Medical Group), Beatriz Mensah (Registrar, Juniperra Medical Group), Priya Calloway (Controller, Juniperra Medical Group), Dev Calloway (Data Engineer, Juniperra Medical Group), Lucia Ng (Solutions Engineer, vendor)
+
+[00:00:02] Lucia Ng: Hi everyone, thanks for making time. I'm Lucia, I'm a solutions engineer on our platform, and this first call is really just discovery — I want to understand your Epic to Snowflake picture before we talk about anything design-wise.
+[00:00:14] Omar Moreau: Great, thanks Lucia. I'm Omar, I run compliance here at Juniperra. Beatriz is our registrar lead, Priya is controller, and Dev is our data engineer.
+[00:00:27] Beatriz Mensah: Morning, all. Sorry if I sound out of breath, my commute was forty minutes instead of the usual twenty-two, and it's like twelve degrees out there.
+[00:00:41] Priya Calloway: You beat me — I was watching the game last night, went to triple overtime, 5-4, so I'm running on about four hours of sleep.
+[00:00:56] Dev Calloway: And Priya and I are not related, before anyone asks. Everyone assumes it. Different Calloways.
+[00:01:10] Lucia Ng: Noted, I'll try to keep that straight. So, let's start with the systems. You're on Epic today — what feeds are we talking about, and what's already landing in Snowflake?
+[00:01:25] Omar Moreau: Epic is our system of record across twelve clinic sites. We get HL7 v2 feeds today for ADT, orders, and results, and there's an FHIR layer that's partially stood up — mostly for the patient and encounter resources.
+[00:01:44] Dev Calloway: Right. Right now we've got a vendor pulling flat files out of Epic every night into an SFTP, and I load those into Snowflake with a Python job. It's brittle. If a file's late, my whole morning is gone.
+[00:02:02] Lucia Ng: Okay. And how much data are we talking about on a normal day?
+[00:02:18] Priya Calloway: Encounters-wise, roughly 3,400 a day across the sites, plus maybe 11,000 or so orders and a similar number of results. So call it 25,000 messages a day, and at peak — Monday mornings, flu season — we've seen north of 9,000 HL7 messages in an hour.
+[00:02:36] Beatriz Mensah: And a lot of those are registration and re-registration churn. Front desk updates an address, that's a message. Patient reschedules, that's another message.
+[00:02:52] Lucia Ng: That's helpful. Let's talk about latency — what's the actual requirement, or is it different per data type?
+[00:03:09] Dev Calloway: Different. Demographics and encounter data we'd like within fifteen minutes, that's the operational stuff. Orders and results — results especially — we want under five minutes from Epic to the Snowflake table.
+[00:03:31] Omar Moreau: Sorry to jump in, Dev — I want to flag that anything with PHI in it needs the same handling either way, so if the compliance gates are hit at five minutes, they need to be hit at fifteen too.
+[00:03:45] Dev Calloway: Fair. And then historical backfill is a separate thing — we need eighteen months of history loaded before go-live, and that's not latency sensitive, that can take a weekend.
+[00:04:00] Lucia Ng: Understood. Now tell me about who actually consumes this in Snowflake, because that shapes how I'd structure the pipelines.
+[00:04:19] Priya Calloway: Finance, mainly. We do monthly close and we're currently spending about three days reconciling encounter volumes against the billing extract. If Snowflake is trustworthy, that goes to under a day. That's honestly my number one success criterion.
+[00:04:38] Beatriz Mensah: And on my side, the front desk managers want a same-day view — how many no-shows, how many same-day adds, by site. Today they ask me and I pull a report at like 6 p.m.
+[00:04:55] Lucia Ng: So both a near-real-time operational view and a clean finance reconciliation. Any dashboarding tool on top, or is it all in Snowflake?
+[00:05:14] Omar Moreau: We use a BI tool that reads directly from Snowflake — that's already in place. So the requirement is just: the tables are right and they're fresh. And I'll need field-level lineage for audit. If a regulator asks where a value came from, I have to answer in hours, not weeks.
+[00:05:36] Dev Calloway: One more thing on data — we can't just land raw HL7 and call it done. The clinical team needs the coded values mapped, and the site identifiers in Epic are these four-letter codes that don't match our Snowflake site dimension at all. That mapping is currently a spreadsheet I maintain by hand.
+[00:05:55] Lucia Ng: That's a common one. Would you want that mapping to live in our platform as a lookup, or stay in Snowflake as a table you own?
+[00:06:14] Priya Calloway: I'd want it somewhere I can review it. If a site gets renamed, I don't want to file a ticket with IT.
+[00:06:33] Omar Moreau: And whoever edits it, that edit needs to be logged. Who changed what, when.
+[00:06:52] Lucia Ng: Makes sense. On timeline — what's driving the date?
+[00:07:11] Beatriz Mensah: We'd love the pilot at two sites by the end of March, and all twelve by mid-June, because our old reporting vendor contract runs out June 30th and we are not renewing.
+[00:07:29] Dev Calloway: And realistically I need two weeks of parallel running before each cutover, so that pushes the real build deadline earlier than people think.
+[00:07:48] Lucia Ng: That's a tight but workable shape. Next step from me: I'll write up what I heard — the feed inventory, latency targets, the mapping question, and the March/June dates — and send it over by Friday for you to correct. Then we can bring an architect to the second call to talk topology. Sound good?
+[00:08:07] Omar Moreau: Works for us. Thanks Lucia.

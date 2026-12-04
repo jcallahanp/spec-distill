@@ -1,0 +1,19 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Sablemere Financial (fictional credit union). Date: 2026-05-21. Call 1.
+# Participants: Darnell Achebe (Director of IT, Sablemere Financial), Beatriz Larsen (Supply Chain Manager, Sablemere Financial), Mei Sandoval (Sales Engineer, vendor)
+
+[00:00:12] Mei Sandoval: Morning, Darnell, Beatriz—thanks for making time. Before we dig in, how’s your week going over there?
+[00:00:27] Darnell Achebe: Busy, but good. We’re juggling a core review and this partner-file cleanup, so perfect timing.
+[00:00:41] Mei Sandoval: Understood. I’d like to map the current flow and requirements. Can you start with the data coming from your partners and where it needs to land?
+[00:00:58] Darnell Achebe: Sure. Partners drop CSV files on our SFTP server. We need those loaded into Oracle EBS, mostly for supply-chain and invoice matching. We also have Zendesk, but hold that thought.
+[00:01:19] Beatriz Larsen: Sorry to jump in—on the data, it’s not just one tidy file. Each partner sends a drop, and honestly it’s a few thousand records per file, and the files land pretty fast, usually within a couple hours of their cutoff.
+[00:01:36] Mei Sandoval: Got it. And roughly how many records are we talking about daily, so I can size the processing?
+[00:01:49] Darnell Achebe: For the main partner feed, I’d say about two thousand five hundred records a day.
+[00:02:07] Beatriz Larsen: Hmm, I’d push back on that—when you include the line-item detail, it’s closer to six thousand rows a day.
+[00:02:24] Mei Sandoval: Okay, we’ll note both numbers and validate later. What about Zendesk—and what’s your timeline for go-live?
+[00:02:46] Darnell Achebe: Zendesk is not in scope. We won’t connect it to Oracle EBS—tickets stay where they are. For timeline, we’d like to be live in ninety days, before the third-quarter close.
+[00:03:04] Mei Sandoval: That helps. Who are the users on the business side, and what does their day-to-day workflow look like?
+[00:03:26] Beatriz Larsen: Supply chain owns it day to day: four planners and two approvers on our side. They’d pull the CSV into a staging table, review validation errors in EBS, fix bad rows, then release for matching. Right now it’s manual and takes about fifteen minutes per file.
+[00:03:42] Mei Sandoval: And budget-wise, what have you set aside for this integration work?
+[00:04:01] Darnell Achebe: We’ve got about forty-five thousand dollars for the year, but I’d need to keep it under that. If we can batch the validations and keep the SFTP pickup simple, that should fit.
+[00:04:23] Mei Sandoval: Great, that gives me enough for a first pass. I’ll draft a short requirements summary with the two volume figures flagged, the Zendesk exclusion, the ninety-day target, and the workflow and budget notes. Can we send it over tomorrow and set a follow-up with your EBS team next week?

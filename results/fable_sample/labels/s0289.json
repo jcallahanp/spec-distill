@@ -1,0 +1,712 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Selkirk Bay Fulfilment",
+    "date": "2026-04-15",
+    "participants": [
+      {
+        "name": "Zara Holloway",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Holloway",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Holloway",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Selkirk Bay Fulfilment receives partner CSVs over SFTP into a shared landing zone with weak key management, audit trail and manual error handling through a shared mailbox. Phase one is a controlled path for the top two partners' order and ack files into Oracle EBS with row-level quarantine, dashboard, exception report and security controls. Go-live is September 15, 2026, ahead of peak season in late October.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall ingest partner CSV files delivered over SFTP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a partner CSV dropped over SFTP, when it lands, then the system picks it up for processing."
+      ],
+      "source": {
+        "quote": "Today partners drop CSVs over SFTP into a shared landing zone",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:00:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process the phase-one volume of the top two partners.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 55 to 70 files a day of 20,000 to 40,000 rows and 5 to 15 MB each, when processed, then all files load within the SLA."
+      ],
+      "source": {
+        "quote": "That’s maybe fifty-five to seventy files a day, twenty to forty thousand rows per file, five to fifteen MB",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include the remaining seven partners or the legacy SQL Server staging in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one go-live, when scope is reviewed, then only the top two partners are connected and SQL Server is untouched."
+      ],
+      "source": {
+        "quote": "The rest, plus the legacy SQL Server staging, is phase two",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order file lands, the system shall load it into EBS within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order file landing, when it is processed, then it is in EBS within 15 minutes."
+      ],
+      "source": {
+        "quote": "For order files, fifteen minutes is the outside",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an ack file lands, the system shall load it within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an ack file landing, when it is processed, then it is loaded within 5 minutes."
+      ],
+      "source": {
+        "quote": "Ack files, five minutes",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall measure the SLA at file level, not only by job success.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a partially loaded file, when SLA is reported, then the file counts as not meeting the SLA."
+      ],
+      "source": {
+        "quote": "the SLA needs to be measured at the file level, not just job success",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-4",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall load ninety-five percent of files within ten minutes, including peak Monday mornings and month-end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a peak Monday morning or month-end, when files are processed, then 95% are loaded within 10 minutes."
+      ],
+      "source": {
+        "quote": "ninety-five percent within ten minutes, peak Monday mornings and month-end",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-5",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a file takes over twenty minutes during peak, the system shall raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file not loaded after 20 minutes during peak, when the threshold passes, then an alert is sent."
+      ],
+      "source": {
+        "quote": "If it’s over twenty minutes during peak, we need an alert",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a row fails validation, the system shall quarantine the row with the original line, error code, timestamp and partner ID instead of rolling back the file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file with one bad row, when processed, then the bad row is quarantined with original line, error code, timestamp and partner ID and the other rows load."
+      ],
+      "source": {
+        "quote": "We need the bad rows quarantined with the original line, error code, timestamp, and partner ID",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:02:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict access to the quarantine.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without quarantine permission, when they try to open the quarantine, then access is denied."
+      ],
+      "source": {
+        "quote": "access to that quarantine restricted",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:02:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, when 7 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "Audit logs retained seven years",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:02:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When processing fails, the system shall retry three times, then dead-letter the item and hand it to a human.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure that persists, when 3 attempts have failed, then the item is dead-lettered and a person is notified."
+      ],
+      "source": {
+        "quote": "three attempts, then dead-letter, then a human gets it",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:02:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report who touched a file, who reprocessed it and who changed a mapping.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file touch, reprocess or mapping change, when the security report is run, then the user and action are listed."
+      ],
+      "source": {
+        "quote": "Who touched a file, who reprocessed it, who changed a mapping",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:03:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a daily operations dashboard with files received, loaded, failed, average latency and top errors.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day of processing, when the dashboard is opened, then it shows files received, loaded, failed, average latency and top errors."
+      ],
+      "source": {
+        "quote": "daily dashboard with files received, loaded, failed, average latency, top errors",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly exception report by partner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week of processing, when the week ends, then an exception report grouped by partner is available."
+      ],
+      "source": {
+        "quote": "And a weekly exception report by partner",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall validate each file against the partner schema and give a clear reject reason, with two hard-coded partner mappings in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file with an unexpected column, when validated, then it is rejected with a clear reason.",
+        "Given phase one, when mappings are counted, then there are 2."
+      ],
+      "source": {
+        "quote": "Phase one we can hard-code two mappings, but we need schema validation and a clear reject reason",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:04:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit and at rest and mask PII fields in non-production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given consignee names, addresses or phone numbers, when stored or sent, then they are encrypted in transit and at rest.",
+        "Given a non-production environment, when PII fields are viewed, then they are masked."
+      ],
+      "source": {
+        "quote": "we need encryption in transit, at rest, and field-level masking in non-prod",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:04:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall be sized for double the current peak.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 140 files on a Monday with 80,000 rows in the biggest file, when processed, then the SLA is still met."
+      ],
+      "source": {
+        "quote": "Design for double current peak",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:07:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall follow a documented retention schedule for landing zone, quarantine and logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the retention schedule, when audit data is checked, then it is kept 7 years.",
+        "Given raw landing files, when 30 days pass (figure to be confirmed), then they are removed."
+      ],
+      "source": {
+        "quote": "We need a documented retention schedule",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:07:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a partner fixes a file, the system shall reprocess it only after manual approval.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a corrected file, when no approval is given, then it is not reprocessed."
+      ],
+      "source": {
+        "quote": "Manual approval for phase one",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:08:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transient SFTP or EBS issue occurs, the system shall retry three times; validation failures shall go to quarantine.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a transient SFTP or EBS error, when it occurs, then up to 3 retries run.",
+        "Given a validation failure, when it occurs, then the row goes to quarantine without retry."
+      ],
+      "source": {
+        "quote": "Three retries on transient SFTP or EBS issues, but validation failures go to quarantine",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:08:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure needs attention, the system shall send an alert to the on-call chat channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a dead-lettered or quarantined item, when it occurs, then an alert appears in the on-call chat channel."
+      ],
+      "source": {
+        "quote": "And an alert to the on-call channel",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:08:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall log every alert for audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an alert sent to chat, when the audit log is checked, then the alert is recorded there."
+      ],
+      "source": {
+        "quote": "Alerts need to be logged, not just chat messages",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:08:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support a break-glass procedure that defines who can disable a flow and who approves.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a security incident, when an authorised person disables a flow, then the flow stops and the action and approver are recorded."
+      ],
+      "source": {
+        "quote": "we need a break-glass procedure for security incidents",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:08:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall not provide partner-facing reporting in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one, when reporting access is reviewed, then only internal users have access."
+      ],
+      "source": {
+        "quote": "Phase one is internal only",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:09:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load into the Oracle EBS interface tables for order headers, order lines and ack status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a valid order file, when processed, then rows are in the order headers and order lines interface tables.",
+        "Given an ack file, when processed, then the ack status table is updated."
+      ],
+      "source": {
+        "quote": "We have two interface tables, order headers and order lines, plus ack status",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:10:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall replace the shared mailbox process, with a runbook for operations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given go-live, when a failure is handled, then it is handled in the platform per the runbook and not through the shared mailbox."
+      ],
+      "source": {
+        "quote": "Phase one also needs the schema validation and the reject reasons, and a runbook",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:10:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Phase one covers only the top two of nine partners.",
+      "source": {
+        "quote": "phase one is only the top two partners",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Phase one is approved at 150,000 to 180,000 for implementation plus first-year platform; phase two is budgeted separately.",
+      "source": {
+        "quote": "Phase one is approved in the range of a hundred and fifty to a hundred and eighty thousand",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Security review (pen test, vendor risk questionnaire, key rotation design) is inside the phase-one budget.",
+      "source": {
+        "quote": "And security review is inside that phase one number, right",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Phase one go-live is September 15, 2026; peak season starts late October.",
+      "source": {
+        "quote": "Phase one go-live is September fifteenth, twenty twenty-six",
+        "speaker": "Nadia Holloway",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "Go-live is blocked if the pen test finds serious issues; review time must be planned.",
+      "source": {
+        "quote": "If it does, we don’t go live",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:06:03",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "organizational",
+      "statement": "A data dictionary and ownership sign-off are required before build.",
+      "source": {
+        "quote": "We need a data dictionary and ownership sign-off before build",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:10:17",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-7",
+      "category": "organizational",
+      "statement": "The vendor security questionnaire must be completed before contract.",
+      "source": {
+        "quote": "And vendor security questionnaire before contract",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:11:08",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The EBS interface tables stay stable during the build.",
+      "risk_if_wrong": "The customer called them mostly stable; a change would break the load."
+    },
+    {
+      "id": "A-2",
+      "statement": "Raw landing files are kept thirty days.",
+      "risk_if_wrong": "The customer said maybe; a different period changes storage and compliance design."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the data dictionary for the partner CSVs and EBS interface tables, including the custom ack column added in 2019?",
+      "why_it_matters": "Mappings and security data-flow assessment depend on it.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should SFTP keys be managed and rotated, and how does the platform authenticate to EBS?",
+      "why_it_matters": "Key management was raised as a concern but no method was given.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "Is the order-file limit fifteen minutes, with the alert only at twenty minutes during peak?",
+      "why_it_matters": "The two thresholds do not line up.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What measurable result makes phase one a success for operations?",
+      "why_it_matters": "Only a general wish that the dashboard is useful was given.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "SFTP CSV to Oracle EBS; SQL Server in phase two."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Schema validation and mappings; no data dictionary."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Current and design volumes given."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3",
+        "R-SLA-4",
+        "R-SLA-5"
+      ],
+      "note": "Targets given; alert threshold differs from the limit."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "Encryption, masking, restricted quarantine, break-glass; auth and key management not specified."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "Row-level quarantine, retries, dead-letter, manual approval, alerts."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Seven-year audit retention, retention schedule, alert logging."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "150,000 to 180,000 for phase one."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "September 15, 2026."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "No measurable criteria."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Order files have a fifteen-minute outside limit, but the alert threshold given for peak is twenty minutes.",
+      "sources": [
+        {
+          "quote": "For order files, fifteen minutes is the outside",
+          "speaker": "Zara Holloway",
+          "timestamp": "00:01:39",
+          "call_number": 1
+        },
+        {
+          "quote": "If it’s over twenty minutes during peak, we need an alert",
+          "speaker": "Nadia Holloway",
+          "timestamp": "00:01:55",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

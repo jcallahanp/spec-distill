@@ -1,0 +1,310 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Marrowfield Grocers",
+    "date": "2026-03-03",
+    "participants": [
+      {
+        "name": "Priya Venkataraghavan",
+        "role": "Head of E-commerce",
+        "side": "customer"
+      },
+      {
+        "name": "Declan Storrow",
+        "role": "IT Infrastructure Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Anneke Vos",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Marrowfield Grocers updates web shop prices by uploading a spreadsheet. They want price changes in Dynamics 365 to flow to Adobe Commerce automatically, but e-commerce wants them live within sixty seconds while IT insists on a nightly batch, and the question goes to the COO. They want it before the summer promotions, with no date or budget yet.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a price is changed in Dynamics 365, the system shall update that price on the Adobe Commerce site.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a price change in Dynamics 365, when the flow runs, then the Adobe Commerce site shows the new price with no spreadsheet upload."
+      ],
+      "source": {
+        "quote": "that price has to be updated on the Adobe Commerce site",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:00:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle around 15,000 price changes a week, most of them on Wednesday night.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 15,000 price changes in a week concentrated on Wednesday night, when they are processed, then all are applied to the site."
+      ],
+      "source": {
+        "quote": "Around fifteen thousand price changes a week, most of them on Wednesday night for the weekly promotions.",
+        "speaker": "Declan Storrow",
+        "timestamp": "00:00:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a price is changed in Dynamics 365, the system shall make it live on the site within 60 seconds (Head of E-commerce position; disputed by IT, unresolved).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a price change at time T, when the flow runs, then the site shows it by T + 60 seconds."
+      ],
+      "source": {
+        "quote": "A price change must be live on the site within sixty seconds.",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:01:20",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall send price changes to the site once a day in a nightly batch at 2 a.m. (IT Infrastructure Lead position; disputed by e-commerce, unresolved).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given price changes made during the day, when the 2 a.m. batch runs, then they are applied to the site and no calls are made to the ERP during trading hours."
+      ],
+      "source": {
+        "quote": "Prices have to go out in the nightly batch at two a.m., once a day, and that's all the ERP can take.",
+        "speaker": "Declan Storrow",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Dynamics 365 using a service principal in Entra ID with read-only access to the pricing tables and no write access to the ERP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Dynamics 365 connection, when its permissions are reviewed, then it is an Entra ID service principal with read-only access to the pricing tables only."
+      ],
+      "source": {
+        "quote": "It must use a service principal in Entra ID with read-only access to the pricing tables.",
+        "speaker": "Declan Storrow",
+        "timestamp": "00:03:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a price update fails, the system shall email the pricing team with the item number and the error.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed price update, when the failure is detected, then the pricing team receives an email containing the item number and the error."
+      ],
+      "source": {
+        "quote": "If a price update fails, the pricing team must get an email with the item number and the error.",
+        "speaker": "Declan Storrow",
+        "timestamp": "00:04:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a price is zero or negative, the system shall reject it and not publish it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a price change with a value of 0 or below, when it is processed, then it is rejected and the site price is unchanged."
+      ],
+      "source": {
+        "quote": "If a price is zero or negative, it must be rejected, not published.",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:04:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep a record of every price change with a timestamp for two years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any price change applied in the last 2 years, when the record is queried, then the change and its timestamp are returned."
+      ],
+      "source": {
+        "quote": "we must keep a record of every price change with a timestamp for two years",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:04:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "The latency decision is escalated to the COO and will be taken offline.",
+      "source": {
+        "quote": "We'll have to take it to her.",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:03:08",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Wanted before the summer promotions; no date given.",
+      "source": {
+        "quote": "I want this before the summer promotions, but I don't have a date.",
+        "speaker": "Priya Venkataraghavan",
+        "timestamp": "00:05:22",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which latency does the COO decide on: live within sixty seconds, or a nightly batch at 2 a.m.?",
+      "why_it_matters": "The two customer stakeholders contradict each other and did not resolve it; the design depends on it. A 15-minute sync was rejected by both.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which fields make up a price change (item number, price, currency, store or region, effective dates)?",
+      "why_it_matters": "Only item number and price were mentioned.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "What is the budget?",
+      "why_it_matters": "No budget is approved yet.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the go-live date for 'before the summer promotions'?",
+      "why_it_matters": "No date was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "Beyond no more spreadsheet uploads, what measurable outcome defines success?",
+      "why_it_matters": "The two stakeholders define success by their conflicting latency positions.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Dynamics 365 prices to Adobe Commerce."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Zero or negative prices are rejected; price change fields not listed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Around 15,000 price changes a week, mostly Wednesday night."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Sixty seconds versus nightly batch at 2 a.m.; unresolved, goes to the COO."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Entra ID service principal, read-only on pricing tables."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Email to pricing team with item number and error."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Record of every price change with timestamp kept two years."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No budget approved yet."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Before the summer promotions; no date."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "No more spreadsheet uploads; the latency part of success is disputed."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "The two customer stakeholders contradict each other on latency and did not resolve it: the Head of E-commerce requires price changes live within sixty seconds, the IT Infrastructure Lead requires a once-a-day nightly batch at 2 a.m. Both restated their positions at the end; the decision goes to the COO.",
+      "sources": [
+        {
+          "quote": "A price change must be live on the site within sixty seconds.",
+          "speaker": "Priya Venkataraghavan",
+          "timestamp": "00:01:20",
+          "call_number": 1
+        },
+        {
+          "quote": "Prices have to go out in the nightly batch at two a.m., once a day, and that's all the ERP can take.",
+          "speaker": "Declan Storrow",
+          "timestamp": "00:01:39",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,694 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Tolliver Health",
+    "date": "2026-08-26",
+    "participants": [
+      {
+        "name": "Mei Mbeki",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Theo Strand",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Oyelaran",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Leila Castillo",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Tolliver Health builds its reporting by hand and has disagreeing dashboards, with clinical data in Epic and nine years of acquired-practice history in a legacy SQL Server. They want Epic HL7 v2 and FHIR feeds and the legacy extracts in Snowflake under HIPAA controls, with near-real-time encounter metrics and trusted numbers. Production must land in January, before a February Epic upgrade freeze and in time for board reporting.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall deliver data from Epic as the source to Snowflake as the target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an Epic feed message, when processed, then its data is available in Snowflake."
+      ],
+      "source": {
+        "quote": "Target is Snowflake, that's where our analytics team lives.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall ingest HL7 v2 ADT and orders feeds and FHIR Patient and Encounter resources from Epic, with Observation added later.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an HL7 v2 ADT or orders message or a FHIR Patient or Encounter resource, when received, then it is loaded to Snowflake."
+      ],
+      "source": {
+        "quote": "We've got HL7 v2 feeds coming out of it for ADT and orders",
+        "speaker": "Theo Strand",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load scheduling and billing extracts from the legacy SQL Server into Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the legacy SQL Server holding about nine years of extracts, when the load runs, then the data is available in Snowflake."
+      ],
+      "source": {
+        "quote": "There's an old SQL Server that holds about nine years of scheduling and billing extracts from two practices we acquired in 2019.",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall land legacy extracts and clinical data in the same Snowflake warehouse in separate schemas, without joining them directly before curation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given legacy and clinical data in Snowflake, when inspected, then they are in the same warehouse and in separate schemas."
+      ],
+      "source": {
+        "quote": "Same warehouse, separate schemas.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process a few thousand clinical feed messages a day across the clinics, concentrated in morning hours.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a few thousand messages in a day, when processed, then none are dropped; exact counts to be supplied by analytics."
+      ],
+      "source": {
+        "quote": "it's a few thousand messages a day across the clinics",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:02:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall load about a couple hundred thousand billing rows a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a couple hundred thousand billing rows in a month, when loaded, then all rows are in Snowflake."
+      ],
+      "source": {
+        "quote": "a couple hundred thousand rows a month, give or take",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:02:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall be sized for growth above current volumes, with headroom for new sites and acquisitions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given volumes above the current average when new sites open, when processed, then latency targets are still met."
+      ],
+      "source": {
+        "quote": "Analytics can give you exact counts later, but for sizing, plan for growth.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall supply the data that removes the hand-built Monday morning Excel pack.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Monday, when the ops team needs the pack, then it is produced without about nine hours a week of manual analyst work."
+      ],
+      "source": {
+        "quote": "the ops team stops building the Monday morning Excel pack by hand",
+        "speaker": "Theo Strand",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an encounter event occurs, the system shall make encounter volumes and no-show rates visible within about fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an encounter event in Epic, when fifteen minutes have passed, then it is reflected in encounter volume and no-show rate figures."
+      ],
+      "source": {
+        "quote": "we can see encounter volumes and no-show rates within, say, fifteen minutes of the event, not next-day",
+        "speaker": "Theo Strand",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall let finance reconcile the legacy billing history against Epic.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given legacy billing history and Epic data in Snowflake, when finance runs a reconciliation, then it completes without help from the CIO."
+      ],
+      "source": {
+        "quote": "finance can reconcile the legacy billing history against Epic without me getting a phone call",
+        "speaker": "Theo Strand",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide figures that clinic managers trust, without adding another disagreeing number.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a metric shown on dashboards, when compared across dashboards, then a single consistent value is shown."
+      ],
+      "source": {
+        "quote": "If we ship a third number, it's worse than what we have.",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:04:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply field-level restrictions on identifiers so the analytics layer holds only the minimum necessary PHI.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an analytics user, when they query data, then restricted identifier fields are not exposed."
+      ],
+      "source": {
+        "quote": "We need field-level restrictions on identifiers",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall write an audit log entry for every access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any data access, when it occurs, then an audit log entry is written."
+      ],
+      "source": {
+        "quote": "audit logging on every access",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit and at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given data moved or stored, when inspected, then it is encrypted in transit and at rest."
+      ],
+      "source": {
+        "quote": "encryption in transit and at rest",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain documentation and the audit trail for six years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit trail entry, when six years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "Six years for the documentation and audit trail.",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:06:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall let the compliance officer find who accessed a patient's data and when without a vendor support ticket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a patient, when the compliance officer queries access history, then who accessed the data and when is returned without opening a support ticket."
+      ],
+      "source": {
+        "quote": "And I need to be able to answer 'who accessed this patient's data and when' without opening a ticket with your support team.",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:06:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SAML SSO through the customer's identity provider with MFA enforced and role-based access groups.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user, when they sign in, then SAML SSO and MFA are enforced and access follows their role group."
+      ],
+      "source": {
+        "quote": "SAML SSO through our identity provider, MFA enforced, role-based access groups.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall operate within IP allowlisting for anything touching production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a connection to production from an address not on the allowlist, when attempted, then it is refused."
+      ],
+      "source": {
+        "quote": "We also have IP allowlisting for anything touching production.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep any platform credentials in the customer's secrets manager and rotate them on a ninety-day cycle.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a platform credential, when ninety days have passed, then it has been rotated.",
+        "Given configuration files, when inspected, then they hold no credentials."
+      ],
+      "source": {
+        "quote": "they get rotated on a ninety-day cycle and they go in our secrets manager",
+        "speaker": "Theo Strand",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support about twelve ops and finance users who query the data directly, and analysts who build on top.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an ops or finance user, when they query Snowflake directly, then access is granted."
+      ],
+      "source": {
+        "quote": "About twelve people in ops and finance who'll query it directly.",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:07:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give about forty clinic managers read-only dashboard access with no access to raw tables.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a clinic manager, when they attempt to read a raw table, then access is denied."
+      ],
+      "source": {
+        "quote": "they shouldn't see raw tables",
+        "speaker": "Mei Mbeki",
+        "timestamp": "00:07:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use prebuilt Epic connector templates for HL7 v2 and FHIR R4 with PHI-aware field mapping.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given the customer's actual ADT feed with local customizations, when run through the template in the demo, then the mapping is correct."
+      ],
+      "source": {
+        "quote": "we have prebuilt connector templates for Epic, both HL7 v2 and FHIR R4",
+        "speaker": "Leila Castillo",
+        "timestamp": "00:07:55",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep all storage and processing in the continental US, including backups and support access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any storage, processing, backup or support access, when located, then it is in the continental US and this is confirmed in writing."
+      ],
+      "source": {
+        "quote": "All storage and processing in the continental US, and I need that in writing, including backups and any support access.",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:09:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-7",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "When vendor support needs access, the system shall require a controlled elevation with the session logged and the customer's approval.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a vendor support access request, when made, then it proceeds only after customer approval and the session is logged."
+      ],
+      "source": {
+        "quote": "support access goes through a controlled elevation with the session logged and your approval",
+        "speaker": "Leila Castillo",
+        "timestamp": "00:09:31",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall limit the pilot to ADT and scheduling and leave Observation for phase two.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the pilot, when delivered, then ADT and scheduling data flow and Observation does not."
+      ],
+      "source": {
+        "quote": "if we scope the pilot to ADT and scheduling first and leave Observation for phase two",
+        "speaker": "Leila Castillo",
+        "timestamp": "00:10:58",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load the legacy SQL Server history through a repeatable load that picks up back-filled corrections.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a correction back-filled by finance in the legacy database, when the load runs again, then the correction appears in Snowflake."
+      ],
+      "source": {
+        "quote": "we do need a repeatable load, not a one-time dump, because finance keeps back-filling corrections",
+        "speaker": "Theo Strand",
+        "timestamp": "00:11:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load the legacy SQL Server incrementally, keyed off a modified-date column or change tracking.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given changed rows in the legacy database, when the load runs, then only changed rows are loaded."
+      ],
+      "source": {
+        "quote": "So incremental, keyed off a modified-date column or change tracking if it's enabled.",
+        "speaker": "Leila Castillo",
+        "timestamp": "00:11:36",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "HIPAA applies; PHI handling constrains everything.",
+      "source": {
+        "quote": "We're covered by HIPAA, so PHI handling is the constraint on everything.",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "A signed business associate agreement is required before any PHI leaves the customer's boundary.",
+      "source": {
+        "quote": "a signed business associate agreement before any PHI leaves our boundary",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:05:19",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "compliance",
+      "statement": "The BAA must cover the vendor's subprocessors; the customer wants the list.",
+      "source": {
+        "quote": "And the BAA needs to cover your subprocessors, not just you.",
+        "speaker": "Omar Oyelaran",
+        "timestamp": "00:09:50",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Pilot by end of October with two clinics, production in January.",
+      "source": {
+        "quote": "Pilot by end of October with two clinics, then production in January.",
+        "speaker": "Theo Strand",
+        "timestamp": "00:10:22",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "timeline",
+      "statement": "An Epic upgrade in February brings a change freeze; January is the last window, otherwise April.",
+      "source": {
+        "quote": "We have an Epic upgrade in February with a change freeze",
+        "speaker": "Theo Strand",
+        "timestamp": "00:10:22",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "timeline",
+      "statement": "The legacy SQL Server load comes after the January scope.",
+      "source": {
+        "quote": "It's nine years of history, nobody's in a rush",
+        "speaker": "Theo Strand",
+        "timestamp": "00:11:15",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "A few thousand messages a day means between two and eight thousand.",
+      "risk_if_wrong": "If real counts are higher, the batch-versus-stream choice changes."
+    },
+    {
+      "id": "A-2",
+      "statement": "Change tracking or modified-date columns exist on enough legacy tables to load incrementally.",
+      "risk_if_wrong": "Tables without timestamps would need full reloads or another change-detection method."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What are the exact daily message counts and the expected growth multiple?",
+      "why_it_matters": "Decides fifteen-minute batching versus streaming; the customer will pull the numbers from analytics.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What should happen when a feed message or load fails (retries, alerts, queueing, ownership)?",
+      "why_it_matters": "Error handling was not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is change tracking enabled on the legacy SQL Server, and which tables lack timestamps?",
+      "why_it_matters": "Determines how the repeatable legacy load is built.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-5",
+      "question": "Do the prebuilt Epic templates handle the customer's locally customized ADT segments?",
+      "why_it_matters": "The customer will not commit to templates until they see them against the actual feed.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Epic, Snowflake, legacy SQL Server."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Feeds, resources, schemas and legacy load approach described."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "A few thousand messages a day; exact counts to come."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Fifteen minutes for encounter metrics."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6",
+        "R-SEC-7"
+      ],
+      "note": "SSO, MFA, RBAC, IP allowlist, rotation, field-level restrictions."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "HIPAA, BAA, six-year retention, US-only."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot end of October, production January."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-RPT-1",
+        "R-SLA-1",
+        "R-RPT-2",
+        "R-RPT-3"
+      ],
+      "note": "Three outcomes stated by the CIO plus trust."
+    }
+  },
+  "conflicts": []
+}

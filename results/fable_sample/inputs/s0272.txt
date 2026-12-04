@@ -1,0 +1,29 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Quillfield Insurance Partners (fictional equipment leasing). Date: 2026-05-28. Call 1.
+# Participants: Yuki Haddad (Operations Manager, Quillfield Insurance Partners), Chloe Calloway (Solutions Architect, vendor)
+
+[00:00:04] Chloe Calloway: Hi Yuki, thanks for making time. I understand you're looking at connecting HubSpot to QuickBooks Online for the equipment leasing side of Quillfield. Can you walk me through what you're trying to accomplish?
+[00:00:18] Yuki Haddad: Sure. HubSpot is where our leasing team tracks prospects, companies, and deal stages. QuickBooks Online is where finance creates the customer record and invoices once a lease is booked. Today we rekey a lot of that, and we want the handoff to be reliable.
+[00:00:35] Chloe Calloway: Got it. When you say handoff, which HubSpot objects need to go to QuickBooks Online? Contacts, companies, deals, and maybe custom lease fields?
+[00:00:52] Yuki Haddad: Contacts and companies, definitely. Deals too, because a closed-won deal becomes a customer and usually an invoice draft. We also track equipment type, lease term, monthly payment, and start date on the deal. Those need to land in QuickBooks somehow, at least in the memo or custom fields.
+[00:01:10] Chloe Calloway: That makes sense. What kind of volume are we talking about for those records?
+[00:01:27] Yuki Haddad: It's a few thousand records a month, maybe a bit more around quarter end. I don't have an exact count in front of me, but it's not huge.
+[00:01:45] Chloe Calloway: Okay. And how quickly does finance need to see a booked lease in QuickBooks?
+[00:02:04] Yuki Haddad: Pretty fast after ops marks the deal closed-won. Ideally the same day, but we can live with a short delay. Finance doesn't want to chase it.
+[00:02:23] Chloe Calloway: Would a fifteen-minute sync for deal updates work as an SLA, with a nightly reconciliation for the bulk records?
+[00:02:41] Yuki Haddad: Fifteen minutes would be fine. Nightly reconciliation is acceptable for the bulk side, as long as exceptions are visible.
+[00:03:00] Chloe Calloway: Good. Let's talk error handling. If a record fails because a required QuickBooks field is missing or there's a duplicate customer, what should happen?
+[00:03:18] Yuki Haddad: It should not fail silently. We need an error queue with the reason and the source record, and an alert to the ops inbox. Then someone can fix it in HubSpot and retry. We do not want finance to discover missing invoices at month-end.
+[00:03:35] Chloe Calloway: Understood. Do you want automatic retries for transient errors, like timeouts, and manual review for validation errors?
+[00:03:54] Yuki Haddad: Yes, that sounds right. Automatic retry is fine for timeouts, but anything involving missing fields or possible duplicates should go to manual review. We also need to see the full payload.
+[00:04:12] Chloe Calloway: I can show you an error dashboard with retry and payload inspection. On the user side, who needs access to this?
+[00:04:31] Yuki Haddad: Right now, five people in operations and two in finance would need visibility. Operations fixes the source record; finance confirms the invoice draft. We don't want everyone to have edit rights, though.
+[00:04:50] Chloe Calloway: So role-based access with read-only for finance and edit/retry for operations?
+[00:05:08] Yuki Haddad: That would work. Also, because of SOX, we need an audit trail of every change and every sync attempt. Who changed what, when, and what payload was sent. We need to retain those logs for seven years.
+[00:05:26] Chloe Calloway: That's important. We can keep immutable integration logs and expose them for audit. Do you need approval steps in the workflow, or is closed-won the trigger?
+[00:05:44] Yuki Haddad: Closed-won is the trigger, but finance has to review the invoice draft before it's sent. So the integration should create a draft, not post or send. And the audit trail needs to show the HubSpot deal ID and QuickBooks invoice ID together.
+[00:06:03] Chloe Calloway: Got it. One suggestion: we could include a duplicate-detection step that checks QuickBooks customer names and email domains before creating a new customer. Would that help?
+[00:06:21] Yuki Haddad: Maybe. Let's see how that behaves with our existing records. We have some legacy names that don't match cleanly, so I don't want to commit to automatic merging yet.
+[00:06:40] Chloe Calloway: Fair enough. We can make duplicate handling configurable and start in review-only mode. For next steps, I'll send a mapping template for contacts, companies, deals, and the lease fields, and we can review it with your finance lead.
+[00:06:58] Yuki Haddad: That works. Please include the SOX audit requirements in the notes so we don't lose them. If you can also show the error queue and retry flow in the demo, that would help.
+[00:07:17] Chloe Calloway: Will do. I'll send the template and a short demo agenda today, and we'll aim to book the mapping workshop for early next week. Thanks, Yuki.

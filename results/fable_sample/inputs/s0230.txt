@@ -1,0 +1,23 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Lindqvist Cloud (fictional HR tech vendor). Date: 2026-09-14. Call 1.
+# Participants: Isabel Larsen (Compliance Officer, Lindqvist Cloud), Priya Yilmaz (Controller, Lindqvist Cloud), Callum Calloway (Sales Engineer, vendor)
+
+[00:00:10] Callum Calloway: Hi Isabel, Priya—Callum from our platform. Thanks for making the time. I understand we’re looking at Stripe to NetSuite for billing and finance data. Is that the right starting point?
+[00:00:18] Isabel Larsen: Yes. I’m Isabel, Compliance Officer, and Priya runs controllership. Small heads-up: I may need to jump in on access questions, but Priya owns the process.
+[00:00:31] Priya Yilmaz: We use Stripe for subscriptions and NetSuite for the ledger. Phase one is customer records, invoices, and payments from Stripe into NetSuite. Phase two would be refunds and credit notes, but we’re not scoping that yet.
+[00:00:48] Callum Calloway: Got it. For phase one, what data exactly needs to land in NetSuite?
+[00:01:02] Priya Yilmaz: Stripe customer ID, invoice number, payment status, amount, currency, and a mapped customer record. We have two custom fields on the NetSuite customer record for the Stripe ID and billing profile reference. Amounts need two decimal places.
+[00:01:19] Isabel Larsen: Sorry—quick interruption. Priya, don’t forget the billing profile reference is only for phase one customers, not every record.
+[00:01:28] Callum Calloway: Thanks. On failed writes, what behavior do you want?
+[00:01:43] Priya Yilmaz: If an invoice or payment fails to post, retry three times, then put it in an exception queue and alert finance ops. We can’t have silent failures.
+[00:01:59] Isabel Larsen: On credentials, we want restricted Stripe keys and NetSuite token-based authentication. No shared admin keys, and no keys pasted into tickets or email.
+[00:02:14] Callum Calloway: Understood. Any transformations or status mapping I should note?
+[00:02:28] Priya Yilmaz: Map Stripe statuses to NetSuite statuses: paid stays paid, open stays open, void stays void. Currency from Stripe should pass through, and the invoice total must match to two decimal places.
+[00:02:44] Isabel Larsen: And to be clear on scope: phase one is customers, invoices, and payments only. Phase two—refunds, credit notes, maybe dunning—wait until phase one is stable.
+[00:02:58] Callum Calloway: How fresh does phase one data need to be?
+[00:03:13] Priya Yilmaz: Payments should show in NetSuite within two minutes, and invoices within five minutes. If it slips past fifteen minutes, we want an alert.
+[00:03:30] Isabel Larsen: Also, the alert should go to a shared finance ops inbox, not just one person.
+[00:03:43] Callum Calloway: Any reporting or reconciliation needs?
+[00:03:58] Priya Yilmaz: One daily reconciliation summary would help—matched, unmatched, and exceptions. That’s separate from the sync itself.
+[00:04:12] Isabel Larsen: And please keep phase two out of the first mapping doc. We’ll review it separately.
+[00:04:24] Callum Calloway: Perfect. Next steps from my side: I’ll send a phase-one mapping template for customers, invoices, and payments, plus the retry and alert questions in writing. Then we can do a short technical review with Priya’s team. Thanks both.

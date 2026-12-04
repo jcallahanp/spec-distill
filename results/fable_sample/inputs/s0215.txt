@@ -1,0 +1,22 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ostlund Trading (fictional medical supply distribution). Date: 2026-09-13. Call 1.
+# Participants: Aisha Sandoval (Security Architect, Ostlund Trading), Yuki Ng (Supply Chain Manager, Ostlund Trading), Chloe Nair (Sales Engineer, vendor)
+
+[00:00:05] Chloe Nair: Thanks for joining. I’d like to understand the current Adobe Commerce to SAP Business One flow, your priorities, and any constraints. Can you start with what’s triggering this project?
+[00:00:18] Yuki Ng: We’re launching a new B2B ordering portal in Adobe Commerce for medical supplies. Orders need to land in SAP Business One with correct pricing, inventory allocation, and order status back to the storefront. Right now we key some of it manually, and we want that gone before peak flu season.
+[00:00:34] Aisha Sandoval: From a compliance side, this is HIPAA-adjacent because some customers are clinics and order items tied to patient care. We need audit trails for every order event and no protected health information stored in the integration layer. That’s a hard requirement.
+[00:00:51] Chloe Nair: Understood. When you say no PHI in the integration layer, should we treat all order payloads as containing only product and shipping data, or do any notes or attachments need to be filtered?
+[00:01:10] Aisha Sandoval: Filter them. We won’t allow free-text order notes or attachments to flow through the integration platform. If a note is needed, it stays in Adobe Commerce and only a flag goes to SAP. That’s one thing I’m explicitly ruling out: no PHI or clinical free text in middleware.
+[00:01:29] Chloe Nair: Clear. On error handling, what should happen if SAP Business One rejects an order due to credit hold or an invalid item?
+[00:01:44] Yuki Ng: The order should stay in Adobe Commerce with a clear “SAP hold” status and create a task for our order desk. We don’t want silent failures. For invalid items, we need the item code and message surfaced to the customer service user within the admin screen.
+[00:02:03] Chloe Nair: Do you need automatic retries for transient failures?
+[00:02:17] Yuki Ng: Yes, three retries over fifteen minutes for timeouts, then route to an exception queue. Duplicate prevention is important because our team will rekey if they can’t see what happened.
+[00:02:36] Aisha Sandoval: And every retry and exception must be logged with user, timestamp, and source system for HIPAA audit review. We retain those logs for six years.
+[00:02:54] Chloe Nair: Noted. What does success look like at go-live, and what timeline are you targeting?
+[00:03:11] Yuki Ng: Success is 98% of new orders reaching SAP Business One without manual intervention in the first month, and order status syncing back to Adobe Commerce within 60 seconds for 95% of updates. We want to go live by January 15, 2027, ahead of the spring contract season.
+[00:03:35] Chloe Nair: That’s a tight but workable window. Is the 60-second SLA for status updates only, or also for inventory availability shown on the storefront?
+[00:03:52] Yuki Ng: Both. Inventory availability can be up to two minutes stale, but order status must be 60 seconds. If SAP is down, show a maintenance message rather than stale promises.
+[00:04:12] Aisha Sandoval: Budget-wise, we have approved up to $45,000 for the integration platform and implementation this fiscal year. Any change to that needs my sign-off, and it must include the audit-log retention setup.
+[00:04:31] Chloe Nair: Good. Who are the users in the workflow, and what roles need to see exceptions?
+[00:04:47] Yuki Ng: Order desk and customer service need exception queues. Supply chain needs a daily reconciliation view. IT admin needs configuration and audit access, but we don’t want business users editing mappings.
+[00:05:09] Chloe Nair: That gives me enough for a first design. Next step: I’ll send a requirements summary and a proposed discovery workshop for Tuesday, September 22, covering HIPAA audit fields, error queues, and the SAP order object mapping. Does that work?

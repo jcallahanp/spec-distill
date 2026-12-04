@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Marrowby Logistics (fictional cold-chain carrier). Date: 2026-02-23. Call 1.
+# Participants: Femi Mensah (Director of IT, Marrowby Logistics), Zara Petrov (CIO, Marrowby Logistics), Marcus Kowalski (Sales Engineer, vendor)
+
+[00:00:10] Marcus Kowalski: Good morning, Zara and Femi. Thanks for making the time. My commute was 24 minutes, which is a good start, and it is 19 degrees outside, so I am glad to be on the call.
+[00:00:28] Zara Petrov: Morning, Marcus. I caught the end of the hockey game last night; it ended 3–2 in overtime, so I am still recovering. We have about thirty minutes and want to focus on the EDI-to-SAP discovery.
+[00:00:40] Marcus Kowalski: Understood. Can you walk me through your current systems and how EDI and SAP S/4HANA sit today?
+[00:00:56] Femi Mensah: Today we receive EDI 850s from shippers and send 856 ASNs back through our EDI layer. That layer feeds our TMS — transportation management system — and WMS — warehouse management system — and we want clean integration into SAP S/4HANA.
+[00:01:07] Marcus Kowalski: What monthly volume by document type should we plan for?
+[00:01:26] Femi Mensah: It is a few thousand documents a month total, and peak season can be maybe twice that. We have not pulled the exact split between 850s and 856s yet.
+[00:01:39] Marcus Kowalski: What latency SLA do you need from receipt to SAP and back?
+[00:02:00] Zara Petrov: For 850 intake, pretty fast — maybe within ten minutes in our ideal state. For 856, we must send within fifteen minutes of load close, so the SAP update has to be reliable.
+[00:02:12] Marcus Kowalski: What compliance requirements should the integration support?
+[00:02:36] Femi Mensah: We need temperature and audit data for food safety rules and our CCP — critical control point — checks. The acceptable range is 2 to 8 degrees Celsius, and we retain audit trails for three years.
+[00:02:46] Marcus Kowalski: How do you handle authentication and security for integrations today?
+[00:03:06] Zara Petrov: We require SSO with SAML, MFA for administrators, and IP allowlisting for production. No shared credentials, and all connections need to be encrypted.
+[00:03:15] Marcus Kowalski: Where do you expect the data mapping to be most difficult?
+[00:03:40] Femi Mensah: The hard part is data mapping: customer part numbers, ship-to addresses, requested dates, and temperature codes must map to SAP sales orders and deliveries. We also have POD — proof of delivery — status that needs to return to the EDI layer.
+[00:03:54] Marcus Kowalski: Our platform has prebuilt EDI and SAP S/4HANA connectors, and we can start with mapping templates. What timeline are you targeting?
+[00:04:12] Zara Petrov: We want a pilot in Q3 2026 and go-live before our peak in October. Realistically, that is about twelve weeks of work after the design workshop.
+[00:04:23] Marcus Kowalski: What budget range has been approved for year one?
+[00:04:43] Femi Mensah: We have budget approval for year one in the range of $120,000 to $150,000, including platform and services. That range is not final, but it is the envelope we are working with.
+[00:05:00] Marcus Kowalski: Thanks. Next steps from my side: we will send a recap with the latency and compliance notes, request sample 850 and 856 files, and schedule an architecture workshop with your SAP Basis and EDI teams. We will also include a security questionnaire.
+[00:05:16] Zara Petrov: That works. Please send the recap today, and we will introduce our SAP Basis lead and EDI manager. Let us target next Tuesday for the workshop.

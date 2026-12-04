@@ -1,0 +1,421 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Calderwick Fuels",
+    "date": "2026-07-22",
+    "participants": [
+      {
+        "name": "Chloe Lindgren",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Petrov",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Abernathy",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Ruiz",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Calderwick Fuels captures customers and orders in Salesforce and runs finance in NetSuite, and the two are not connected. Phase one should send accounts, contacts, products and sales orders from Salesforce to NetSuite with retries, alerts, reporting and an audit trail. No deadline or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall connect Salesforce (customer and order capture) to NetSuite (finance).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record in scope in Salesforce, then it appears in NetSuite."
+      ],
+      "source": {
+        "quote": "We're on Salesforce for customer and order capture, NetSuite for finance.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:00:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send customer accounts, contacts, products and sales orders from Salesforce to NetSuite in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an account, contact, product or sales order in Salesforce, then it is created in NetSuite."
+      ],
+      "source": {
+        "quote": "Phase one is customer accounts, contacts, products, and sales orders from Salesforce to NetSuite.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:00:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,200 orders a month, peaking around 90 in a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 90 orders in one day, then all are synced."
+      ],
+      "source": {
+        "quote": "About 1,200 orders a month, peaking around 90 in a day.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:00:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily sync status report and an exception list showing what failed, why, and the Salesforce record ID.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day with failures, then the exception list shows each failed record, the reason and its Salesforce record ID."
+      ],
+      "source": {
+        "quote": "For phase one reporting, I'd want a daily sync status report and an exception list—what failed, why, and the Salesforce record ID.",
+        "speaker": "Chloe Lindgren",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not send invoices, credit memos or payment status back into Salesforce in phase one; these are phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one, then no invoice, credit memo or payment status is written to Salesforce."
+      ],
+      "source": {
+        "quote": "Phase two would cover invoices, credit memos, and payment status back into Salesforce.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:01:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map account number, tax ID, delivery addresses and payment terms.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer account, then account number, tax ID, delivery addresses and payment terms are present in NetSuite."
+      ],
+      "source": {
+        "quote": "Need account number, tax ID, delivery addresses, and payment terms mapped, maybe both ways.",
+        "speaker": "Chloe Lindgren",
+        "timestamp": "00:01:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync in one direction only in phase one, from Salesforce to NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given phase one, then the integration writes nothing to Salesforce from NetSuite."
+      ],
+      "source": {
+        "quote": "Phase one only Salesforce to NetSuite.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not bring the NetSuite customer ID and credit status back to Salesforce in phase one; this may come in phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Phase two could bring NetSuite customer ID and credit status back.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate with OAuth and use IP allowlisting for the middleware.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's connections, then they use OAuth.",
+        "Given a middleware connection from an IP not on the allowlist, then it is refused."
+      ],
+      "source": {
+        "quote": "OAuth for sure, and IP allowlisting for the middleware.",
+        "speaker": "Omar Petrov",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use no shared generic users.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the accounts the integration uses, then none is a shared generic user."
+      ],
+      "source": {
+        "quote": "We have a security review, and no shared generic users.",
+        "speaker": "Omar Petrov",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transient failure occurs, the system shall retry three times and then park the record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails three retries, then it is parked and not dropped."
+      ],
+      "source": {
+        "quote": "Retry transient failures three times, then park it.",
+        "speaker": "Chloe Lindgren",
+        "timestamp": "00:02:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record is parked, the system shall alert the integration mailbox and show it in the dashboard.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a parked record, then the integration mailbox has an alert and the dashboard lists it."
+      ],
+      "source": {
+        "quote": "Alert our integration mailbox and show it in the dashboard.",
+        "speaker": "Chloe Lindgren",
+        "timestamp": "00:02:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for every order change, retain it for seven years, and keep excise tax codes matching NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order change, then an audit entry exists and can be retrieved seven years later.",
+        "Given an order, then its excise tax code equals the NetSuite code."
+      ],
+      "source": {
+        "quote": "We need an audit trail for every order change, seven-year retention, and excise tax codes must match NetSuite.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:02:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep PII out of logs, other than IDs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any log entry, then it holds no PII beyond record IDs."
+      ],
+      "source": {
+        "quote": "No PII in logs beyond IDs.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:02:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Scope is kept small for the first release.",
+      "source": {
+        "quote": "We don't want to boil the ocean in the first release.",
+        "speaker": "Pavel Abernathy",
+        "timestamp": "00:01:01",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "The integration must pass the customer's security review.",
+      "source": {
+        "quote": "We have a security review, and no shared generic users.",
+        "speaker": "Omar Petrov",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Orders reach Salesforce through the e-commerce portal and need no separate portal connection.",
+      "risk_if_wrong": "A portal connector would add scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How quickly must an order reach NetSuite?",
+      "why_it_matters": "Latency was not discussed.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-3",
+      "question": "What are the target dates for phase one and phase two?",
+      "why_it_matters": "No dates were given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-4",
+      "question": "What measurable outcome defines success?",
+      "why_it_matters": "Not discussed.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Salesforce to NetSuite."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Phase one objects, key fields and one-way direction stated."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "About 1,200 orders a month, peak around 90 a day."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "OAuth, IP allowlisting, no shared generic users."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Three retries, park, alert mailbox, dashboard."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Audit trail, seven-year retention, excise tax codes, no PII in logs."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Sync direction for customer fields: Chloe said mapped 'maybe both ways'; Pavel set phase one to Salesforce to NetSuite only. Final position is one-way.",
+      "sources": [
+        {
+          "quote": "Need account number, tax ID, delivery addresses, and payment terms mapped, maybe both ways.",
+          "speaker": "Chloe Lindgren",
+          "timestamp": "00:01:20",
+          "call_number": 1
+        },
+        {
+          "quote": "Phase one only Salesforce to NetSuite.",
+          "speaker": "Pavel Abernathy",
+          "timestamp": "00:01:39",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

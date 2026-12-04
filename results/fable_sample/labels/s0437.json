@@ -1,0 +1,495 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Rookfield Home Goods",
+    "date": "2026-09-15",
+    "participants": [
+      {
+        "name": "Lucia Petrov",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Abernathy",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Ferris",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Holloway",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Rookfield Home Goods runs Adobe Commerce for its storefront and SAP Business One for finance and inventory, with product, stock and order handoffs partly manual. They want a reliable integration for SKUs and variants, inventory and orders with returns, with exceptions visible to a small admin group. Product and inventory come first, with orders added in a second phase; no dates or budget were given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Adobe Commerce (storefront) with SAP Business One (finance and inventory).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Product, stock and order data move between Adobe Commerce and SAP Business One without manual handoffs."
+      ],
+      "source": {
+        "quote": "we run Adobe Commerce for the storefront and SAP Business One for finance and inventory",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a new apparel SKU or size/color variant is created in Adobe Commerce, the system shall create it in SAP Business One.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A new SKU or variant in Adobe Commerce appears in SAP Business One."
+      ],
+      "source": {
+        "quote": "new apparel SKUs and size/color variants created in Adobe Commerce need to land in SAP Business One",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When inventory is adjusted in SAP Business One, the system shall reflect the adjustment in Adobe Commerce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A stock adjustment in SAP Business One changes the stock shown in Adobe Commerce."
+      ],
+      "source": {
+        "quote": "inventory adjustments from SAP B1 need to reflect back in Commerce",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send orders with line items and returns from Adobe Commerce to SAP Business One.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An Adobe Commerce order appears in SAP Business One with its line items.",
+        "Returns appear in SAP Business One."
+      ],
+      "source": {
+        "quote": "Orders should flow from Commerce into SAP B1 with line items and returns.",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give five administrators visibility into sync status and user provisioning.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Five named administrators can see sync status."
+      ],
+      "source": {
+        "quote": "it’s actually five people who need that access",
+        "speaker": "Hannah Abernathy",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall document role mapping between Adobe Commerce and SAP Business One and take credentials from the customer's vault, never from tickets.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A role mapping document exists.",
+        "Credentials are read from the customer's vault and appear in no ticket."
+      ],
+      "source": {
+        "quote": "I want role mapping documented and credentials handled through our vault, not shared in tickets",
+        "speaker": "Hannah Abernathy",
+        "timestamp": "00:01:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall include customer records only where an order requires them, and tax codes on order lines.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Customer records are synced only when attached to an order.",
+        "Order lines carry tax codes."
+      ],
+      "source": {
+        "quote": "Let’s include customer records only where an order requires them, plus tax codes on order lines.",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:02:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall process returns through the same integration path as orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Returns use the order integration path."
+      ],
+      "source": {
+        "quote": "Returns can use the same order integration path.",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:02:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall handle SKU, variant, price, warehouse stock, order header, order lines and return records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the seven data objects is synced."
+      ],
+      "source": {
+        "quote": "The main data objects are SKU, variant, price, warehouse stock, order header, order lines, and return records.",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:02:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order or inventory message fails, the system shall place it in a retry queue and alert the owner after three attempts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed message enters the retry queue.",
+        "The owner is alerted after three failed attempts."
+      ],
+      "source": {
+        "quote": "The retry queue and daily report sound right.",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:03:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An exception report is produced every day."
+      ],
+      "source": {
+        "quote": "plus a daily exception report",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide an exception dashboard with chat-channel notifications.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "let’s see how the core sync performs first",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:03:02",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When inventory changes in SAP Business One, the system shall update Adobe Commerce within 10 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Inventory updates reach Adobe Commerce within 10 minutes."
+      ],
+      "source": {
+        "quote": "inventory updates should reach Commerce within 10 minutes",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:03:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is placed in Adobe Commerce, the system shall create it in SAP Business One within 5 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Orders appear in SAP Business One within 5 minutes."
+      ],
+      "source": {
+        "quote": "orders should appear in SAP B1 within 5 minutes",
+        "speaker": "Nadia Ferris",
+        "timestamp": "00:03:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give administrators a single queue showing which system rejected a record and why.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A rejected record shows the rejecting system and the reason in one queue."
+      ],
+      "source": {
+        "quote": "They’ll work from a single queue and need to see which system rejected a record and why.",
+        "speaker": "Hannah Abernathy",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to Adobe Commerce with OAuth and to SAP Business One with a dedicated least-privilege service account, with secrets in the customer's vault.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Adobe Commerce access uses OAuth.",
+        "SAP Business One access uses a dedicated service account with least privilege."
+      ],
+      "source": {
+        "quote": "we’d use OAuth for Adobe Commerce and a dedicated SAP B1 service account with least-privilege access",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:03:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall remove manual CSV handoffs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No manual CSV handoffs remain.",
+        "Order exceptions are visible to the five administrators.",
+        "Inventory and order latency stay inside the 10-minute and 5-minute windows."
+      ],
+      "source": {
+        "quote": "Success criteria would be no manual CSV handoffs, order exceptions visible to those five users, and inventory/order latency inside those windows.",
+        "speaker": "Zara Holloway",
+        "timestamp": "00:03:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall keep the mapping auditable so a SKU or order can be traced from source to target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Any SKU or order can be traced from its source record to its target record."
+      ],
+      "source": {
+        "quote": "Let’s also make sure the mapping is auditable, so we can trace a SKU or order from source to target.",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:04:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Delivery starts with product and inventory; orders are added in the second phase.",
+      "source": {
+        "quote": "And please assume we’ll start with product and inventory, then add orders in the second phase.",
+        "speaker": "Lucia Petrov",
+        "timestamp": "00:04:16",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Order and return requirements, including the 5-minute order latency, apply from the second phase.",
+      "risk_if_wrong": "Phase-one scope would be overstated."
+    },
+    {
+      "id": "A-2",
+      "statement": "Prices are synced in the same direction as SKUs, from Adobe Commerce to SAP Business One.",
+      "risk_if_wrong": "Price ownership could be reversed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many SKUs, inventory updates and orders per day or month should the integration handle?",
+      "why_it_matters": "Volume was not discussed.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Are there compliance or retention requirements for customer and order data and for audit records?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What are the target dates for phase one and for the second phase?",
+      "why_it_matters": "Only the phase order was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What permissions should the SAP Business One service account have?",
+      "why_it_matters": "The vendor listed this as an open item.",
+      "topic": "auth_security"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Adobe Commerce and SAP Business One."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7"
+      ],
+      "note": "Objects and directions stated."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Inventory within 10 minutes, orders within 5 minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "OAuth, least-privilege service account, vault, role mapping."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Retry queue, alert after three attempts, daily exception report."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Phasing only; no dates."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "No manual CSV handoffs, exceptions visible, latency within windows."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Number of administrators needing access changed from eight to five. Final position: five.",
+      "sources": [
+        {
+          "quote": "There are eight people across merchandising and HR systems who’ll need admin visibility into sync status and user provisioning.",
+          "speaker": "Hannah Abernathy",
+          "timestamp": "00:01:21",
+          "call_number": 1
+        },
+        {
+          "quote": "I said eight admins earlier, but after checking the roster it’s actually five people who need that access.",
+          "speaker": "Hannah Abernathy",
+          "timestamp": "00:03:27",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

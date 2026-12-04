@@ -1,0 +1,435 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ostlund Systems",
+    "date": "2026-07-12",
+    "participants": [
+      {
+        "name": "Ken Kaur",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Duarte",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ostlund Systems' finance team pulls a Stripe CSV into NetSuite every Monday, which is messy with plan changes and credits. They want near-real-time Stripe-to-NetSuite sync of invoices with EU data residency, fewer exceptions and a faster month-end close. No go-live date was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync subscriptions and invoices from Stripe (source of truth) into NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new or open invoice in Stripe, when the sync runs, then it is present in NetSuite without the Monday CSV."
+      ],
+      "source": {
+        "quote": "right now Stripe is basically the source of truth for subscriptions and invoices",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:00:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync Stripe to NetSuite about every fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invoice change in Stripe, when 15 minutes pass, then it is in NetSuite."
+      ],
+      "source": {
+        "quote": "Fifteen minutes, maybe.",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep EU customer data in the EU region with no U.S. middleware hop.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an EU customer record, when processed, then it does not leave the EU region."
+      ],
+      "source": {
+        "quote": "EU customer data has to stay in the EU region, no U.S. middleware hop",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall send only tokenized payment IDs, never card numbers or CVVs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced record, when inspected, then it contains no card number or CVV."
+      ],
+      "source": {
+        "quote": "we only send tokenized IDs, no card numbers or CVVs",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include Twilio data, including SMS consent logs, in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one, when data flows are reviewed, then no Twilio data is moved."
+      ],
+      "source": {
+        "quote": "no Twilio data in phase one",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle the normal monthly volume of invoice lines, with promo-quarter peaks.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,800 invoice lines in a month, when processed, then all sync.",
+        "Given 4,200 invoice lines in a promo quarter month, when processed, then all sync."
+      ],
+      "source": {
+        "quote": "normal is more like 2,800 invoice lines",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall keep sync exceptions under 2% and remove the Monday CSV process.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month of syncs, when measured, then exceptions are under 2%.",
+        "Given go-live, when month-end close is measured, then it takes 4 days instead of 6."
+      ],
+      "source": {
+        "quote": "Success is finance stops doing the Monday CSV, exceptions under 2%, month-end close from six days to four",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync fails, the system shall show the failure to ops without a ticket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed sync, when ops look, then they can see it without opening a ticket."
+      ],
+      "source": {
+        "quote": "ops can see failed syncs without opening a ticket",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, when 7 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "audit logs need seven-year retention for SOX-ish controls",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall match records by Stripe customer ID first and by invoice ID at line level.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invoice line, when matched, then customer ID is used first and invoice ID at line level."
+      ],
+      "source": {
+        "quote": "Customer ID first, invoice ID at line level",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:02:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall use a mapping table for legacy NetSuite records without Stripe IDs.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a legacy NetSuite record without a Stripe ID, when matched, then the mapping table resolves it."
+      ],
+      "source": {
+        "quote": "We’ve got legacy NetSuite records without Stripe IDs, so probably a mapping table",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:02:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not backfill historical invoices in phase one; only new and open invoices are synced.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one go-live, when synced data is reviewed, then only new and open invoices are present."
+      ],
+      "source": {
+        "quote": "no, actually skip historical backfill for phase one",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:02:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall keep the user interface simple for the ops team.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the two people who run the process, when they use it, then they need no extra screens beyond exception monitoring."
+      ],
+      "source": {
+        "quote": "so don’t overcomplicate the UI",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:03:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "Working budget is 22k annual plus maybe 5k implementation.",
+      "source": {
+        "quote": "working number is 22k annual plus maybe 5k implementation",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "Legal needs a diagram that shows the EU boundary clearly.",
+      "source": {
+        "quote": "Legal will want the diagram showing the EU boundary clearly",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:03:04",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "The written summary and data-flow diagram are due before Thursday; legal reviews Friday.",
+      "source": {
+        "quote": "send it before Thursday, legal reviews Friday",
+        "speaker": "Ken Kaur",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "About 900 customers are in scope.",
+      "risk_if_wrong": "A larger customer base changes volume and mapping effort."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How should the integration authenticate to Stripe and NetSuite, and who may access it?",
+      "why_it_matters": "Not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-2",
+      "question": "What should happen to a failed sync (retry, alert, who fixes it)?",
+      "why_it_matters": "Only visibility of failures was requested.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What is the target go-live date for phase one?",
+      "why_it_matters": "Not stated.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Stripe to NetSuite; Twilio out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Matching keys, mapping table, no backfill."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "2,800 invoice lines normal, 4,200 promo."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Fifteen minutes."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Failures visible to ops; no retry or alert rules."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "GDPR EU residency, PCI tokenized IDs, seven-year audit logs."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "22k annual plus 5k implementation."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only the summary due date."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "No Monday CSV, exceptions under 2%, close in four days."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Monthly volume was first given as 4,200 invoice lines, then corrected to 2,800 as the normal figure.",
+      "sources": [
+        {
+          "quote": "4,200 invoice lines a month, 900 customers",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:00:22",
+          "call_number": 1
+        },
+        {
+          "quote": "normal is more like 2,800 invoice lines",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:01:02",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Budget was first thought to be 15k, now 22k annual plus maybe 5k implementation.",
+      "sources": [
+        {
+          "quote": "I originally thought 15k, but that was for a contractor",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:01:45",
+          "call_number": 1
+        },
+        {
+          "quote": "working number is 22k annual plus maybe 5k implementation",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:01:45",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Historical backfill of the last twelve months was floated, then dropped for phase one.",
+      "sources": [
+        {
+          "quote": "maybe last twelve months",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:02:25",
+          "call_number": 1
+        },
+        {
+          "quote": "no, actually skip historical backfill for phase one",
+          "speaker": "Ken Kaur",
+          "timestamp": "00:02:25",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

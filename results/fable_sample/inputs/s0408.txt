@@ -1,0 +1,46 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Bramblecrest Supply Co. (fictional apparel). Date: 2026-09-02. Call 1.
+# Participants: Jonah Holloway (Integration Lead, Bramblecrest Supply Co.), Grace Yilmaz (Finance Lead, Bramblecrest Supply Co.), Felix Strand (Sales Engineer, vendor)
+
+[00:00:13] Felix Strand: Thanks for making time, Jonah and Grace. I’d like to understand your current Stripe-to-NetSuite process, what’s working, and what you need from an integration platform.
+[00:00:26] Jonah Holloway: Happy to. We’re Bramblecrest Supply Co., an apparel retailer. Stripe handles most of our direct-to-consumer card payments, and NetSuite is our ERP and financial system of record.
+[00:00:41] Grace Yilmaz: We currently pull Stripe payout reports into NetSuite manually each morning and build journal entries in a spreadsheet before importing them. It’s workable but too dependent on one person.
+[00:00:59] Felix Strand: Understood. So the primary source is Stripe and target NetSuite. Are you syncing charges, payouts, refunds, fees, and customer records, or only the payout-level summaries?
+[00:01:12] Jonah Holloway: Phase one is charges, payouts, refunds, fees, and related customer identifiers. We’d like daily journal entries and a reconciliation view. Customer master sync is not in phase one unless it’s straightforward.
+[00:01:31] Grace Yilmaz: Correct. Finance needs the payout to tie to the NetSuite bank deposit, and the fees need to land in the right GL accounts. We don’t need full customer records pushed yet.
+[00:01:47] Felix Strand: That helps. What volumes are we talking about across Stripe transactions and payouts?
+[00:02:01] Jonah Holloway: We average about 18,000 charges a month across three storefronts, with spikes to 2,500 in a day during launches. Payouts are daily, roughly 30 a month, and refunds are about 400 a month.
+[00:02:19] Grace Yilmaz: There are also about 1,200 fee lines monthly because of different payment methods. Those need to be summarized by account and payment type, not dumped line by line into NetSuite.
+[00:02:37] Felix Strand: Good. Does Stripe provide a stable payout ID and balance transaction ID you can use as the external reference in NetSuite?
+[00:02:51] Jonah Holloway: Yes, we use the payout ID and balance transaction ID today. We want those stored on the NetSuite journal entry and related lines for audit.
+[00:03:08] Grace Yilmaz: And we need idempotency. If a sync runs twice, we cannot duplicate journal entries. That’s one of our success criteria.
+[00:03:23] Felix Strand: Noted. What about authentication and security? How do you expect credentials to be handled for Stripe and NetSuite?
+[00:03:37] Jonah Holloway: Stripe should use a restricted API key with read access to the objects we need. NetSuite should use a dedicated integration role with token-based authentication, not a human admin account.
+[00:03:56] Grace Yilmaz: We also need IP allowlisting where supported, audit logs for every sync, and no cardholder data stored in the integration platform.
+[00:04:14] Felix Strand: Understood. We can use token-based auth for NetSuite and restricted keys for Stripe, and keep the payload to payment metadata. What reporting or reconciliation output do you need?
+[00:04:30] Grace Yilmaz: Daily, we need a reconciliation report showing Stripe gross, refunds, fees, net payout, and the NetSuite journal entry number. Weekly, a summary by storefront and payment method.
+[00:04:48] Jonah Holloway: And an exception report for mismatches, missing payouts, or refunds that don’t have a matching original charge. It should email finance and integration ops.
+[00:05:04] Felix Strand: Would a built-in reconciliation dashboard work, or do you need the reports exported to a BI tool?
+[00:05:18] Grace Yilmaz: Phase one can be a dashboard plus CSV export. We use a BI tool for board reporting, but finance can consume the platform reports for daily operations.
+[00:05:34] Felix Strand: One feature we could add is automated anomaly detection on payout differences, flagging unusual fee or refund patterns before month-end. Would that be useful?
+[00:05:50] Jonah Holloway: Maybe. Let’s see how phase one performs first. We don’t want to expand the scope before the core reconciliation is stable.
+[00:06:06] Grace Yilmaz: Agreed. It sounds interesting, but we’d evaluate it after phase one.
+[00:06:20] Felix Strand: Fair enough. Let’s talk about the phased scope. You mentioned phase one; what would phase two include?
+[00:06:35] Jonah Holloway: Phase one is daily payout-to-journal-entry sync, refunds, fees, reconciliation reporting, and exception alerts. Phase two would add chargeback and dispute automation, multi-currency payouts, and maybe customer master sync.
+[00:06:55] Grace Yilmaz: We also have a few international storefronts planned for next year, so phase two may include currency conversion rules and additional NetSuite subsidiaries.
+[00:07:12] Felix Strand: That’s helpful. For phase one, what’s the timeline you’re targeting?
+[00:07:25] Jonah Holloway: We’d like design and build in October, user acceptance testing in early November, and go-live before the Black Friday volume spike. That means production by November 20, 2026.
+[00:07:46] Grace Yilmaz: And we need two parallel runs before cutover, probably one week each, so we can compare the new NetSuite entries against the manual process.
+[00:08:02] Felix Strand: Understood. What about budget? Is there an approved range for phase one?
+[00:08:16] Grace Yilmaz: We have approval for phase one up to 45,000 dollars for implementation and the first-year platform subscription. Phase two would require a separate business case.
+[00:08:35] Felix Strand: Good to know. Are there any NetSuite constraints we should plan around, like custom segments, accounting periods, or subsidiary restrictions?
+[00:08:51] Jonah Holloway: We use three custom segments for storefront, channel, and payment type. Accounting periods are locked after close, so the integration must not post into a closed period.
+[00:09:09] Grace Yilmaz: Also, journal entries need to be summarized at the payout level, with lines by payment method and fee category. We don’t want 18,000 individual charge entries in NetSuite.
+[00:09:29] Felix Strand: That makes sense. How should refunds be handled if they occur after the original payout has already been posted?
+[00:09:44] Jonah Holloway: They should post as a separate refund journal entry in the current open period, linked back to the original charge and payout via external IDs. No reopening closed periods.
+[00:10:01] Grace Yilmaz: And if a payout is missing from Stripe or a journal entry fails, we need the sync to retry automatically and then alert us after three failed attempts.
+[00:10:19] Felix Strand: Noted. For success criteria, what would make you say phase one is successful?
+[00:10:35] Jonah Holloway: At least 99 percent of daily payouts syncing without manual intervention, zero duplicate journal entries in parallel run, and reconciliation completed by 9 a.m. each business day.
+[00:10:55] Grace Yilmaz: Plus finance can trace every NetSuite journal entry back to a Stripe payout ID and balance transaction ID. That’s critical for audit.
+[00:11:14] Felix Strand: Great. I’ll draft a phase one scope summary with the systems, volume assumptions, security requirements, reports, timeline, and budget range. We can review it with your NetSuite admin next week.
+[00:11:34] Jonah Holloway: That works. Please include the phase two items as a separate appendix so we don’t mix them into phase one. We’ll send over sample payout reports and our NetSuite segment list.

@@ -1,0 +1,285 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Sablemere Financial",
+    "date": "2026-05-21",
+    "participants": [
+      {
+        "name": "Darnell Achebe",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Beatriz Larsen",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Mei Sandoval",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Sablemere Financial's partners drop CSV files on its SFTP server, and supply chain loads and fixes them by hand, about fifteen minutes per file. They want the files loaded into Oracle EBS for supply-chain and invoice matching. They want to be live in ninety days, before the third-quarter close, for under about forty-five thousand dollars.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load partner CSV files from the customer's SFTP server into Oracle EBS for supply-chain and invoice matching.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A partner CSV file dropped on the SFTP server is loaded into Oracle EBS."
+      ],
+      "source": {
+        "quote": "We need those loaded into Oracle EBS, mostly for supply-chain and invoice matching.",
+        "speaker": "Darnell Achebe",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process about six thousand rows a day including line-item detail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 6,000 rows is processed."
+      ],
+      "source": {
+        "quote": "it’s closer to six thousand rows a day",
+        "speaker": "Beatriz Larsen",
+        "timestamp": "00:02:07",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not connect Zendesk to Oracle EBS.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No Zendesk data is read or written by the integration."
+      ],
+      "source": {
+        "quote": "We won’t connect it to Oracle EBS—tickets stay where they are.",
+        "speaker": "Darnell Achebe",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support four planners and two approvers in supply chain.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Four planners and two approvers can use the workflow."
+      ],
+      "source": {
+        "quote": "four planners and two approvers on our side",
+        "speaker": "Beatriz Larsen",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall load each CSV into a staging table, show validation errors in EBS, let users fix bad rows and then release the file for matching.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file is staged, its validation errors are visible in EBS, bad rows can be fixed, and the file can be released for matching."
+      ],
+      "source": {
+        "quote": "They’d pull the CSV into a staging table, review validation errors in EBS, fix bad rows, then release for matching.",
+        "speaker": "Beatriz Larsen",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall batch the validations and keep the SFTP pickup simple.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Validations run in batch per file."
+      ],
+      "source": {
+        "quote": "If we can batch the validations and keep the SFTP pickup simple, that should fit.",
+        "speaker": "Darnell Achebe",
+        "timestamp": "00:04:01",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Live in ninety days, before the third-quarter close.",
+      "source": {
+        "quote": "we’d like to be live in ninety days, before the third-quarter close",
+        "speaker": "Darnell Achebe",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "About forty-five thousand dollars for the year; cost must stay under that.",
+      "source": {
+        "quote": "We’ve got about forty-five thousand dollars for the year, but I’d need to keep it under that.",
+        "speaker": "Darnell Achebe",
+        "timestamp": "00:04:01",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The higher figure of six thousand rows a day is used for sizing until validated.",
+      "risk_if_wrong": "Processing could be mis-sized."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which daily volume is right, 2,500 records or 6,000 rows, and how many partners and files per day?",
+      "why_it_matters": "Two figures were given and file counts were not.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What columns do the partner CSV files contain and which validations apply?",
+      "why_it_matters": "File content was not described.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How soon after a file lands must it be loaded and ready for review?",
+      "why_it_matters": "No latency target was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "How does the platform authenticate to the SFTP server and Oracle EBS?",
+      "why_it_matters": "Security was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "What happens to a file that fails validation: alert, reject, or hold for fixing?",
+      "why_it_matters": "Only the review-and-fix step was described.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-6",
+      "question": "Are there credit-union compliance or audit requirements for this data?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-7",
+      "question": "What target replaces the current fifteen minutes of manual work per file?",
+      "why_it_matters": "No success measure was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Partner SFTP CSV to Oracle EBS; Zendesk excluded."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "CSV with line-item detail; fields unknown."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Two conflicting daily figures."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Validation errors reviewed and fixed in EBS."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "About forty-five thousand dollars, stay under."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Ninety days, before third-quarter close."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only the current manual effort was given."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Daily volume differs: IT said about 2,500 records a day for the main partner feed; supply chain said closer to 6,000 rows a day with line-item detail.",
+      "sources": [
+        {
+          "quote": "I’d say about two thousand five hundred records a day",
+          "speaker": "Darnell Achebe",
+          "timestamp": "00:01:49",
+          "call_number": 1
+        },
+        {
+          "quote": "it’s closer to six thousand rows a day",
+          "speaker": "Beatriz Larsen",
+          "timestamp": "00:02:07",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

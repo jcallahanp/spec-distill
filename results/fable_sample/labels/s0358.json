@@ -1,0 +1,548 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Thistlewood Living",
+    "date": "2026-05-14",
+    "participants": [
+      {
+        "name": "Ken Lindgren",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Leila Achebe",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Whitfield",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Thistlewood Living's EDI 850/856 flow into SAP S/4HANA breaks on SKU and pack-hierarchy mismatches, and errors surface in SAP while the EDI team sees a successful handoff. They want an integration platform in front of SAP for mapping, a usable error queue and a ten-minute SLA for 850s, without replacing the translator. Pilot is fixed for August 15 ahead of peak season, with a year-one budget of $75,000.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall process inbound EDI 850 purchase orders and outbound 856 ASNs between trading partners and SAP S/4HANA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inbound 850, when processed, then a sales order exists in S/4HANA."
+      ],
+      "source": {
+        "quote": "We receive 850 purchase orders and send 856 ASNs.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:01:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall accept partner documents arriving via VAN and via SFTP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document sent via VAN or SFTP, when received, then it is processed."
+      ],
+      "source": {
+        "quote": "Most partners send via VAN, a couple through SFTP.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:01:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP rejects a document after handoff, the system shall surface the SAP error to the EDI team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 856 rejected as a delivery error in SAP, when it occurs, then the error is visible in the error queue and not reported as a successful handoff."
+      ],
+      "source": {
+        "quote": "The error appears in SAP, but the EDI team sees a successful handoff.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few dozen rejects or stuck orders a week, with more at month-end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a few dozen failed documents in a week, when they occur, then each appears in the error queue."
+      ],
+      "source": {
+        "quote": "A few dozen a week, maybe more at month-end.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:02:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not pull HR data or employee records into the integration.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given any integration payload, when inspected, then it contains no HR data or employee records."
+      ],
+      "source": {
+        "quote": "We are not going to pull HR data or employee records into this integration.",
+        "speaker": "Leila Achebe",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give error queue access to nine users: six in customer service, two EDI and the Controller for reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the nine named users, when they sign in, then each can see the error queue."
+      ],
+      "source": {
+        "quote": "Probably six in customer service, two EDI, and me for reporting.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:04:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall show for each error the partner name, document type, failing field and a link to the SAP document.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an error queue entry, when opened, then it shows partner name, document type, failing field and a link to the SAP document."
+      ],
+      "source": {
+        "quote": "They need the partner name, document type, the failing field, and a link to the SAP document.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:04:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall let users retry a failed document from the error queue without opening other systems.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed document, when a user retries it from the error queue, then it is reprocessed without the user opening another system."
+      ],
+      "source": {
+        "quote": "And they should be able to retry without opening three systems.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:04:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide a comment field on error queue entries.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an error queue entry, when a user adds a comment, then other users can read it."
+      ],
+      "source": {
+        "quote": "Also a comment field.",
+        "speaker": "Leila Achebe",
+        "timestamp": "00:05:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an 850 is received during business hours, the system shall create the SAP sales order in under ten minutes, as a hard SLA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 850 received during business hours, when ten minutes have passed, then the sales order exists in SAP."
+      ],
+      "source": {
+        "quote": "Under ten minutes during business hours.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:05:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a delivery is created, the system shall send the 856 within fifteen minutes and never back up over an hour.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a delivery created in SAP, when fifteen minutes have passed, then the 856 has been sent."
+      ],
+      "source": {
+        "quote": "For 856, within fifteen minutes of the delivery being created.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:05:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall process overnight documents in batch and have them ready by 6 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given documents received overnight, when it is 6 a.m., then they have been processed."
+      ],
+      "source": {
+        "quote": "Just have it ready by 6 a.m.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:06:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall leave the current EDI translator in place this phase.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given this phase, when delivered, then the existing EDI translator is still in use."
+      ],
+      "source": {
+        "quote": "We're not going to rip out the translator this phase.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:10:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sit in front of SAP and handle mapping and error visibility.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document from the translator, when it reaches the platform, then it is mapped and any error is visible."
+      ],
+      "source": {
+        "quote": "The integration platform can sit in front of SAP and handle mapping and error visibility.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:10:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall have retries owned by the existing EDI analyst, with no separate SAP admin role added.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the access model, when reviewed, then no new SAP admin role exists and the EDI analyst can retry."
+      ],
+      "source": {
+        "quote": "The existing EDI analyst owns retries.",
+        "speaker": "Leila Achebe",
+        "timestamp": "00:10:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a retry has failed twice, the system shall escalate to the EDI analyst and create a ticket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document whose retry failed twice, when the second fails, then the EDI analyst is notified and a ticket exists."
+      ],
+      "source": {
+        "quote": "Escalate to the EDI analyst and create a ticket.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:11:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-6",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall not auto-retry a document more than twice.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing document, when counted, then automatic retries number at most two."
+      ],
+      "source": {
+        "quote": "But don't auto-retry more than twice.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:11:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall exclude 810 invoices.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given an 810 invoice, when received, then the integration does not process it."
+      ],
+      "source": {
+        "quote": "And no 810 invoices—that's explicitly out of scope.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:11:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot with two trading partners on August 15 is fixed; full go-live targeted September 30 and may slide to October 15.",
+      "source": {
+        "quote": "Pilot August 15 is fixed, but full go-live can slide to October 15 if we need a buffer.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:07:55",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "$75,000 total for year one, including platform fees.",
+      "source": {
+        "quote": "We're really at $75,000 total for year one, and that has to include your platform fees.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:09:03",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Subscription should stay under $30k; the rest can be implementation.",
+      "source": {
+        "quote": "Keep subscription under $30k if you can.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:09:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "other",
+      "statement": "Pilot scope is 850 only for two partners.",
+      "source": {
+        "quote": "Start with 850 only for two partners.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:11:46",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "other",
+      "statement": "856 stays manual until phase two.",
+      "source": {
+        "quote": "856 stays manual until phase two.",
+        "speaker": "Ken Lindgren",
+        "timestamp": "00:11:46",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Business hours and the two pilot trading partners will be defined in the technical call.",
+      "risk_if_wrong": "The ten-minute SLA cannot be tested without defined business hours."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many 850s and 856s are processed per day or month?",
+      "why_it_matters": "Only the reject volume was given, not the total document volume.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should partner item numbers be mapped to the SAP material master, and what happens to an 850 with an unmapped SKU?",
+      "why_it_matters": "SKU mismatches are the most frequent failure.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "What authentication and access controls are required for the platform and the error queue?",
+      "why_it_matters": "Only the user list and role ownership were discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "Are there compliance or retention requirements for EDI documents and error records?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable outcomes define a successful pilot?",
+      "why_it_matters": "SLAs were given, but no explicit success measures.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "Which two trading partners are in the pilot, and what decides whether go-live slides to October 15?",
+      "why_it_matters": "Go-live has a buffer but no decision rule.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4"
+      ],
+      "note": "EDI 850/856, VAN and SFTP, translator, S/4HANA."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Scope exclusions stated; SKU and pack-hierarchy mapping rules not defined."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Reject volume only."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Ten minutes for 850, fifteen for 856, ready by 6 a.m. overnight."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only user counts and role ownership."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5",
+        "R-ERR-6"
+      ],
+      "note": "Error queue contents, retry limits, escalation."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$75,000 year one, subscription under $30k."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot August 15, go-live September 30 to October 15."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "SLA targets only."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Full go-live date: stated as September 30 and confirmed fixed, then corrected to allow a slide to October 15.",
+      "sources": [
+        {
+          "quote": "then full go-live September 30",
+          "speaker": "Ken Lindgren",
+          "timestamp": "00:07:21",
+          "call_number": 1
+        },
+        {
+          "quote": "Pilot August 15 is fixed, but full go-live can slide to October 15 if we need a buffer.",
+          "speaker": "Ken Lindgren",
+          "timestamp": "00:07:55",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Budget: stated as about $120,000, then corrected to $75,000 total for year one.",
+      "sources": [
+        {
+          "quote": "We've penciled in about $120,000 for implementation and first-year subscription.",
+          "speaker": "Ken Lindgren",
+          "timestamp": "00:08:33",
+          "call_number": 1
+        },
+        {
+          "quote": "We're really at $75,000 total for year one, and that has to include your platform fees.",
+          "speaker": "Ken Lindgren",
+          "timestamp": "00:09:03",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

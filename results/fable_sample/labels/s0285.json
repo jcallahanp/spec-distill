@@ -1,0 +1,507 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Tolliver Supply Co.",
+    "date": "2026-01-24",
+    "participants": [
+      {
+        "name": "Marcus Achebe",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Sam Achebe",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Jonah Calloway",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Tolliver Supply Co. exports a worker file from Workday and loads it into ADP for payroll mostly by hand, and new store hires sometimes miss payroll. They want an automated, auditable Workday-to-ADP flow with reliable Power BI reporting that meets GDPR and SOX. The target is the end of Q1, with compliance taking priority over speed.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall move worker data from Workday to ADP for payroll, replacing the manual file export and load.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Worker changes in Workday reach ADP without a manual file load."
+      ],
+      "source": {
+        "quote": "Right now we export a worker file from Workday and load it into ADP for payroll.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:00:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall transfer worker demographics, job code, location, compensation, tax withholding, direct deposit and deduction codes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed data element is present in ADP after the transfer."
+      ],
+      "source": {
+        "quote": "Worker demographics, job code, location, compensation, tax withholding, direct deposit, and some deduction codes.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:01:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few hundred additional seasonal hire records, with more around the holidays.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A seasonal spike of a few hundred extra records is processed."
+      ],
+      "source": {
+        "quote": "And seasonal hires add a few hundred records, sometimes more around the holidays, so the volume spikes.",
+        "speaker": "Sam Achebe",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support about 3,200 active employees across 58 stores.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Records for 3,200 employees across 58 stores are processed."
+      ],
+      "source": {
+        "quote": "About 3,200 active employees across 58 stores.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:02:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall have new hires in ADP before the Monday cutoff.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A new hire entered in Workday is in ADP before the Monday cutoff."
+      ],
+      "source": {
+        "quote": "New hires need to be in ADP before the Monday cutoff.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a worker is terminated, the system shall stop pay the same day if possible.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A termination reaches ADP on the same day."
+      ],
+      "source": {
+        "quote": "Terminations should stop pay same day if possible.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall send pay changes in the weekly file with an approval record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each pay change in the weekly file has an approval record."
+      ],
+      "source": {
+        "quote": "Pay changes can wait for the weekly file, but they need an approval record.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall keep payroll file errors under 1 percent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Fewer than 1 percent of payroll file records are in error."
+      ],
+      "source": {
+        "quote": "Payroll file errors under 1%",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:04:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall remove manual rekeying of bank details.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No bank detail is rekeyed by hand."
+      ],
+      "source": {
+        "quote": "no manual rekeying of bank details",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:04:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall refresh the Power BI dashboard daily.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Power BI dashboard shows data refreshed within the last day."
+      ],
+      "source": {
+        "quote": "We also want the Power BI dashboard refreshed daily.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:04:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep worker data of Ireland and Germany store employees in the EU region.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data for Ireland and Germany employees is stored and processed only in the EU region."
+      ],
+      "source": {
+        "quote": "Their worker data can't leave the EU region",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:05:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply field-level encryption to bank and tax IDs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Bank and tax ID fields are encrypted at field level."
+      ],
+      "source": {
+        "quote": "we need field-level encryption for bank and tax IDs",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:05:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail showing who changed direct deposit or tax withholding.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each direct deposit or tax withholding change has an audit entry naming who made it."
+      ],
+      "source": {
+        "quote": "We need an audit trail showing who changed direct deposit or tax withholding",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:05:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce segregation of duties so the person who creates a change cannot approve it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A user cannot approve a change they created."
+      ],
+      "source": {
+        "quote": "segregation of duties so the person who creates a change can't approve it",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:05:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain payroll audit records for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Payroll audit records are retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "Seven years for payroll audit records.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:06:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall make audit logs exportable to Power BI or a SIEM for quarterly reviews.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit logs can be exported to Power BI or a SIEM."
+      ],
+      "source": {
+        "quote": "And we need the logs exportable to Power BI or a SIEM for quarterly reviews.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:06:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall let payroll ops, HR ops and finance approvers review exceptions, approve changes and release the file to ADP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users can review exceptions, approve changes and release the file to ADP.",
+        "Five or six payroll ops users, about three HR ops users and two finance approvers have access."
+      ],
+      "source": {
+        "quote": "They review exceptions, approve changes, and release the file to ADP.",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:07:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall run daily at 5 a.m., with an extra run at noon on Mondays.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A run starts at 5 a.m. every day.",
+        "An extra run starts at noon on Mondays."
+      ],
+      "source": {
+        "quote": "so make it 5 a.m. daily, plus an extra Monday noon run",
+        "speaker": "Marcus Achebe",
+        "timestamp": "00:08:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Target is the end of Q1 if possible.",
+      "source": {
+        "quote": "end of Q1 if we can",
+        "speaker": "Sam Achebe",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "other",
+      "statement": "Getting compliance right takes priority over a fast cutover.",
+      "source": {
+        "quote": "But we'd rather get compliance right than rush a bad cutover.",
+        "speaker": "Sam Achebe",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "organizational",
+      "statement": "The ADP admin and legal must review the GDPR pieces.",
+      "source": {
+        "quote": "We'll need our ADP admin and legal to review the GDPR pieces.",
+        "speaker": "Sam Achebe",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The Monday noon run exists to catch new hires before the Monday cutoff.",
+      "risk_if_wrong": "New hires could still miss payroll."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many seasonal records are expected at peak, by store?",
+      "why_it_matters": "Sam called the seasonal figure fuzzy.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should the integration authenticate to Workday and ADP?",
+      "why_it_matters": "Only encryption and segregation of duties were stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when a record fails to load into ADP (alerts, retries, exception queue)?",
+      "why_it_matters": "Exceptions are reviewed but handling was not described.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "Is the end of Q1 a firm date, and what time is the Monday cutoff?",
+      "why_it_matters": "Timeline was stated as 'if we can'.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Workday to ADP, Power BI for reporting."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Data elements listed; bank and tax fields risky."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "3,200 employees; seasonal volume fuzzy."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "5 a.m. daily and Monday noon; Monday cutoff; same-day terminations."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Field-level encryption and segregation of duties only."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Exceptions are reviewed; no handling detail."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "GDPR residency, SOX audit trail, seven-year retention."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "End of Q1 if possible."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-DAT-2",
+        "R-RPT-1"
+      ],
+      "note": "Errors under 1%, no rekeying, audit trail, daily dashboard."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Batch timing changed: first a nightly batch at 11 p.m., later corrected to 5 a.m. daily plus a Monday noon run.",
+      "sources": [
+        {
+          "quote": "We were thinking a nightly batch at 11 p.m. to stage changes before payroll review.",
+          "speaker": "Marcus Achebe",
+          "timestamp": "00:02:17",
+          "call_number": 1
+        },
+        {
+          "quote": "so make it 5 a.m. daily, plus an extra Monday noon run",
+          "speaker": "Marcus Achebe",
+          "timestamp": "00:08:03",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,706 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Calderwick Wholesale",
+    "date": "2026-10-09",
+    "participants": [
+      {
+        "name": "Elena Oyelaran",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Leila Strand",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Kowalski",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Calderwick Wholesale receives partner CSV files over SFTP and two registrars and three ops staff check them in Excel before loading Oracle EBS, with rejects handled by email. They want automated validation, loading and status reporting on their existing SFTP, with no real-time API and no backfill. Go-live is March 2, with targets of 70 percent less manual keying and files in EBS within 20 minutes.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall pick up partner CSV files from the customer's SFTP folders and load them into Oracle EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A partner CSV file uploaded to its SFTP folder is loaded into Oracle EBS."
+      ],
+      "source": {
+        "quote": "Partners upload to our SFTP, usually a folder per partner, and we pick up the CSV files.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall process the three core feeds: DIF (stock and availability), POD (proof of delivery) and PU (price update).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "DIF, POD and PU files are each recognised and loaded."
+      ],
+      "source": {
+        "quote": "DIF is stock and availability, POD is proof of delivery, and then we have PU—price update.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:01:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall apply a different item master validation to NSK (non-stock kit) files.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An NSK file is not rejected for items that are not stock items in EBS."
+      ],
+      "source": {
+        "quote": "It’s not a stock item in EBS, so the item master validation is different.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:02:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily operational report by partner and by feed with file name, received time, accepted or rejected, record count and error code.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The report lists, per partner and feed, file name, received time, accepted or rejected, record count and error code."
+      ],
+      "source": {
+        "quote": "I need a report by partner and by feed: file name, received time, accepted or rejected, record count, error code.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "non_functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver the daily report the same morning, before ops starts at seven.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The report is available before 7 a.m."
+      ],
+      "source": {
+        "quote": "And I need it the same morning, because ops starts at seven.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall send a summary email to the CIO and the ops manager.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The CIO and the ops manager receive a file status summary email."
+      ],
+      "source": {
+        "quote": "And a summary email to me and the ops manager.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:04:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall reduce manual keying by 70 percent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Manual keying is 70 percent lower three months after go-live."
+      ],
+      "source": {
+        "quote": "I would say 70 percent",
+        "speaker": "Leila Strand",
+        "timestamp": "00:05:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall load standard feed files into EBS within 20 minutes of arrival.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A standard feed file is loaded into EBS within 20 minutes of arrival."
+      ],
+      "source": {
+        "quote": "File to EBS within 20 minutes of arrival for the standard feeds.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:05:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall load 99 percent of valid files without human touch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "99 percent of valid files are loaded with no manual step."
+      ],
+      "source": {
+        "quote": "And 99 percent of valid files loaded without human touch.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:05:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a file is bad, the system shall reject and quarantine it and email the partner contact and the customer team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A bad file is quarantined.",
+        "The partner contact and the customer team receive an email."
+      ],
+      "source": {
+        "quote": "Reject the file, quarantine it, and email the partner contact and us.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:06:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall never partially load a file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "When any row fails, no row of that file is loaded into EBS."
+      ],
+      "source": {
+        "quote": "That’s important—no partial load.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:06:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a row fails EBS validation, the system shall produce an error file with row number and message.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The error file lists row number and message for each failed row."
+      ],
+      "source": {
+        "quote": "If one row fails EBS validation, we need the error file with row number and message.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:06:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not use a real-time API; exchange is SFTP CSV only.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No real-time API interface is built."
+      ],
+      "source": {
+        "quote": "We are not doing real-time API for this.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:06:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use the customer's existing SFTP and key rotation, not a vendor-managed SFTP.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Files are picked up from the customer's existing SFTP; no vendor-managed SFTP is introduced."
+      ],
+      "source": {
+        "quote": "Also no vendor-managed SFTP—we use our existing SFTP and key rotation.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:06:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall validate the delimiter of each file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file using semicolons instead of commas is detected in validation."
+      ],
+      "source": {
+        "quote": "So delimiter validation matters.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:07:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall validate file encoding, including Windows-1252 files.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A Windows-1252 file is detected and handled without corrupting data."
+      ],
+      "source": {
+        "quote": "We get some Windows-1252 files.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:07:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall map EBS error codes to partner-readable messages and provide a readable code list.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each EBS error returned to a partner carries a readable message, not just 'invalid'.",
+        "A code list is available."
+      ],
+      "source": {
+        "quote": "We need error code mapping from EBS back to a partner-readable message.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:07:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall offer retry for transient SFTP pickup errors only; data errors go back to the partner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A transient pickup error can be retried.",
+        "A data error is returned to the partner and not retried."
+      ],
+      "source": {
+        "quote": "And a retry option for transient SFTP pickup errors—not for data errors.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:08:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall process drops hourly from 6 a.m. to 6 p.m. and one final drop at 7 p.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Files dropped at each hour from 6 a.m. to 6 p.m. and at 7 p.m. are processed."
+      ],
+      "source": {
+        "quote": "Hourly from 6 a.m. to 6 p.m., then one final at 7 p.m.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:08:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall identify files through a file-name mapping table, not only a pattern, because some partners do not follow the CWS naming convention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file that does not follow CWS_<FEED>_YYYYMMDD_HHMM.csv is still identified through the mapping table."
+      ],
+      "source": {
+        "quote": "Some partners don’t follow it, so we need a mapping table, not just regex.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:08:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not backfill historical files; processing starts with the first live file after cutover.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No file dated before cutover is loaded."
+      ],
+      "source": {
+        "quote": "Start with the first live file after cutover.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:10:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall provide a partner setup checklist; partner onboarding stays a registrar process.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A partner setup checklist is available to the registrars."
+      ],
+      "source": {
+        "quote": "I think registrar, but we need a checklist.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:10:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process about 55 files a day, with a peak of 90.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 90 files is processed."
+      ],
+      "source": {
+        "quote": "Daily is more like 55, peak 90.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:11:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process 30,000 to 45,000 records a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 45,000 records is processed."
+      ],
+      "source": {
+        "quote": "Records are still 30,000 to 45,000 a day, though.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:11:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support 14 active partners now and about 18 by March.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "18 partners can be configured and processed."
+      ],
+      "source": {
+        "quote": "And 14 active partners now, maybe 18 by March.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:11:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall show handshake status for each file: received, validated, loaded, rejected.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each file shows one of the statuses received, validated, loaded or rejected."
+      ],
+      "source": {
+        "quote": "received, validated, loaded, rejected",
+        "speaker": "Leila Strand",
+        "timestamp": "00:12:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-5",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a weekly reject trend.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A weekly trend of rejected files is produced."
+      ],
+      "source": {
+        "quote": "And the ops manager wants a weekly reject trend.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:12:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a partner sends a DIF split into two files with the same timestamp, the system shall treat them as one logical feed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Two DIF files with the same timestamp from one partner count once in the report."
+      ],
+      "source": {
+        "quote": "We need to treat as one logical feed, not two.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:12:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "other",
+      "statement": "Reporting is to stay simple; no BI dashboard or analytics project.",
+      "source": {
+        "quote": "we don’t need a whole analytics project",
+        "speaker": "Leila Strand",
+        "timestamp": "00:04:50",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "The first two weeks of January are fiscal close.",
+      "source": {
+        "quote": "we are in close the first two weeks",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:09:30",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Go-live is March 2.",
+      "source": {
+        "quote": "March 2 is the go-live.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:09:45",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "technology",
+      "statement": "SFTP CSV on the customer's existing SFTP only; no vendor-managed SFTP.",
+      "source": {
+        "quote": "And we don’t want vendor-managed SFTP.",
+        "speaker": "Leila Strand",
+        "timestamp": "00:11:04",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The 'standard feeds' for the 20-minute target are DIF, POD and PU; NSK is excluded.",
+      "risk_if_wrong": "The 20-minute target may be missed for NSK files."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What security controls are required beyond the existing SFTP and key rotation (EBS credentials, encryption)?",
+      "why_it_matters": "Only the SFTP ownership was stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-2",
+      "question": "Are there audit, retention or other compliance requirements for the files and logs?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "How large do availability files get at month-end and in contractor season?",
+      "why_it_matters": "Peak record volume was raised but not quantified.",
+      "topic": "volume"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Partner SFTP CSV to Oracle EBS; no API, existing SFTP."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7"
+      ],
+      "note": "Feed types, naming, delimiter, encoding, split feeds."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "55 files a day, peak 90; 30,000 to 45,000 records; 14 to 18 partners."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "20 minutes file to EBS; hourly schedule."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Existing SFTP and key rotation only."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "Quarantine, no partial load, error file, readable codes, retry."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "March 2 go-live."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-SLA-1",
+        "R-OTH-2"
+      ],
+      "note": "70 percent less keying, 20 minutes, 99 percent no touch."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "File volume was corrected: first stated as around 240 CSV files a day, later corrected to 240 per week, about 55 a day with a peak of 90.",
+      "sources": [
+        {
+          "quote": "I would say around 240 CSV files a day.",
+          "speaker": "Elena Oyelaran",
+          "timestamp": "00:02:36",
+          "call_number": 1
+        },
+        {
+          "quote": "240 files is per week, not per day",
+          "speaker": "Elena Oyelaran",
+          "timestamp": "00:11:20",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Go-live date changed: first January 5, then corrected to March 2 because January is fiscal close.",
+      "sources": [
+        {
+          "quote": "let’s say January 5",
+          "speaker": "Leila Strand",
+          "timestamp": "00:09:06",
+          "call_number": 1
+        },
+        {
+          "quote": "March 2 is the go-live.",
+          "speaker": "Leila Strand",
+          "timestamp": "00:09:45",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

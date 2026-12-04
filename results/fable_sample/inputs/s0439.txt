@@ -1,0 +1,20 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Amberlane Institute (fictional community college). Date: 2026-04-22. Call 1.
+# Participants: Bruno Ruiz (Finance Lead, Amberlane Institute), Rosa Larsen (HR Systems Manager, Amberlane Institute), Omar Delacroix (Sales Engineer, vendor)
+
+[00:00:11] Omar Delacroix: Hi Bruno, hi Rosa—thanks for making time. I’m Omar from the integration platform team. We’re here to understand how Amberlane wants Banner and Canvas connected, what data matters, and what a good outcome looks like. Could you start with the current process?
+[00:00:29] Bruno Ruiz: Sure. Today the registrar exports course and section data from Banner, and our office rekeys a lot of it into Canvas. We need courses, sections, instructor assignments, and student enrollments to flow automatically. Finance also needs drop and withdraw flags so we can reconcile tuition adjustments.
+[00:00:47] Omar Delacroix: Thanks. Rosa, from the HR and systems side, which fields in Banner should be treated as authoritative for the LMS?
+[00:01:05] Rosa Larsen: Banner is the source of truth for course IDs, section IDs, term codes, instructor assignments, and enrollment status. Canvas needs to match those exactly. We also want the instructor assignment feed to carry the primary instructor flag and co-instructor role.
+[00:01:21] Omar Delacroix: Understood. What reporting do you need around the sync itself?
+[00:01:38] Bruno Ruiz: We need a daily summary and an exception report. Finance only needs the drop and withdraw flags, not the full enrollment feed.
+[00:01:56] Omar Delacroix: Got it. What compliance requirements should we design around?
+[00:02:15] Rosa Larsen: FERPA is the main one. We need audit logs for who changed what, and directory information should be limited to what Canvas actually needs. The registrar will want evidence that roster data is protected in transit and at rest.
+[00:02:31] Omar Delacroix: And on authentication and security, how do users and systems sign in?
+[00:02:49] Rosa Larsen: Users go through SAML single sign-on into Canvas. The integration should call Banner APIs with a service account, and we rotate those credentials every ninety days. We also require role-based access so only the registrar and finance can see the exception report.
+[00:03:08] Omar Delacroix: That helps. What latency do you need for roster changes to show up in Canvas?
+[00:03:26] Bruno Ruiz: During add and drop, we need changes reflected within fifteen minutes. That’s the SLA we’ve been assuming for registration periods.
+[00:03:45] Omar Delacroix: One option is to use our platform’s staging table and field mapping templates to normalize Banner term and section codes before we push to Canvas. That can reduce custom mapping work.
+[00:04:04] Bruno Ruiz: Maybe—let’s see how the mapping looks. Also, I need to correct two things. The latency should be ten minutes, not fifteen, for add and drop. And finance does need the full enrollment feed with drop and withdraw flags—not just the flags.
+[00:04:23] Rosa Larsen: For success criteria, we want the registrar to trust Canvas rosters without manual rekeying, finance to see drop and withdraw data in the same feed, and the daily summary to show that Banner and Canvas agree on sections and instructors.
+[00:04:41] Omar Delacroix: That gives us a clear picture. Next steps from our side: I’ll document the Banner fields, the Canvas objects, the ten-minute add/drop SLA, the FERPA and SAML requirements, and the reporting outputs. Then we’ll review the mapping approach with you and confirm what needs a deeper technical session.

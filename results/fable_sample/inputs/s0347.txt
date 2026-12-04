@@ -1,0 +1,22 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ashgrove Water District (fictional county utilities). Date: 2026-07-15. Call 1.
+# Participants: Nadia Abernathy (Supply Chain Manager, Ashgrove Water District), Hannah Kaur (HR Systems Manager, Ashgrove Water District), Beatriz Castillo (Account Executive, vendor)
+
+[00:00:09] Beatriz Castillo: Hi Nadia, hi Hannah—thanks for making time. I'm Beatriz from the integration platform team. I'd like to use this first call to understand your SAP-to-Salesforce flow and the FTP piece, then we can talk next steps.
+[00:00:31] Nadia Abernathy: Morning, Beatriz. Yes, we're trying to get service orders out of SAP S/4HANA and into Salesforce so customer service can see what field crews are doing. Right now it's manual copy-paste, and it's not great.
+[00:00:52] Hannah Kaur: Hi both. I'm here mostly on the user side—Salesforce roles and the approval workflow. I don't own the SAP side, so Nadia can cover that.
+[00:01:10] Beatriz Castillo: Perfect. Can you walk me through the systems as they stand today? What lives in SAP, what Salesforce uses, and where the on-prem FTP server fits?
+[00:01:32] Nadia Abernathy: SAP S/4HANA is our system of record for service orders and equipment master data. Every morning at 5:30 it drops a flat-file extract onto our on-prem FTP server. Salesforce is where customer service cases get created and worked.
+[00:01:55] Hannah Kaur: And on the Salesforce side, dispatchers triage new cases by crew territory. Supervisors do a two-step approval before a case can be closed, so the integration has to respect that workflow—not just create records.
+[00:02:20] Beatriz Castillo: Got it. So the platform would pick up the FTP file, transform it, and create or update Salesforce cases. What should happen when a file is late or a record fails?
+[00:02:43] Nadia Abernathy: If the 5:30 file isn't there by 6:00, operations needs an alert. For a bad record, retry three times, then write it to an exception folder on the FTP server and email the integration mailbox. We can't have silent drops.
+[00:03:05] Beatriz Castillo: That's clear. And on compliance—what retention or audit requirements should we design around?
+[00:03:22] Nadia Abernathy: Public records retention is seven years for case-related correspondence. We need an audit trail for every case update, including who changed it and when, and we have to preserve the original SAP timestamp. Legal hold can override deletion.
+[00:03:47] Hannah Kaur: One thing on users—supervisors need to see the source system ID in Salesforce so they can reconcile against SAP during approvals. That's part of their workflow today, just manually.
+[00:04:06] Beatriz Castillo: Makes sense. Let's talk timing. What date are you aiming for, and what has to happen before go-live?
+[00:04:22] Nadia Abernathy: The board expects this live by September 30. That's the date I've been planning around.
+[00:04:38] Hannah Kaur: Wait—September 30? I thought we agreed November 15 because of the approval workflow testing. I can't support September; HR user acceptance testing won't be done.
+[00:04:57] Beatriz Castillo: Okay, I'm hearing two different targets—September 30 and November 15. We don't need to solve that on this call, but I'll note it as an open item. Next step from us is a short systems questionnaire and a follow-up with your SAP and Salesforce admins.
+[00:05:21] Nadia Abernathy: That works. Send the questionnaire to me and Hannah, and we'll get the FTP access details from operations.
+[00:05:36] Hannah Kaur: Yes, please include the approval workflow questions. And Beatriz, can you send a couple of example error-handling patterns before the next call?
+[00:05:54] Beatriz Castillo: Absolutely. I'll send those over today, and we'll aim to review the questionnaire next week. Thanks, both.

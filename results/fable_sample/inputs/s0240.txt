@@ -1,0 +1,21 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Duskfern County (fictional city permits office). Date: 2026-09-27. Call 1.
+# Participants: Chloe Castillo (CIO, Duskfern County), Priya Kowalski (Director of IT, Duskfern County), Yuki Ferris (Sales Engineer, vendor)
+
+[00:00:05] Yuki Ferris: Thanks for making time, Chloe and Priya. I'd like to understand your goals for connecting Dynamics and Salesforce, then volume, timing, workflow, latency, and compliance. What does success look like?
+[00:00:18] Chloe Castillo: Success means permit reviewers stop retyping approvals into Salesforce. We want a permit's status to appear there within five minutes of a decision, with no manual handoff.
+[00:00:31] Yuki Ferris: Got it. What volume should we plan for?
+[00:00:49] Priya Kowalski: About two thousand five hundred permit applications a month, with peaks near three hundred in a day during inspection season.
+[00:01:03] Yuki Ferris: And what timeline are you targeting?
+[00:01:19] Chloe Castillo: A pilot in eight weeks, then full rollout by January fifteenth.
+[00:01:33] Yuki Ferris: Understood. Which records need to move?
+[00:01:49] Priya Kowalski: Mostly permit status, applicant contact data, and inspection notes from Microsoft Dynamics three sixty-five into Salesforce cases.
+[00:02:04] Yuki Ferris: Who touches those records day to day?
+[00:02:22] Chloe Castillo: Around forty permit reviewers plus our public portal. Reviewers need Salesforce to show the latest status without leaving their queue.
+[00:02:38] Yuki Ferris: What latency service level do you need?
+[00:02:57] Priya Kowalski: Updates within two minutes for status changes, and the dashboard should refresh in under five minutes.
+[00:03:12] Yuki Ferris: Any compliance requirements we should design for?
+[00:03:34] Chloe Castillo: Yes. Audit logs for every sync, seven-year retention, and data must stay in the US. We also need role-based access aligned to county policy.
+[00:03:49] Yuki Ferris: Are there any parts of the integration you want to exclude?
+[00:04:06] Priya Kowalski: We are not going to include the legacy scanned document archive in this phase. That is out of scope.
+[00:04:25] Yuki Ferris: Clear. Next step is a follow-up with a draft data map and a latency test plan. I'll send notes by Tuesday. Thanks.

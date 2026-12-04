@@ -1,0 +1,30 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Fenmarrow Machine Works (fictional auto parts manufacturing). Date: 2026-03-14. Call 1.
+# Participants: Lucia Haddad (Director of IT, Fenmarrow Machine Works), Arjun Osei (Operations Manager, Fenmarrow Machine Works), Theo Duarte (Sales Engineer, vendor)
+
+[00:00:11] Theo Duarte: Hi Lucia, hi Arjun. Thanks for making time today. I'm Theo Duarte, a sales engineer on the integration platform team. The goal for this call is to understand your Workday to ADP integration requirements so we can scope a solution. Is that still the focus?
+[00:00:22] Lucia Haddad: Yes, that's right, Theo. I'm Lucia Haddad, Director of IT at Fenmarrow Machine Works. We need to connect Workday as our source of employee and payroll data into ADP for payroll processing. Arjun from operations is here because he owns the downstream payroll cycle.
+[00:00:33] Theo Duarte: Great. Let's start with volume. How many employee records or payroll changes are you moving through this integration on a regular basis?
+[00:00:45] Arjun Osei: We're looking at a few thousand records in scope overall. On a typical weekly cycle, maybe a few thousand changes flow through, but it varies with hiring and shift changes.
+[00:01:02] Theo Duarte: Understood. Can you give me a sense of peak volume? Even a rough number helps us size the throughput.
+[00:01:15] Lucia Haddad: At month-end and quarter-end, we can see around two thousand five hundred records in a single day. That's our busiest window.
+[00:01:28] Theo Duarte: That's helpful. Now let's talk latency SLA. How quickly do you need changes to appear in ADP after they're updated in Workday?
+[00:01:41] Arjun Osei: For most changes, pretty fast is fine — within the same business day. But for payroll-critical updates like terminations or pay rate changes, we need them reflected in under ten minutes.
+[00:01:58] Theo Duarte: Got it. So a tiered SLA — under ten minutes for critical events, same-day for standard changes. What about error handling? How do you want failures handled?
+[00:02:15] Lucia Haddad: We need automatic retries. If a record fails, the system should retry three times with exponential backoff. After that, it should alert the payroll team and log the failure with the payload details.
+[00:02:30] Theo Duarte: And for auth and security, what are your requirements around connecting to Workday and ADP?
+[00:02:46] Arjun Osei: We use OAuth two point zero for Workday and ADP requires certificate-based authentication. We also need all data in transit encrypted with TLS one point two or higher, and we prefer SSO for admin access to the integration platform.
+[00:03:03] Theo Duarte: That aligns with our platform. We support OAuth two point zero outbound and certificate-based auth for ADP. We can also enforce TLS one point two plus and SAML for SSO. Let me ask about mapping — do you have a fixed field mapping between Workday and ADP, or does it vary by worker type?
+[00:03:20] Lucia Haddad: It varies. We have hourly, salaried, and contractor populations, each with different fields. We need a mapping layer that supports conditional logic based on worker type.
+[00:03:37] Theo Duarte: We can handle that with a visual mapper that supports conditional branches. For error handling, do you want failed records to land in a dead-letter queue for manual review, or should they be corrected and replayed automatically?
+[00:03:52] Arjun Osei: Dead-letter queue is fine, but we need a dashboard that shows failures by error type. And we need the ability to replay a batch after correction. The batch size is usually around five hundred records.
+[00:04:09] Theo Duarte: We can provide a failure dashboard and a replay API. On latency, for the under ten minute SLA, do you need real-time event streaming or is a scheduled sync every five minutes acceptable?
+[00:04:26] Lucia Haddad: A five-minute sync is acceptable for standard changes. For critical events, we'd prefer near real-time, but five minutes is the maximum we can tolerate.
+[00:04:42] Theo Duarte: Understood. For security, do you require data masking or field-level encryption for sensitive fields like Social Security numbers?
+[00:04:58] Arjun Osei: Yes, we need field-level encryption for SSNs and bank account numbers. And audit logs must be retained for seven years.
+[00:05:15] Theo Duarte: We can encrypt specific fields at rest and in transit, and we retain audit logs for seven years by default. Let me summarize what I'm hearing: volume up to two thousand five hundred records per day at peak, tiered latency with under ten minutes for critical events, three retries with exponential backoff and dead-letter queue, OAuth and certificate auth with TLS one point two plus, conditional field mapping, and seven-year audit retention. Does that capture it?
+[00:05:31] Lucia Haddad: That's accurate. One more thing — we need the integration to handle reversals and adjustments from ADP back into Workday for reporting. Is that in scope for this phase?
+[00:05:47] Theo Duarte: That would be a bidirectional flow. We can include it as a phase two, but for this call let's focus on Workday to ADP. I'll note it as a future requirement. Next steps: I'll send a scoping document with the SLA tiers and security controls, and we can schedule a technical deep dive with your payroll team.
+[00:06:02] Arjun Osei: Sounds good. Can you also include the error handling runbook in the scoping document? We want to see the retry logic and dead-letter process in detail.
+[00:06:18] Theo Duarte: Absolutely. I'll include a sample runbook and the dashboard mockups. I'll send that by end of day tomorrow. Lucia, anything else from your side?
+[00:06:34] Lucia Haddad: No, that covers it. Thanks, Theo. We'll review and come back with questions. Talk soon.

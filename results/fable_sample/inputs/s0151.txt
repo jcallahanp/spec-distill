@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Corvane Distributors (fictional food service supply). Date: 2026-07-27. Call 1.
+# Participants: Rafael Novak (Clinical Systems Analyst, Corvane Distributors), Sofia Bianchi (Solutions Engineer, vendor)
+
+[00:00:07] Sofia Bianchi: Hi Rafael, thanks for making time today. I’m Sofia Bianchi, solutions engineer on our platform. Before we dive in, how’s your morning going?
+[00:00:20] Rafael Novak: Morning, Sofia. Busy but good. We’re a broadline food service distributor, so Mondays are always a little chaotic. I’m Rafael, clinical systems analyst—though honestly I touch a lot of the integration work around Dynamics and Salesforce.
+[00:00:34] Sofia Bianchi: Got it. To set context, can you walk me through which systems we’d be connecting and how data moves today?
+[00:00:55] Rafael Novak: Sure. Microsoft Dynamics three sixty-five is our ERP for accounts, orders, inventory, and lot data. Salesforce is where sales and customer service work accounts and opportunities. Zendesk handles support tickets. Right now a lot of the order status handoff is manual.
+[00:01:14] Sofia Bianchi: And what kind of volume are we talking about, roughly, on accounts and orders?
+[00:01:38] Rafael Novak: We have about two thousand five hundred active customer accounts and process around four thousand orders a month. Peak is lunch ordering, maybe three hundred orders in a two-hour window.
+[00:02:00] Sofia Bianchi: That helps. Which records need to sync, and in which direction?
+[00:02:23] Rafael Novak: Accounts and contacts from Dynamics three sixty-five into Salesforce, with Salesforce ownership fields coming back. Orders and order status flow from Dynamics into Salesforce as read-only. Zendesk needs enough order context to show status and create a ticket when something fails.
+[00:02:40] Sofia Bianchi: What does the user workflow need to look like? What can’t they do today that they need to do after this?
+[00:03:05] Rafael Novak: Sales reps need to see order status in Salesforce within five minutes of a change—sorry, one sec, my desk phone is ringing—okay, where was I? Right: within five minutes. Customer service in Zendesk needs the same status without switching to Dynamics. Today they copy order numbers between screens.
+[00:03:22] Sofia Bianchi: So near real-time, not batch overnight. What’s your tolerance if the sync is delayed or fails?
+[00:03:47] Rafael Novak: For order status, five minutes is the target and fifteen minutes is the outer edge. If it fails, we need a clear error record, a retry path, and an alert. Right now failures sit in a shared inbox and someone reconciles them by hand.
+[00:04:06] Sofia Bianchi: One option there is our dead-letter queue with automatic retries and an exception dashboard. We could also flag patterns so you see repeated failures before they pile up. Would something like that help?
+[00:04:25] Rafael Novak: Maybe. Let’s see after we map the actual error cases—I don’t want to promise the team another dashboard they won’t use.
+[00:04:49] Sofia Bianchi: Fair enough. What compliance requirements should we design around?
+[00:05:08] Rafael Novak: Food safety and audit are the big ones. We need lot and expiration data traceable, and an audit trail for who changed what. We retain sync logs for seven years for audits, and we need to show data lineage from Dynamics to Salesforce to Zendesk.
+[00:05:32] Sofia Bianchi: On security and auth, how do you want the connections authenticated and controlled?
+[00:05:49] Rafael Novak: Single sign-on for users through our identity provider, OAuth for system connections, and MFA enforced. Service accounts rotate credentials every ninety days and need IP allowlisting. Customer contact fields should be encrypted in transit and at rest.
+[00:06:13] Sofia Bianchi: And for Zendesk specifically, what triggers a ticket?
+[00:06:31] Rafael Novak: Any failed order-status sync creates a ticket in Zendesk with the order number, error code, and source system. Support owns it during business hours. If it’s still open after four hours, it escalates to the integration team.
+[00:06:55] Sofia Bianchi: Who monitors after hours, and what’s the escalation path?
+[00:07:13] Rafael Novak: Business hours are seven to seven Eastern. After hours, only priority-one failures page the on-call person. We don’t want every retry waking someone up.
+[00:07:37] Sofia Bianchi: What reconciliation do you expect, especially for exceptions?
+[00:07:55] Rafael Novak: A daily reconciliation at six a.m. comparing order counts and statuses. Exceptions should be flagged within fifteen minutes of that run. We also want a weekly summary of failed records by source.
+[00:08:19] Sofia Bianchi: What data fields are in scope, and are there sensitive fields we should exclude?
+[00:08:36] Rafael Novak: Account name, number, owner, contact name, email, phone, delivery address, order number, status, lot, and expiration. No payment card data. We do have some pricing fields that should stay in Dynamics only.
+[00:09:00] Sofia Bianchi: What would make this a success for you, and what timeline are you working toward?
+[00:09:19] Rafael Novak: Success is reps stop asking support for order status and we cut manual ticket creation by half. We’d like a pilot in September and go-live by October fifteenth, but that depends on security review.
+[00:09:43] Sofia Bianchi: Okay, I’ll summarize: Dynamics three sixty-five to Salesforce for accounts and order status, Zendesk for failure tickets and status context, five-minute latency target, seven-year audit retention, OAuth and MFA, daily reconciliation. Who else needs to be involved?
+[00:10:07] Rafael Novak: Our Salesforce admin, the Zendesk support lead, and security architecture. I can pull them into a technical deep dive next week—Tuesday or Thursday afternoon works better.
+[00:10:31] Sofia Bianchi: Perfect. I’ll send a follow-up with the open questions and a proposed agenda for the deep dive. Thanks, Rafael—this was helpful.

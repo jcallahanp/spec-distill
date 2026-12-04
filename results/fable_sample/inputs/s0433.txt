@@ -1,0 +1,19 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Northvale Software (fictional HR tech vendor). Date: 2026-06-19. Call 1.
+# Participants: Felix Tanaka (Data Engineer, Northvale Software), Arjun Moreau (Compliance Officer, Northvale Software), Jonah Yilmaz (Account Executive, vendor)
+
+[00:00:09] Jonah Yilmaz: Morning, Felix, Arjun. Hope the commute wasn’t too bad—mine was 37 minutes, and it’s already 78 degrees out. Anyway, thanks for making time.
+[00:00:22] Felix Tanaka: Happy to. I’ve got about 25 minutes before my next standup, so let’s keep it moving.
+[00:00:34] Jonah Yilmaz: Perfect. I want to understand the systems and what success looks like. Can you walk me through the current flow between Dynamics 365, Salesforce, and the FTP server?
+[00:00:52] Felix Tanaka: Sure. Dynamics 365 is our HR system of record. We push about 12,000 active employee records to Salesforce, plus maybe 300 new hires a month. The on-prem FTP server handles payroll benefit files from our broker—three files weekly, around 180 MB total.
+[00:01:14] Arjun Moreau: And from compliance side, those FTP files include compensation and benefits data, so we need encryption in transit and at rest, audit logs, and role-based access. We’re SOC 2 Type II, so evidence matters.
+[00:01:32] Jonah Yilmaz: Got it. For auth and security, are you using SSO now? Any constraints like SAML, OAuth, IP allowlisting, or PGP for the FTP?
+[00:01:50] Felix Tanaka: Salesforce uses SAML SSO through our identity provider. Dynamics uses federated auth. For FTP, we require PGP encryption and a static IP allowlist. We can’t open it broadly.
+[00:02:05] Arjun Moreau: Also, we need an approval trail for any changes to field mappings—who changed what, when. That’s non-negotiable for us.
+[00:02:20] Jonah Yilmaz: Understood. On reporting—what do you need to see operationally? Error rates, sync volumes, maybe a weekly reconciliation report?
+[00:02:40] Felix Tanaka: Yes—daily error summary and a weekly report showing sync success above 99.5%, failed records under 1%, and average latency under 10 minutes. That’s how we’ll know it’s working.
+[00:02:56] Arjun Moreau: Felix, sorry—just to jump in—the weekly report also needs to flag any FTP file that fails PGP validation. That’s caused two audit findings already.
+[00:03:11] Jonah Yilmaz: No problem. On budget and timeline—do you have a range approved, and when would you want a pilot versus full production?
+[00:03:33] Felix Tanaka: Budget is around $45,000 for year one, including implementation. We’d like a pilot by August 15 and go-live by September 30. We have a hard compliance review on October 6.
+[00:03:49] Arjun Moreau: And data retention—we need 13 months of sync logs retained in the platform, exportable for audit. Also, no PII in error messages.
+[00:04:10] Jonah Yilmaz: That’s helpful. Next step: I’ll send a requirements summary and a proposed pilot plan by Monday, and we can review with your security team. Thanks, both.

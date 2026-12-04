@@ -1,0 +1,43 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Dunmore & Pike Building Supply (fictional building materials distributor). Date: 2026-04-02. Call 1.
+# Participants: Tomasz Wielgus (Warehouse Systems Lead, Dunmore & Pike Building Supply), Renata Coelho-Brandt (Purchasing Manager, Dunmore & Pike Building Supply), Ifeanyi Marlowe (Solutions Engineer, vendor)
+
+[00:00:06] Ifeanyi Marlowe: Hi, can you both hear me okay?
+[00:00:15] Tomasz Wielgus: Yeah, yep, hi. I'm, uh, I'm in the yard office so if I cut out, that's, yeah.
+[00:00:29] Renata Coelho-Brandt: Hi, hi. Sorry, I've got a forklift going behind me.
+[00:00:40] Ifeanyi Marlowe: No problem. So, receiving. What's the, what's going wrong today?
+[00:00:52] Tomasz Wielgus: So, um, the guys scan the delivery in Fishbowl, right, on the handhelds, and then, and then nothing, it just sits there, and Renata's team--
+[00:01:11] Renata Coelho-Brandt: --we type it again. Into NetSuite. Every single receipt, we type it again, it's, honestly.
+[00:01:26] Tomasz Wielgus: Right, so what we, what we need is, when a receipt is scanned in Fishbowl it has to create the item receipt in NetSuite against the purchase order. Automatically. That's, that's the thing.
+[00:01:50] Ifeanyi Marlowe: Got it. And how many receipts--
+[00:01:59] Renata Coelho-Brandt: Sorry, go ahead-- no, okay, I'll go. I was going to say it's like, um, three hundred and fifty receipts a day? Give or take. More on Mondays.
+[00:02:18] Tomasz Wielgus: Yeah, three fifty sounds, yeah.
+[00:02:27] Ifeanyi Marlowe: And timing, how quickly do they need to post?
+[00:02:38] Tomasz Wielgus: So they need to post within, uh, within--
+[00:02:48] Ifeanyi Marlowe: Tomasz? Hello? I think we lost Tomasz.
+[00:02:58] Renata Coelho-Brandt: He's frozen on my screen. He does this. The yard wifi is, um, it's not good.
+[00:03:11] Ifeanyi Marlowe: Okay. Renata, while we wait, do you know the timing he--
+[00:03:23] Renata Coelho-Brandt: I don't want to put a number in his mouth. I mean, I'd like it instant but, like, I don't know what he was going to say.
+[00:03:40] Tomasz Wielgus: Hello? Hi, sorry, sorry, I'm back. I dropped. Where was I?
+[00:03:52] Ifeanyi Marlowe: Timing. Receipts need to post within...?
+[00:04:02] Tomasz Wielgus: Right, yes. Within thirty minutes of the scan, the receipt has to be in NetSuite. Because, um, purchasing runs the reorder report on the hour and if it's not there it, you know.
+[00:04:25] Renata Coelho-Brandt: Thirty's fine. Thirty's fine for me.
+[00:04:35] Ifeanyi Marlowe: What about when the quantity scanned doesn't match the purchase order?
+[00:04:48] Renata Coelho-Brandt: Oh, that. So that happens, like, all the time. If it's over the PO quantity it should, um, it shouldn't post, it should, what's the word--
+[00:05:07] Tomasz Wielgus: Hold it.
+[00:05:14] Renata Coelho-Brandt: Hold it, yes, and send it to me, to purchasing, to approve. Over-receipts get held for purchasing approval, that's a must.
+[00:05:32] Ifeanyi Marlowe: And under-receipts?
+[00:05:40] Tomasz Wielgus: Those just post. Partial receipt, the PO stays open. That's normal.
+[00:05:53] Ifeanyi Marlowe: Okay. And returns to the supplier, is that in scope?
+[00:06:04] Tomasz Wielgus: For returns we'd want, um, the, so the thing with returns is-- actually, no, never mind. Renata, do we even, are we doing returns?
+[00:06:22] Renata Coelho-Brandt: I don't know. Park it.
+[00:06:31] Ifeanyi Marlowe: Parked. Security, logins, anything from IT?
+[00:06:41] Tomasz Wielgus: Uh, IT said something about, about no passwords in scripts, they want token something. I don't, I'd have to ask our IT guy.
+[00:06:59] Ifeanyi Marlowe: Sure. I could also add a dashboard so you can see stuck receipts.
+[00:07:11] Renata Coelho-Brandt: Ooh. Maybe? I mean-- sorry, forklift-- maybe. Send me a picture of it.
+[00:07:24] Ifeanyi Marlowe: Will do. Deadline?
+[00:07:32] Tomasz Wielgus: Before stocktake. Stocktake is, um, the last weekend of June, so it has to be live by June fifteenth. That's firm.
+[00:07:49] Ifeanyi Marlowe: Budget?
+[00:07:56] Renata Coelho-Brandt: No idea. Not us. Ask the--
+[00:08:05] Tomasz Wielgus: The finance director. We don't, we don't see that.
+[00:08:16] Ifeanyi Marlowe: Okay, I'll send notes. Thanks, both.

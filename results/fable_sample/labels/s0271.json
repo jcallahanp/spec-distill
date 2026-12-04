@@ -1,0 +1,386 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Selkirk Bay Trading",
+    "date": "2026-07-17",
+    "participants": [
+      {
+        "name": "Callum Larsen",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Noor Ng",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Osei",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Selkirk Bay Trading exports completed Shopify B2B orders to CSV each morning and imports them into NetSuite by hand. They want a direct integration that creates NetSuite sales orders for new Shopify orders, plus NetSuite saved-search reports. Go-live is targeted for September 15, 2026 within a $30,000 budget.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Shopify directly with NetSuite for new orders, replacing the manual CSV export and import.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A new Shopify order reaches NetSuite without a CSV export or manual import."
+      ],
+      "source": {
+        "quote": "It works, but it is manual and we want a direct integration for new orders.",
+        "speaker": "Noor Ng",
+        "timestamp": "00:00:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not migrate historical Shopify orders.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No order created before go-live is created in NetSuite by the integration."
+      ],
+      "source": {
+        "quote": "we are not migrating historical Shopify orders",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:00:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send to NetSuite only orders created from go-live forward.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Only orders with a creation date on or after go-live flow into NetSuite."
+      ],
+      "source": {
+        "quote": "Only orders created from go-live forward should flow into NetSuite.",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:00:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync draft orders.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "A Shopify draft order creates nothing in NetSuite."
+      ],
+      "source": {
+        "quote": "We also don’t want draft orders synced.",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:00:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map Shopify customer account ID, billing and shipping address, item SKU and variant, quantity, unit price, discounts, shipping method and order total.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed field of a Shopify order is present on the NetSuite sales order."
+      ],
+      "source": {
+        "quote": "We need Shopify customer account ID, billing and shipping address, item SKU and variant, quantity, unit price, discounts, shipping method, and order total.",
+        "speaker": "Noor Ng",
+        "timestamp": "00:01:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a new Shopify order is created, the system shall create a sales order in NetSuite using the existing item master and customer records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A NetSuite sales order is created for each new Shopify order and references existing item and customer records."
+      ],
+      "source": {
+        "quote": "so we mainly need to create sales orders",
+        "speaker": "Noor Ng",
+        "timestamp": "00:01:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a daily sales order summary in NetSuite showing order count and total value by channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A daily summary shows order count and total value by channel."
+      ],
+      "source": {
+        "quote": "We need a daily sales order summary in NetSuite showing order count and total value by channel",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a weekly report of orders that have not yet been fulfilled.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A weekly report lists unfulfilled orders."
+      ],
+      "source": {
+        "quote": "a weekly report of orders that have not yet been fulfilled",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver the reports as NetSuite saved searches.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Both reports exist as NetSuite saved searches."
+      ],
+      "source": {
+        "quote": "Those should be NetSuite saved searches, not Shopify reports.",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Shopify through a custom app with API credentials scoped to orders and customers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Shopify credentials grant access to orders and customers only."
+      ],
+      "source": {
+        "quote": "we will create a custom app with API credentials scoped to orders and customers",
+        "speaker": "Noor Ng",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to NetSuite with token-based authentication and a dedicated integration role.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "NetSuite calls use token-based authentication under a dedicated integration role."
+      ],
+      "source": {
+        "quote": "we use token-based authentication with a dedicated integration role",
+        "speaker": "Noor Ng",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect from the customer's approved IP range.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All integration connections originate from the approved IP range."
+      ],
+      "source": {
+        "quote": "We also need the connection to use our approved IP range.",
+        "speaker": "Noor Ng",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not send fulfillment status updates from NetSuite back to Shopify in this phase.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No fulfillment status is written to Shopify by the integration."
+      ],
+      "source": {
+        "quote": "Fulfillment status updates are out of scope for this phase.",
+        "speaker": "Callum Larsen",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Go-live by September 15, 2026, with August reserved for testing.",
+      "source": {
+        "quote": "We want to go live by September 15, 2026, with August reserved for testing.",
+        "speaker": "Noor Ng",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Approved budget is up to $30,000 for the integration work.",
+      "source": {
+        "quote": "Our approved budget is up to $30,000 for the integration work.",
+        "speaker": "Noor Ng",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Customers and items on Shopify orders already exist in NetSuite and can be matched.",
+      "risk_if_wrong": "Sales order creation would fail for unmatched customers or SKUs."
+    },
+    {
+      "id": "A-2",
+      "statement": "Order creation is built first and the saved searches second, as the vendor proposed.",
+      "risk_if_wrong": "Phasing was not explicitly confirmed by the customer."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many orders per day and at peak should the integration handle?",
+      "why_it_matters": "No volume was given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How soon after creation must a Shopify order appear in NetSuite?",
+      "why_it_matters": "No latency expectation was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when an order fails to create in NetSuite (alerts, retries, who fixes it)?",
+      "why_it_matters": "Error handling was not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Are there compliance requirements (tax, data retention, audit) for the order data?",
+      "why_it_matters": "A compliance officer attended but named no rules.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable outcome defines success at go-live?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Shopify to NetSuite, sales order creation."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Fields and exclusions stated."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "Scoped Shopify app, NetSuite token auth, IP range."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Up to $30,000."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "September 15, 2026; August testing."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": []
+}

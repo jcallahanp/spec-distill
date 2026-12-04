@@ -1,0 +1,547 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Sablemere Water District",
+    "date": "2026-05-02",
+    "participants": [
+      {
+        "name": "Dana Kowalski",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Hiro Delacroix",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Ingrid Castillo",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Anika Achebe",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Bruno Lindgren",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Sablemere Water District receives CSV files from six partner agencies on SFTP and today relies on ops staff and Excel to get them into Oracle EBS. They want validated, automated loads into EBS with Teams notifications and a daily exception report so finance and the permit desk see status. Security and city records rules (key-based auth, PGP, no PII in alerts, seven-year audit) shape the design.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load partner CSV files dropped on the customer's SFTP into Oracle EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A CSV file from any of the six partner agencies placed on the SFTP is loaded into Oracle EBS."
+      ],
+      "source": {
+        "quote": "We need those files in Oracle EBS so finance and the permit desk see status.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to SFTP with a key, use no shared password, and use a least-privilege service account in Oracle.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "SFTP access uses a key and no shared password.",
+        "The Oracle service account has only the privileges needed for the load."
+      ],
+      "source": {
+        "quote": "SFTP key, no shared password, and the service account in Oracle should be least privilege",
+        "speaker": "Hiro Delacroix",
+        "timestamp": "00:00:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process the usual 14 to 18 CSV files a day and up to 45 files on a Monday.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 45 files is processed without backlog."
+      ],
+      "source": {
+        "quote": "Six partners, usually 14 to 18 CSV files a day, Monday can hit 45.",
+        "speaker": "Ingrid Castillo",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process files of 2,500 to 18,000 rows and a peak day of about 220,000 rows in total.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A peak day of 220,000 rows is processed.",
+        "A 48 MB file is processed."
+      ],
+      "source": {
+        "quote": "peak day maybe 220,000 rows total",
+        "speaker": "Ingrid Castillo",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall make the supply chain vendor-update files available by 8 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The supply chain files are loaded by 8 a.m."
+      ],
+      "source": {
+        "quote": "needs them by 8 a.m.",
+        "speaker": "Ingrid Castillo",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SSH key-based authentication, a source IP allowlist, PGP encryption at rest and key rotation every 90 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "SFTP sessions use SSH keys from allowlisted IPs.",
+        "Files at rest are PGP-encrypted.",
+        "Keys are rotated every 90 days."
+      ],
+      "source": {
+        "quote": "We require SSH key-based auth, source IP allowlist, PGP encryption at rest, and key rotation every 90 days.",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:01:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit trail entries are retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "Audit logs retained seven years for city records compliance.",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:01:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not include permit-holder PII (names, addresses, parcel IDs) in Teams notifications.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No Teams notification contains a name, address or parcel ID."
+      ],
+      "source": {
+        "quote": "the Teams notifications cannot contain permit-holder PII",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:01:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver the Exception Processing Report to the permit desk at 7 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The report is delivered to the permit desk at 7 a.m. each day."
+      ],
+      "source": {
+        "quote": "goes to the permit desk at 7 a.m.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When a file fails validation, the system shall report one row per error with partner name, file name and timestamp.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each validation error appears as one row with partner name, file name and timestamp."
+      ],
+      "source": {
+        "quote": "If a file fails validation, we need one row per error, partner name, file name, timestamp.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall validate each file before load: 18 required columns, permit ID dedupe, date format MM/DD/YYYY and UTF-8.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file missing any of the 18 required columns fails validation.",
+        "Duplicate permit IDs are detected.",
+        "Dates not in MM/DD/YYYY fail validation.",
+        "Non-UTF-8 files fail validation."
+      ],
+      "source": {
+        "quote": "We need validation before load: 18 required columns, permit ID dedupe, date format MM/DD/YYYY, UTF-8.",
+        "speaker": "Hiro Delacroix",
+        "timestamp": "00:02:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall catch data type mismatches and header changes before load so that Oracle does not reject the whole file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file with a renamed or added column or a type mismatch is caught in validation before the Oracle load."
+      ],
+      "source": {
+        "quote": "we need robust validation so Oracle does not reject the whole file",
+        "speaker": "Hiro Delacroix",
+        "timestamp": "00:02:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall load 95 percent of files within 20 minutes of arrival and 99 percent within 30 minutes, and shall page the on-call for any file over 60 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "95 percent of files are loaded within 20 minutes of arrival.",
+        "99 percent are loaded within 30 minutes.",
+        "A file not loaded after 60 minutes pages the on-call."
+      ],
+      "source": {
+        "quote": "95 percent of files loaded within 20 minutes of arrival, 99 percent within 30, and any file over 60 minutes pages the on-call",
+        "speaker": "Ingrid Castillo",
+        "timestamp": "00:02:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall load files within 45 minutes during the Monday peak.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "On a Monday peak, files are loaded within 45 minutes of arrival."
+      ],
+      "source": {
+        "quote": "well, let’s say 45 minutes",
+        "speaker": "Ingrid Castillo",
+        "timestamp": "00:02:52",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall log file names and row counts only, never field values.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Logs contain no field values from the CSV rows."
+      ],
+      "source": {
+        "quote": "Logs can show file name and row counts, not field values.",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall have Teams alerts link to the secure EBS report instead of pasting error detail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A Teams alert contains a link to the EBS report and no error detail."
+      ],
+      "source": {
+        "quote": "Teams alerts need to link to the secure EBS report, not paste the error detail",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall notify users in Teams with a link into EBS, without a separate portal.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users receive a Teams notification with a link and complete their work in EBS."
+      ],
+      "source": {
+        "quote": "They want Teams notification with a link, then EBS.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a partner file is late, the system shall let clerks upload it manually with the same validation and the same audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A manually uploaded file passes through the same validation and produces the same audit entries as an SFTP file."
+      ],
+      "source": {
+        "quote": "If a partner file is late, clerks need a manual upload path—same validation, same audit.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall route exceptions to a Teams channel per partner.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "An exception for a partner is posted to that partner's Teams channel."
+      ],
+      "source": {
+        "quote": "can we route exceptions to a Teams channel per partner?",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map CSV fields to the Oracle EBS interface table according to a mapping document.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A mapping document from CSV columns to EBS interface table fields exists and the load follows it."
+      ],
+      "source": {
+        "quote": "Oracle EBS interface table, we need mapping document.",
+        "speaker": "Hiro Delacroix",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to Oracle EBS without any plain-text password.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No plain-text password is stored or sent for the EBS connection."
+      ],
+      "source": {
+        "quote": "We cannot have password in plain.",
+        "speaker": "Hiro Delacroix",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "Seven-year retention applies to the audit trail, not to the raw CSV files.",
+      "source": {
+        "quote": "applies to the audit trail, not the raw CSV",
+        "speaker": "Anika Achebe",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "Users do not want another portal.",
+      "source": {
+        "quote": "They don’t want another portal.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The 12 permit clerks, 3 finance users and about 4 supply chain users are the full user base.",
+      "risk_if_wrong": "Notification routing and licensing could be undersized."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What budget is available for this integration?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "Only a follow-up meeting was scheduled.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-3",
+      "question": "Beyond the load-time SLA, what outcomes define success (e.g. retiring the Excel exception report)?",
+      "why_it_matters": "No explicit success measures were stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-4",
+      "question": "Can the platform authenticate to EBS with a service account and certificate?",
+      "why_it_matters": "Hiro asked; the vendor did not answer.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "How long should raw CSV files be kept?",
+      "why_it_matters": "Retention was only defined for the audit trail.",
+      "topic": "compliance"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Partner SFTP CSV to Oracle EBS, Teams for alerts."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Validation rules and mapping document."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Files per day, rows, peak, largest file."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "20/30/60-minute targets, 8 a.m. deadline."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "SSH keys, IP allowlist, PGP, rotation, least privilege."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Validation before load, exception report, per-partner routing asked."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "City records policy: PII and seven-year audit."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No go-live date."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "SLA targets only."
+    }
+  },
+  "conflicts": []
+}

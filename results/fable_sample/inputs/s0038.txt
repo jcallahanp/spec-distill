@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Hotels (fictional event venues). Date: 2026-09-13. Call 1.
+# Participants: Lucia Holloway (CIO, Embervale Hotels), Dev Strand (Solutions Engineer, vendor)
+
+[00:00:12] Dev Strand: Hi Lucia, thanks for making time. I'm Dev Strand, solutions engineer on our platform. I thought we'd spend maybe twenty-five minutes on current systems, what you need from the OPERA-to-Snowflake flow, reporting, timeline, budget, and any constraints. Sound okay?
+[00:00:21] Lucia Holloway: Morning, Dev. Yes, that works. Sorry, I'm coming off a property call, so if I sound a little scattered, that's why. September is still event season for us.
+[00:00:35] Dev Strand: No problem at all. Maybe start with the landscape: what are you using today for event venue and hotel operations, and where does Snowflake fit?
+[00:00:52] Lucia Holloway: So Oracle OPERA PMS is the property management system across our fourteen venues. Snowflake is our analytics warehouse. Right now we pull CSV extracts from OPERA, someone in finance cleans them, and then we load them. It's not sustainable. We want a proper pipeline from OPERA into Snowflake.
+[00:01:18] Dev Strand: Got it. And what kind of volume are we talking about? Bookings, guest records, event space, that sort of thing.
+[00:01:34] Lucia Holloway: Roughly twelve hundred event bookings a month across the portfolio, plus about forty thousand guest records monthly. Room nights are maybe thirty-six thousand. We've got fourteen properties, and each has its own OPERA instance, if that matters.
+[00:02:02] Dev Strand: It does. One option we could look at is building a guest profile enrichment step in the platform before Snowflake—matching repeat event guests across properties and appending a cleansed profile key. It's something some hospitality teams like.
+[00:02:20] Lucia Holloway: Hmm. Maybe. Let's see—I'm not sure we need enrichment in phase one. Nightly loads into Snowflake may be enough for now. I'd want to understand the maintenance overhead before committing.
+[00:02:39] Dev Strand: Fair enough. Then let's talk reporting and success. What has to be true three months after go-live for you to call this a win?
+[00:02:56] Lucia Holloway: Three things. One, a unified event revenue dashboard by property and by segment. Two, finance prep time drops from about three days a month to under four hours. Three, regional directors actually use it—so at least eighty percent adoption in the first quarter, not just a nice demo.
+[00:03:24] Dev Strand: That's concrete. Who are the users in the workflow, and when do they need the data?
+[00:03:40] Lucia Holloway: Event sales managers, finance, and the exec team. Sales managers want yesterday's bookings by six a.m. local. Finance does month-end reconciliations. Sorry—one thing I should flag: the exec dashboard has to be by property and by market, not just total portfolio.
+[00:04:05] Dev Strand: Noted. What about error handling? If a property load fails or a record is rejected, what should happen?
+[00:04:25] Lucia Holloway: We need an alert to the integration ops inbox, automatic retry for transient failures, and a record-level reject file with a reason code. Full audit log, too. And this is important: because of GDPR and our data residency rule, EU guest personal data has to stay in the EU region. No replication to the US. That's a hard requirement from legal.
+[00:04:58] Dev Strand: Understood—EU data stays in EU, audit trail, retries, reject handling. What's your timeline looking like?
+[00:05:17] Lucia Holloway: We'd like to sign this quarter. Pilot with one London property by January 2027, then production across all fourteen before the April event season. That's tight, I know.
+[00:05:39] Dev Strand: It is, but doable if we scope phase one tightly. And budget—do you have an envelope we should design to?
+[00:05:55] Lucia Holloway: Around one hundred ten thousand euros for the first year, including platform and implementation. I can flex a little, but I need a business case that shows the finance hours saved and better event revenue visibility.
+[00:06:18] Dev Strand: That helps. So next step from me: I'll send a short discovery summary and a proposed phase-one scope—OPERA extracts from all fourteen properties into Snowflake, EU-region processing, alerting, retry, reject files, and the event revenue dashboard foundation. We can review with your finance lead and legal.
+[00:06:42] Lucia Holloway: Perfect. Send it over and I'll get the right people on the review. Thanks, Dev.

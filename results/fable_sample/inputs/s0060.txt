@@ -1,0 +1,43 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Coppergate University (fictional online academy). Date: 2026-11-01. Call 1.
+# Participants: Dev Lindgren (Director of IT, Coppergate University), Isabel Ng (Controller, Coppergate University), Priya Tanaka (Clinical Systems Analyst, Coppergate University), Chloe Kaur (Account Executive, vendor)
+
+[00:00:08] Chloe Kaur: Hi everyone, thanks for making time on a Friday. I know it's been a busy week with... was it registration?
+[00:00:15] Dev Lindgren: Yeah, spring registration opened Monday, so it's been a little chaotic. But we're good.
+[00:00:21] Chloe Kaur: I can imagine. I'm Chloe from the platform side, account executive. I mostly want to understand how Banner, Canvas, and Mailchimp fit together for you today.
+[00:00:29] Dev Lindgren: Sure. So Dev Lindgren, Director of IT. Isabel is our Controller, and Priya is our Clinical Systems Analyst — she's been deep in the student data workflows.
+[00:00:36] Isabel Ng: Hi Chloe. Controller here, so I'll probably have budget and compliance questions.
+[00:00:43] Chloe Kaur: Great. Can you walk me through the current setup?
+[00:00:51] Priya Tanaka: A bit of both — Banner is our SIS, Canvas is the LMS, and the current integration is a homegrown script that runs nightly. When it fails—
+[00:01:02] Dev Lindgren: When it fails, we find out from students. Last month a whole cohort didn't get Canvas access for two days. And the script's author left two years ago, so nobody really wants to touch it.
+[00:01:10] Chloe Kaur: That's a common story. What about volume — how many students and sections are we talking about?
+[00:01:18] Dev Lindgren: A few thousand active students, give or take. Sections... I'd have to check, but it's in the hundreds. And it changes pretty fast during add/drop. Honestly I don't have exact numbers in front of me.
+[00:01:27] Chloe Kaur: Okay. Isabel, do you have a ballpark?
+[00:01:34] Isabel Ng: I can get you the actual counts. But roughly four thousand active learners and around six hundred sections this term.
+[00:01:43] Chloe Kaur: That's helpful. And how quickly do you need a change in Banner to show up in Canvas?
+[00:01:51] Priya Tanaka: Near real-time would be ideal, but honestly within fifteen minutes would fix most of our pain. Right now it's once a day at 2 a.m.
+[00:02:01] Dev Lindgren: Yeah, fifteen minutes is fine for enrollment. For drops, maybe faster — we don't want people keeping access after they've withdrawn. We'd love something before spring census, early February, but realistically it's a summer pilot and full rollout by fall 2027.
+[00:02:12] Isabel Ng: Budget-wise, we've set aside some funds for this fiscal year, but I'd need to see the proposal before we commit to a number.
+[00:02:20] Chloe Kaur: Understood. Is there a range you're working within, just so I can shape the options?
+[00:02:28] Isabel Ng: I'd rather not anchor it yet. But we're a university, so let's just say we're not looking at enterprise-tier pricing. We need something defensible.
+[00:02:38] Chloe Kaur: Fair enough. Let's talk about compliance — what requirements are non-negotiable?
+[00:02:46] Priya Tanaka: FERPA is the big one. We can't have student data flowing anywhere it shouldn't. And we need audit trails for who changed what.
+[00:02:55] Dev Lindgren: Also accessibility — anything we build has to be auditable. And data retention policies. On security, we're SAML SSO for staff and moving students to it too. Banner and Canvas each have their own auth, and the current script uses a service account with way too much access.
+[00:03:05] Chloe Kaur: So least-privilege access is a goal. Would you want a dedicated service identity with scoped permissions?
+[00:03:15] Dev Lindgren: Definitely. And IP allowlisting and maybe mTLS if your platform supports it.
+[00:03:24] Chloe Kaur: We do support mTLS. One thing I'd suggest — we have pre-built connectors for Banner and Canvas, and a library of mapping templates for enrollment, sections, and grades. That could cut build time significantly.
+[00:03:37] Dev Lindgren: Maybe. Let's see what the mapping looks like first — our Banner setup is pretty customized, so I'd want to validate before committing to templates.
+[00:03:48] Chloe Kaur: Completely fair. What about error handling today?
+[00:03:56] Priya Tanaka: Nothing good. The script writes a log file, but nobody monitors it. If an enrollment fails, it just silently doesn't happen.
+[00:04:06] Dev Lindgren: We need idempotency too. If the same record gets sent twice, we don't want duplicate enrollments in Canvas.
+[00:04:15] Chloe Kaur: Absolutely. Who touches this day to day?
+[00:04:24] Dev Lindgren: Priya's team monitors it, the registrar's office owns the data, and IT handles infrastructure. Maybe ten people need visibility, but only two or three would configure it.
+[00:04:34] Priya Tanaka: And we'd want role-based access — the registrar shouldn't be able to change the integration config.
+[00:04:42] Chloe Kaur: Makes sense. What about Mailchimp — is that in scope for this phase?
+[00:04:52] Dev Lindgren: Probably later. We want Banner-to-Canvas stable first. But it'd be good to know the platform can handle admissions status updates to Mailchimp audiences without a second tool.
+[00:05:01] Isabel Ng: What's the implementation effort look like? I need to justify this internally.
+[00:05:12] Chloe Kaur: Typical Banner-to-Canvas deployment is six to eight weeks, including testing. With pre-built connectors, maybe four to six. But I'd want technical discovery before I commit. Pricing is based on connectors and environments, not volume.
+[00:05:23] Dev Lindgren: Good. Next steps — can you send a proposal with a few options, rough timeline, and ballpark cost?
+[00:05:32] Chloe Kaur: Absolutely. I'll send that by Wednesday, and I'd suggest a technical deep-dive with Priya's team the week after.
+[00:05:40] Isabel Ng: Please include the security documentation — SOC 2, that kind of thing — so I can review it before we talk budget.
+[00:05:48] Chloe Kaur: Will do. Thanks everyone, this was really helpful. I'll follow up with a recap and the proposal. Have a good weekend.

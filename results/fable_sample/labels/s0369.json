@@ -1,0 +1,386 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Duskfern Clinics",
+    "date": "2026-09-14",
+    "participants": [
+      {
+        "name": "Ingrid Ferreira",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Whitfield",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Jonah Whitfield",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Marcus Delacroix",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Duskfern Clinics moves a few thousand referral records a month by hand between Salesforce, SAP S/4HANA and Box, which is error-prone. They want SAP connected to Salesforce with Box as the document repository, exception queues, fast sync and compliance reporting, so nobody rekeys data. Go-live is wanted in the first week of January with up to seventy-five thousand dollars approved for implementation.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall connect Salesforce, SAP S/4HANA and Box.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a referral, when processed, then its data is consistent across Salesforce and SAP and its documents are in Box."
+      ],
+      "source": {
+        "quote": "Our referral and intake team works in Salesforce, finance and billing work in SAP S/4HANA, and compliance keeps signed documents in Box.",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand referral records a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a few thousand referral records in a month, when processed, then none are moved by hand."
+      ],
+      "source": {
+        "quote": "Today we move a few thousand referral records a month by hand, and it’s error-prone.",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send employee master data, license expiration dates and availability from SAP to Salesforce for caregiver assignment.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a caregiver in SAP, when synchronized, then employee master data, license expiration date and availability are in Salesforce."
+      ],
+      "source": {
+        "quote": "we need employee master data, license expiration dates, and availability from SAP to Salesforce",
+        "speaker": "Jonah Whitfield",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall update about two thousand five hundred caregiver records nightly.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given about two thousand five hundred caregiver records, when the nightly update runs, then all are updated in Salesforce."
+      ],
+      "source": {
+        "quote": "That’s about two thousand five hundred caregiver records, with nightly updates.",
+        "speaker": "Jonah Whitfield",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall store every consent and physician order in Box with an audit trail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a consent or physician order, when processed, then it is stored in Box and an audit trail entry exists."
+      ],
+      "source": {
+        "quote": "Compliance needs every consent and physician order stored in Box with an audit trail.",
+        "speaker": "Elena Whitfield",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a document fails to attach, the system shall stop the record from proceeding and send it to an exception queue for review.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document that fails to attach, when the failure occurs, then the record does not proceed and appears in the exception queue."
+      ],
+      "source": {
+        "quote": "If a document fails to attach, the record must not proceed silently; it needs to go to an exception queue for review.",
+        "speaker": "Elena Whitfield",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a financial posting back to SAP fails, the system shall place it in a queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed financial posting to SAP, when it fails, then it is in the queue."
+      ],
+      "source": {
+        "quote": "Yes, and failed financial postings back to SAP should also land in a queue.",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:01:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transient error occurs, the system shall retry automatically, and when a compliance exception occurs, the system shall require manual review.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a transient error, when it occurs, then the system retries without user action.",
+        "Given a compliance exception, when it occurs, then it is not retried automatically and waits for manual review."
+      ],
+      "source": {
+        "quote": "We want retries automatic for transient errors, but compliance exceptions should require manual review.",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:01:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall complete the nightly sync of the full caregiver file in under five minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the full caregiver file, when the nightly sync runs, then it completes in under five minutes."
+      ],
+      "source": {
+        "quote": "ideally under five minutes for the full caregiver file",
+        "speaker": "Jonah Whitfield",
+        "timestamp": "00:02:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an urgent referral update occurs, the system shall deliver it to Salesforce within two minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an urgent referral update, when two minutes have passed, then it is in Salesforce."
+      ],
+      "source": {
+        "quote": "Urgent referral updates should reach Salesforce within two minutes so scheduling can respond.",
+        "speaker": "Jonah Whitfield",
+        "timestamp": "00:02:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support the workflow in which intake coordinators create referrals in Salesforce, schedulers assign caregivers, finance reviews billing in SAP and compliance checks Box, with no rekeying between systems.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a referral created in Salesforce, when it moves through scheduling, billing and compliance, then no user rekeys its data in another system."
+      ],
+      "source": {
+        "quote": "Nobody should rekey data between systems.",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:03:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly exception report showing failed records, aging and resolution notes, and a monthly audit extract for compliance.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, when it ends, then the exception report lists failed records with aging and resolution notes.",
+        "Given a month, when it ends, then an audit extract is produced."
+      ],
+      "source": {
+        "quote": "we need a weekly exception report showing failed records, aging, and resolution notes, plus a monthly audit extract for compliance",
+        "speaker": "Elena Whitfield",
+        "timestamp": "00:03:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall follow the seven-year retention policy for documents in Box.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document in Box, when less than seven years old, then it is retained."
+      ],
+      "source": {
+        "quote": "Retention in Box must follow our seven-year policy.",
+        "speaker": "Elena Whitfield",
+        "timestamp": "00:03:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Go-live in the first week of January.",
+      "source": {
+        "quote": "We want to go live in the first week of January",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Up to seventy-five thousand dollars approved for implementation.",
+      "source": {
+        "quote": "we have approval for up to seventy-five thousand dollars for implementation",
+        "speaker": "Ingrid Ferreira",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "A failed document attachment holds the Salesforce record in a pending state and alerts the compliance queue, as the vendor described and the customer accepted.",
+      "risk_if_wrong": "If records must continue in some cases, the hold logic needs exceptions."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which referral fields need to land in Salesforce, and what should be linked back to Box?",
+      "why_it_matters": "The vendor asked; only caregiver data was specified.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the exact monthly referral count and peak?",
+      "why_it_matters": "Only 'a few thousand' was given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How should the platform authenticate to SAP, Salesforce and Box, and what access controls apply to health and employee data?",
+      "why_it_matters": "Security was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "What measurable outcomes define success?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Salesforce, SAP S/4HANA, Box."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Caregiver fields stated; referral fields and Box links not specified."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "A few thousand referrals a month; 2,500 caregiver records."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Under five minutes nightly file; two minutes urgent."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Exception queues, automatic retries, manual review."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Box audit trail, seven-year retention, audit extract."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Up to seventy-five thousand dollars for implementation."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "First week of January."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

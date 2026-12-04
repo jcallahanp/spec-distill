@@ -1,0 +1,21 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Lindqvist Dining Co. (fictional restaurant chain). Date: 2026-03-23. Call 1.
+# Participants: Elena Brennan (Finance Lead, Lindqvist Dining Co.), Felix Whitfield (Operations Manager, Lindqvist Dining Co.), Ken Sandoval (Sales Engineer, vendor)
+
+[00:00:15] Ken Sandoval: Thanks for making time. I’m Ken Sandoval, sales engineer on our platform. Before we get into OPERA PMS to Snowflake, can you give me a quick lay of the land at Lindqvist Dining Co.?
+[00:00:23] Elena Brennan: Sure. Elena Brennan, Finance Lead. And it is actually chilly for March—forty-one degrees when I walked in, took twenty-two minutes because of a signal issue. Felix is Operations.
+[00:00:31] Felix Whitfield: Felix Whitfield. Operations. Sorry, I was just catching up—my kid’s indoor soccer final went four to three last night, so I’m running on coffee.
+[00:00:39] Ken Sandoval: Nice. Okay, so current state: where does OPERA PMS data land today, and roughly how much are we talking about?
+[00:00:49] Elena Brennan: Right now it’s exports and spreadsheets, which is—well, painful. We’ve got, I don’t know, a few thousand folio and guest records a night across the properties? It varies. And it needs to move pretty fast into Snowflake so finance sees yesterday by morning.
+[00:01:03] Felix Whitfield: The volume spikes around month end and holiday weekends. A few thousand may be low on those nights—but we can pull exact counts. The point is it’s not just one hotel, it’s the restaurant-adjacent inns too.
+[00:01:14] Ken Sandoval: Got it. What about compliance requirements around guest data, payment info, retention, that sort of thing?
+[00:01:28] Elena Brennan: We need role-based access and audit logs for every sync. Guest data has to retain for seven years for finance, but payment card data should never land in Snowflake. If a record fails validation, we need it quarantined—not silently dropped.
+[00:01:39] Felix Whitfield: And errors need to be visible to ops, not just finance. Like a dashboard or alert. I don’t want to find out at close that half the folios never loaded. If it retries, cap it at three attempts, then flag someone.
+[00:01:52] Ken Sandoval: That makes sense. What does success look like for you—what would make this first phase a win?
+[00:02:06] Elena Brennan: If the morning load is reliable and I can reconcile revenue without chasing files. I mean, not perfectly—some manual checks—but way less. And if the numbers tie to OPERA within a penny-ish? Sorry, I know that’s fuzzy—
+[00:02:19] Felix Whitfield: Fuzzy is fine—for ops, success is a failed record shows up within fifteen minutes with enough context to fix it. And no more duplicate folios. If the same guest folio updates twice, Snowflake should see one current version.
+[00:02:31] Ken Sandoval: Okay. Timeline—when would you want the first production slice live?
+[00:02:44] Elena Brennan: Ideally before the May close. So first week of May? We have a board packet due May fifteenth, and I’d love two weeks of parallel run before that. But the date is not—well, it’s aggressive.
+[00:02:57] Felix Whitfield: Oh, that reminds me—we tried a pilot last fall and the vendor sent a guy who spent forty minutes explaining a fishtank. True story. Anyway, we can’t do another long discovery cycle. We need a short, scoped first phase.
+[00:03:11] Ken Sandoval: Understood. I’ll scope a short phase: OPERA PMS to Snowflake, nightly plus near-real-time exceptions, audit logging, quarantine, three retries, dashboard alerts. I’ll send a requirements summary and proposed timeline by Thursday, and we can review next week.
+[00:03:23] Elena Brennan: Perfect. Send it to me and Felix, and we’ll pull in our Snowflake admin. Thanks, Ken.

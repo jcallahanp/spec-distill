@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Hollisford Venues (fictional event venues). Date: 2026-11-22. Call 1.
+# Participants: Rafael Novak (Supply Chain Manager, Hollisford Venues), Noor Haddad (Finance Lead, Hollisford Venues), Hiro Ng (Sales Engineer, vendor)
+
+[00:00:10] Hiro Ng: Hi Rafael, hi Noor. Thanks for joining. I want to confirm the goal today: you are connecting Oracle OPERA PMS to Snowflake, with Slack as the alerting layer, and we need to cover latency expectations, user workflows, budget, and the system landscape. Does that sound right?
+[00:00:27] Rafael Novak: Yes, that is right. Hollisford Venues runs a portfolio of event venues, and OPERA PMS is our property management source for bookings, folios, and event space usage. We need that data in Snowflake for reporting.
+[00:00:42] Noor Haddad: From finance, we want revenue, deposits, and event cost data in Snowflake for margin reporting. Today we spend too much time reconciling manual extracts, so the workflow needs to be dependable.
+[00:01:01] Hiro Ng: Got it. Which OPERA PMS deployment are you on, and is Snowflake already the central warehouse?
+[00:01:20] Rafael Novak: We are on Oracle OPERA PMS in the cloud. Snowflake is already our warehouse, and the finance team has several dashboards there, so we do not want another reporting store.
+[00:01:37] Hiro Ng: How are you getting data from OPERA PMS into Snowflake today?
+[00:02:02] Rafael Novak: Mostly manual CSV exports, with some scheduled extracts. It is brittle. We want an automated integration with a clear latency SLA.
+[00:02:24] Noor Haddad: For operational reporting, we need changes visible in Snowflake within fifteen minutes. For finance close, a daily load by six in the morning is enough.
+[00:02:47] Hiro Ng: So two latency classes: near real time at fifteen minutes for operations, and daily by six a.m. for finance. What volumes should we plan for?
+[00:03:09] Rafael Novak: About two thousand five hundred event bookings per month across the venues, and roughly forty thousand reservation and folio records per day during peak season.
+[00:03:30] Noor Haddad: We also need seven years of historical data loaded initially, so the finance dashboards can compare year over year.
+[00:03:52] Hiro Ng: That helps. Who are the users and what workflow do they need in Slack and Snowflake?
+[00:04:12] Rafael Novak: Twelve venue operations managers need Slack alerts when the sync is delayed or when a venue's data has not refreshed. They do not need to log into the integration tool.
+[00:04:31] Noor Haddad: Five finance analysts use Snowflake directly. They want a daily summary in Slack after the finance load completes, plus a failure alert if the load misses the six a.m. deadline.
+[00:04:52] Hiro Ng: So Slack is both an operational alert channel and a status channel for finance. Would you want alerts for individual venue failures or one consolidated message?
+[00:05:15] Rafael Novak: One consolidated message per venue group is fine, but critical failures should go to a separate channel. We can define that later.
+[00:05:38] Hiro Ng: We could also push a Snowflake summary digest into Slack for finance, with revenue and deposit totals. That might reduce dashboard checks.
+[00:06:00] Noor Haddad: Maybe. Let's see how the core sync and alerts work first. We are non-committal on extra digests until the base workflow is proven.
+[00:06:22] Hiro Ng: Understood. On latency SLA, is fifteen minutes measured from the change in OPERA PMS to availability in Snowflake?
+[00:06:44] Rafael Novak: Yes, and we need that for ninety five percent of changes. For the remaining five percent, we can accept up to thirty minutes, but not hours.
+[00:07:06] Noor Haddad: What about budget? We have an approved annual budget for integration between eighteen thousand and twenty two thousand dollars. Is that in range?
+[00:07:29] Hiro Ng: I will need to scope it, but I can say our platform pricing is usually based on connectors and volume. Does that budget include implementation and Slack usage?
+[00:07:51] Noor Haddad: It includes platform and implementation in the first year, but Slack is already licensed separately. We need a clear number before we commit.
+[00:08:14] Rafael Novak: Also, the supply chain workflow needs error details. If a record fails to load, the operations team needs a Slack alert within five minutes and a link to the failed record in Snowflake.
+[00:08:37] Hiro Ng: We can do that with alerting on our platform. Another option is to use Snowflake tasks for some transformations after load. Would that fit your team's skills?
+[00:08:59] Rafael Novak: Maybe later. The finance team is not ready to own Snowflake tasks yet, so let's keep transformations in the integration for now.
+[00:09:21] Noor Haddad: Can you support the Oracle OPERA PMS connector for folios and event bookings, not just reservations?
+[00:09:42] Hiro Ng: Yes, the connector covers reservations, folios, and event space records. We will map the exact OPERA fields in the design session.
+[00:10:04] Rafael Novak: Good. For next steps, can you send an architecture diagram, a draft SLA with the fifteen minute and six a.m. targets, and pricing against our budget?
+[00:10:26] Noor Haddad: And can we run a proof of concept with two venues before rolling out to all of them?
+[00:10:47] Hiro Ng: Yes. I will send the diagram, draft SLA, and pricing by Tuesday, and we can scope a two-venue proof of concept. Thanks both.

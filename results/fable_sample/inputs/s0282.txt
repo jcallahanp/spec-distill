@@ -1,0 +1,52 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Wholesale (fictional electrical supply distributor). Date: 2026-10-09. Call 1.
+# Participants: Elena Oyelaran (Registrar, Calderwick Wholesale), Leila Strand (CIO, Calderwick Wholesale), Isabel Kowalski (Solutions Architect, vendor)
+
+[00:00:08] Isabel Kowalski: Thanks for making the time, both of you. I’m Isabel from our platform’s solutions team. I think today is mostly discovery, so I can understand how Calderwick gets partner files into Oracle EBS today and what “good” would look like.
+[00:00:17] Leila Strand: Yes, good. I’m Leila, CIO. Elena is our registrar, so she is closest to the partner data and the—the day-to-day loading, let’s say.
+[00:00:31] Elena Oyelaran: Hi. Registrar, yes. I own the partner file setup, naming conventions, the validation, and then the handoff to the ops team for the EBS load.
+[00:00:42] Isabel Kowalski: Perfect. Can I start with the current state? What comes in today, and how does it reach Oracle EBS?
+[00:00:59] Elena Oyelaran: So today it’s partner SFTP CSV drops. Partners upload to our SFTP, usually a folder per partner, and we pick up the CSV files. Then—right now it’s quite manual. We download, check the headers, check the file name, sometimes fix the delimiter, and then load into EBS.
+[00:01:14] Leila Strand: And the DIF is the main one—sorry, DIF is our Daily Inbound Feed. That’s the internal name, not the partner name. It is the daily file set for stock and availability. The POD is separate, that’s proof of delivery.
+[00:01:27] Isabel Kowalski: Okay, so DIF and POD are internal acronyms. Are those separate file types, separate schedules?
+[00:01:41] Elena Oyelaran: Yes. DIF is stock and availability, POD is proof of delivery, and then we have PU—price update. Those three are the core. There’s also NSK, but that’s non-stock kit and it’s a little—it follows a different path, more exceptions.
+[00:02:05] Leila Strand: NSK is non-stock kit, yes. It’s not a stock item in EBS, so the item master validation is different. And we are having the double entry today—Excel and then EBS—so that is the pain.
+[00:02:22] Isabel Kowalski: Got it. Let’s talk volume, because that shapes error handling and scheduling. Roughly how many files and how many records are we talking about?
+[00:02:36] Elena Oyelaran: I would say around 240 CSV files a day. That’s across the active partners. And records—maybe, oh, 30,000 to 45,000 lines a day. Some partners send one file per feed, some split by branch.
+[00:02:53] Leila Strand: Include the peak, Elena. During month-end and the contractor season it goes up. Electrical supply—contractors buy in bursts, so availability files get bigger.
+[00:03:09] Isabel Kowalski: And who touches these files today? Walk me through the users’ workflow, not the ideal, the actual.
+[00:03:28] Elena Oyelaran: Actual is two registrars—me and one other—plus three ops people. We check the file arrives, check the naming, open in Excel, validate the columns, fix partner mistakes if we can, then run the EBS concurrent request. If EBS rejects, we download the error, send it to the partner, wait for resend. It’s—some days it’s fine, some days it’s a lot of email.
+[00:03:52] Leila Strand: And we have the reconciliation issue. The platform should not be a black box—we need to see the handshake. Like a middleware staging area, where we can see file received, validated, loaded. In my previous company we called it a control tower, but here maybe it’s just a status page. I don’t know.
+[00:04:16] Isabel Kowalski: That helps. What reporting do you need out of this? Daily operational reporting, or more business reporting?
+[00:04:31] Elena Oyelaran: Daily operational. I need a report by partner and by feed: file name, received time, accepted or rejected, record count, error code. And I need it the same morning, because ops starts at seven.
+[00:04:50] Leila Strand: And a summary email to me and the ops manager. Not a BI dashboard—we don’t need a whole analytics project. Just a file status report and maybe a weekly trend of rejects. Keep it simple.
+[00:05:06] Isabel Kowalski: Understood. What would success look like, say three months after go-live?
+[00:05:23] Leila Strand: Reduce the manual keying by—I would say 70 percent. File to EBS within 20 minutes of arrival for the standard feeds. And 99 percent of valid files loaded without human touch. That’s the target.
+[00:05:41] Elena Oyelaran: And no more—sorry, I was going to say no more duplicate item creation, but that’s EBS master data, maybe separate. But yes, fewer duplicate NSK entries.
+[00:05:54] Isabel Kowalski: Let’s stay on error handling. What happens when a file is bad? What do you want the platform to do?
+[00:06:11] Elena Oyelaran: Reject the file, quarantine it, and email the partner contact and us. Do not partially load. That’s important—no partial load. If one row fails EBS validation, we need the error file with row number and message. Partner resends a corrected file.
+[00:06:34] Leila Strand: And no API. We are not doing real-time API for this. SFTP CSV only. That is a hard no. Also no vendor-managed SFTP—we use our existing SFTP and key rotation. So don’t put that in scope.
+[00:06:49] Isabel Kowalski: So explicit: no real-time API, no vendor-managed SFTP. SFTP CSV drops into your existing SFTP. Good.
+[00:07:03] Leila Strand: Sorry, one small story—last February, ice storm, one partner sent a POD file with semicolons instead of commas, and our ops lead spent three hours—anyway, it was a mess. So delimiter validation matters. But that’s the only war story I’ll tell.
+[00:07:29] Elena Oyelaran: Yes, delimiter and encoding. We get some Windows-1252 files. It’s—the CSV is not always clean.
+[00:07:40] Isabel Kowalski: Let’s go a level deeper on EBS validation. What errors do you see most, and what should be mapped?
+[00:07:56] Elena Oyelaran: Invalid item number, invalid organization code, duplicate PO receipt—no, sorry, duplicate receipt is not common. Mostly item master and UOM. Unit of measure. And the branch code. We need error code mapping from EBS back to a partner-readable message. Not just “invalid.”
+[00:08:13] Leila Strand: We need the platform should provide a readable code list. And a retry option for transient SFTP pickup errors—not for data errors. Data errors go back to partner.
+[00:08:29] Isabel Kowalski: What about file naming and schedule? You mentioned hourly drops?
+[00:08:45] Elena Oyelaran: Hourly from 6 a.m. to 6 p.m., then one final at 7 p.m. File name convention is CWS_POD_YYYYMMDD_HHMM.csv, CWS_DIF_..., CWS_PU_.... Some partners don’t follow it, so we need a mapping table, not just regex.
+[00:09:06] Leila Strand: And go-live—let’s say January 5. That’s the date I have in my head.
+[00:09:19] Isabel Kowalski: January 5. Okay.
+[00:09:30] Elena Oyelaran: January is fiscal close. That’s—we are in close the first two weeks.
+[00:09:45] Leila Strand: Sorry, you’re right. March 2. Not January. March 2 is the go-live. I was mixing it with the EBS upgrade window. So March 2.
+[00:10:03] Isabel Kowalski: March 2, noted. What about historical backfill? Do you want to load old files?
+[00:10:19] Leila Strand: No backfill. Not in scope. Start with the first live file after cutover. We don’t want to relitigate old data. Skip it.
+[00:10:34] Elena Oyelaran: And partner onboarding—do we handle that in the platform, or is that our registrar process? I think registrar, but we need a checklist.
+[00:10:49] Isabel Kowalski: We can support a partner setup checklist and SFTP key rotation reminders, but not full partner onboarding workflow. Is that okay?
+[00:11:04] Leila Strand: Yes. And we don’t want vendor-managed SFTP. Use our existing. That’s a no.
+[00:11:20] Elena Oyelaran: Actually, I misspoke earlier on volume—240 files is per week, not per day. Daily is more like 55, peak 90. Records are still 30,000 to 45,000 a day, though. Sorry.
+[00:11:39] Leila Strand: Yes, 55 daily, peak 90. And 14 active partners now, maybe 18 by March.
+[00:11:53] Isabel Kowalski: Let me recap so I don’t lose it: source is partner SFTP CSV drops into your existing SFTP; target Oracle EBS; no real-time API; no vendor-managed SFTP; no historical backfill; go-live March 2; daily volume around 55 files, peak 90, 30–45k records; reporting by partner/feed with accepted/rejected and error codes; error handling with quarantine, no partial load, partner-readable errors; success is 70 percent less manual keying, 20-minute file-to-EBS, 99 percent valid files no touch. Did I miss anything?
+[00:12:16] Leila Strand: The reporting should also show handshake status—received, validated, loaded, rejected. And the ops manager wants a weekly reject trend. That’s it.
+[00:12:32] Elena Oyelaran: One edge case: one partner sends DIF split into two files with same timestamp. We need to treat as one logical feed, not two. Otherwise report counts double.
+[00:12:48] Isabel Kowalski: Good. Next steps from me: I’ll send a sample file request list—DIF, POD, PU, and one NSK exception—plus an EBS test instance question. Then we can do a technical session on error code mapping.
+[00:13:06] Leila Strand: Perfect. Elena will send the file samples and the current Excel checklist. Let’s book the technical session for next week. Thanks, Isabel.

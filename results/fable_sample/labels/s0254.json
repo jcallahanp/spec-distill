@@ -1,0 +1,452 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Duskfern Transport",
+    "date": "2026-08-28",
+    "participants": [
+      {
+        "name": "Rafael Delacroix",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Okafor",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Bruno Quinlan",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Duskfern Transport wants worker changes in Workday to flow to ADP automatically, with the ADP employee ID written back so ops stop checking two records. Phase one covers that flow with reconciliation reporting; linking Box employee documents is a later phase. Phase one is wanted live in eight weeks, with peak season prep already starting.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send worker data from Workday into ADP in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker change in Workday, it is applied in ADP with no manual entry."
+      ],
+      "source": {
+        "quote": "phase one is Workday into ADP for worker data",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:01:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync new hires, terminations, job changes and pay rate changes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the four change types in Workday reaches ADP."
+      ],
+      "source": {
+        "quote": "new hires, terminations, job changes, pay rate changes",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:01:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall write the ADP employee ID back into Workday in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker created in ADP, the ADP employee ID is on the Workday worker record."
+      ],
+      "source": {
+        "quote": "phase one should also include the ADP employee ID write-back into Workday",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not link Box employee documents to the Workday worker record in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No Box integration is delivered in phase one."
+      ],
+      "source": {
+        "quote": "we’d want those linked to the Workday worker record",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:02:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Workday with OAuth 2.0 using an integration system user and IP allowlisting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Workday connection uses OAuth 2.0 with an integration system user.",
+        "Calls come from allowlisted IPs."
+      ],
+      "source": {
+        "quote": "Workday is OAuth 2.0 with an integration system user and IP allowlisting.",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:02:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to ADP with OAuth 2.0 client credentials.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The ADP connection uses OAuth 2.0 client credentials."
+      ],
+      "source": {
+        "quote": "ADP is OAuth 2.0 client credentials.",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:02:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall hold credentials in the platform so the customer stores no secrets on a server.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No integration secret is stored on a customer server."
+      ],
+      "source": {
+        "quote": "Can your platform handle both without us storing secrets on a server?",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:02:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rotate credentials on a schedule of 90 days.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Vendor's typical value; not confirmed by the customer."
+      ],
+      "source": {
+        "quote": "rotate them on a schedule—90 days is typical",
+        "speaker": "Bruno Quinlan",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly reconciliation report, as a CSV, showing what synced, what did not and which worker records need attention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A report is produced each week.",
+        "It lists synced records, unsynced records and worker records needing attention.",
+        "It is available as a CSV."
+      ],
+      "source": {
+        "quote": "We need a weekly reconciliation report showing what synced, what didn’t, and which worker records need attention.",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard view of the reconciliation.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Vendor offer; not confirmed by the customer."
+      ],
+      "source": {
+        "quote": "We can do a scheduled CSV and a dashboard view.",
+        "speaker": "Bruno Quinlan",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall place it in a retry queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed record is in the retry queue."
+      ],
+      "source": {
+        "quote": "we’d put failed records in a retry queue",
+        "speaker": "Bruno Quinlan",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall send an alert to the ops mailbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An alert for the failure reaches the ops mailbox."
+      ],
+      "source": {
+        "quote": "send alerts to your ops mailbox",
+        "speaker": "Bruno Quinlan",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall let a user reprocess a failed record after the source data is corrected.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "After the source data is fixed, a user can reprocess the record and it syncs."
+      ],
+      "source": {
+        "quote": "let someone reprocess after correcting the source data",
+        "speaker": "Bruno Quinlan",
+        "timestamp": "00:04:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall process 95 percent of routine new hire and job change records without manual touch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "At least 95% of routine new hire and job change records sync with no manual step."
+      ],
+      "source": {
+        "quote": "95 percent of routine new hire and job change records should flow without manual touch",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall make the exception report available by 8 a.m. each business day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The exception report is available at 8 a.m. on every business day."
+      ],
+      "source": {
+        "quote": "with the exception report available by 8 a.m. each business day",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use separate ADP sandbox and production tenants so test data does not touch production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Sandbox and production use separate tenants and credentials.",
+        "No test record appears in production."
+      ],
+      "source": {
+        "quote": "We don’t want test data touching production.",
+        "speaker": "Pavel Okafor",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Phase one live in eight weeks.",
+      "source": {
+        "quote": "we’d like phase one live in eight weeks",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:04:47",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase two follows once phase one is stable, probably next quarter, to be confirmed.",
+      "source": {
+        "quote": "Phase two can follow after we stabilise phase one—probably next quarter, but we’ll confirm.",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:04:47",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "organizational",
+      "statement": "Box (phase two) is deliberately not scoped yet.",
+      "source": {
+        "quote": "But we’re deliberately not scoping that yet.",
+        "speaker": "Rafael Delacroix",
+        "timestamp": "00:02:30",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The exception report and the weekly reconciliation report are separate outputs.",
+      "risk_if_wrong": "Report schedules could be built wrong."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which worker fields map between Workday and ADP for each change type?",
+      "why_it_matters": "Only change types were named.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many workers and how many changes per week, including peak season?",
+      "why_it_matters": "Volume was not discussed.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How soon must a Workday change appear in ADP?",
+      "why_it_matters": "No latency target was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What privacy, audit or retention rules apply to worker and pay data?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Workday to ADP with ID write-back; Box later."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Change types named; no field mapping."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No sync latency stated."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5"
+      ],
+      "note": "OAuth 2.0 for both, IP allowlisting, vaulted credentials, separate tenants."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Retry queue, ops mailbox alerts, reprocess."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Phase one in eight weeks; phase two later."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "95 percent without manual touch; exception report by 8 a.m."
+    }
+  },
+  "conflicts": []
+}

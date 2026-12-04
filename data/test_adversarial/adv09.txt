@@ -1,0 +1,67 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Vellacourt Outdoor (fictional outdoor gear retailer). Date: 2026-02-11. Call 1.
+# Participants: Marguerite Solheim (VP Operations, Vellacourt Outdoor), Jasper Nwosu (Integration Architect, Vellacourt Outdoor), Elodie Fairbairn (Finance Systems Manager, Vellacourt Outdoor), Conrad Ibekwe (Solutions Engineer, vendor)
+
+[00:00:06] Conrad Ibekwe: Thanks everyone. We have an hour, and I'd like to cover systems, data, volumes, timing, security, errors, compliance, then budget and dates. Marguerite, do you want to set the scene?
+[00:00:29] Marguerite Solheim: Sure. We sell through Shopify Plus, finance and inventory are in NetSuite, and fulfilment is outsourced to a third-party warehouse. Nothing talks to anything, and we have three people copying data around.
+[00:00:54] Marguerite Solheim: We've split this into two phases. Phase one is orders and inventory. Phase two is returns, customer service and analytics.
+[00:01:12] Conrad Ibekwe: Let's take phase one first. Orders?
+[00:01:22] Jasper Nwosu: When an order is paid in Shopify Plus, the system has to create a sales order in NetSuite. Paid only, we don't want abandoned checkouts.
+[00:01:41] Conrad Ibekwe: And then on to the warehouse?
+[00:01:50] Jasper Nwosu: Yes. Once the sales order exists in NetSuite, it must be sent to the warehouse as a ship request. The warehouse only takes CSV files over SFTP, there's no API.
+[00:02:11] Conrad Ibekwe: And shipment confirmations come back the same way?
+[00:02:22] Jasper Nwosu: Same way. The warehouse drops a confirmation file with tracking numbers, and those need to update the NetSuite order and go back to Shopify so the customer gets the shipping email.
+[00:02:45] Conrad Ibekwe: Inventory?
+[00:02:52] Marguerite Solheim: Available stock in NetSuite has to be pushed to Shopify. Overselling is our biggest complaint.
+[00:03:07] Conrad Ibekwe: How fresh?
+[00:03:14] Marguerite Solheim: Inventory in Shopify must be no more than five minutes behind NetSuite.
+[00:03:27] Conrad Ibekwe: And orders into NetSuite?
+[00:03:36] Jasper Nwosu: The sales order has to be there within two minutes of payment. The warehouse cut-off is two p.m. and late orders miss it.
+[00:03:54] Conrad Ibekwe: Volumes?
+[00:04:01] Marguerite Solheim: Normal days are about four thousand orders, and in Black Friday week we hit eighteen thousand orders a day last year.
+[00:04:18] Elodie Fairbairn: And plan for growth, please. Finance is forecasting twenty-five percent more orders next year.
+[00:04:33] Conrad Ibekwe: So peak sizing of roughly twenty-two and a half thousand orders a day?
+[00:04:46] Elodie Fairbairn: Yes, size for twenty-two and a half thousand a day.
+[00:04:57] Conrad Ibekwe: Data. Which order fields matter?
+[00:05:06] Jasper Nwosu: Line items with SKU, quantity, price, discounts, tax, shipping method and the shipping address. SKU has to be the matching key between all three systems.
+[00:05:26] Elodie Fairbairn: And tax has to come across exactly as Shopify calculated it. NetSuite must not recalculate tax, or my reconciliation breaks.
+[00:05:44] Conrad Ibekwe: Multi-currency?
+[00:05:52] Elodie Fairbairn: Two currencies, US dollars and Canadian dollars. Each order has to post in the currency the customer paid in.
+[00:06:08] Conrad Ibekwe: Security?
+[00:06:15] Jasper Nwosu: It must be OAuth 2.0 for Shopify, token-based authentication for NetSuite, and SSH keys for the SFTP, no passwords. Secrets have to live in a vault and be rotated every ninety days.
+[00:06:38] Conrad Ibekwe: And access to the integration itself?
+[00:06:48] Jasper Nwosu: Access must be single sign-on through our Okta, with role-based access. Only my team of four can change a flow.
+[00:07:05] Conrad Ibekwe: Errors. What happens when an order fails to create in NetSuite?
+[00:07:17] Jasper Nwosu: It has to retry automatically, five attempts, then go to an error queue and alert my team through our on-call tool.
+[00:07:34] Marguerite Solheim: And no duplicates. If a retry happens, we must never end up with two sales orders for one Shopify order.
+[00:07:50] Conrad Ibekwe: And if the warehouse SFTP is down?
+[00:08:00] Jasper Nwosu: It has to hold the files and resend when the SFTP is back. If it's been down more than thirty minutes, page us.
+[00:08:17] Conrad Ibekwe: Compliance?
+[00:08:25] Elodie Fairbairn: The web shop is in PCI scope, so no card numbers may pass through or be stored in the integration. Shopify keeps those.
+[00:08:42] Marguerite Solheim: And privacy. We have Canadian customers, so legal says customer personal data must be deleted from integration logs after thirty days.
+[00:09:01] Conrad Ibekwe: Understood. Reporting for phase one?
+[00:09:11] Elodie Fairbairn: I need a daily reconciliation report, Shopify orders versus NetSuite sales orders, count and dollar total, emailed to finance by seven a.m.
+[00:09:30] Conrad Ibekwe: I could also give you a live operations dashboard for order flow.
+[00:09:42] Marguerite Solheim: Nice to have, but I'm not paying extra for it in phase one.
+[00:09:54] Conrad Ibekwe: Okay. Phase two. Returns?
+[00:10:03] Marguerite Solheim: In phase two, when the warehouse receives a return, the refund should be triggered in Shopify and the credit memo created in NetSuite. Today that takes us nine days, which is embarrassing.
+[00:10:27] Conrad Ibekwe: Target?
+[00:10:34] Marguerite Solheim: I'd like refunds out within two days of the warehouse receiving the item.
+[00:10:47] Conrad Ibekwe: Customer service?
+[00:10:55] Jasper Nwosu: Phase two as well. Our agents use Salesforce Service Cloud, and they should see order and shipment status there without logging into Shopify.
+[00:11:14] Conrad Ibekwe: Analytics?
+[00:11:21] Elodie Fairbairn: Phase two. Orders, returns and inventory snapshots should be loaded into Snowflake once a night. That one is a should, not a must, and if the money runs out it's the first thing to go.
+[00:11:44] Conrad Ibekwe: We also have a demand forecasting module that sits on top of that data.
+[00:11:57] Elodie Fairbairn: No, we have a forecasting tool already and we're not buying another.
+[00:12:10] Conrad Ibekwe: Fine. Who uses and supports this day to day?
+[00:12:21] Jasper Nwosu: My team supports it. The three people doing manual entry today move to exception handling, so they need a screen where they can see a failed order and resubmit it without calling us.
+[00:12:44] Conrad Ibekwe: Budget?
+[00:12:51] Marguerite Solheim: One hundred and eighty thousand dollars for phase one, approved. Phase two has no approved budget yet, it goes to the board in June.
+[00:13:10] Conrad Ibekwe: Dates?
+[00:13:17] Marguerite Solheim: Phase one has to be live by September first, so we get two months of running before Black Friday. And there's a change freeze from November first to January fifth, nothing goes live in that window.
+[00:13:41] Jasper Nwosu: Phase two we'd target for the first quarter of next year, but that's not committed.
+[00:13:55] Conrad Ibekwe: Success for phase one?
+[00:14:04] Marguerite Solheim: Zero manual order entry, and oversells under half a percent of orders. Last year it was three percent.
+[00:14:20] Elodie Fairbairn: And my daily reconciliation has to tie out to the cent.
+[00:14:32] Conrad Ibekwe: Excellent. I'll send the summary and a phase one plan.
+[00:14:43] Marguerite Solheim: Thanks, Conrad.

@@ -1,0 +1,585 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Wrenhollow Medical Group",
+    "date": "2026-08-05",
+    "participants": [
+      {
+        "name": "Sofia Ferris",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Nair",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Theo Novak",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Wrenhollow Medical Group's Epic clinical data, Snowflake reporting and Zendesk support are separate worlds joined by manual exports and spreadsheets. They want Epic HL7/FHIR data landing in Snowflake for operational, executive and compliance reporting, with Zendesk ticket context later. A Q4 pilot is the aim, dependent on a BAA, security questionnaire and compliance review.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall land clinical data from Epic HL7 and FHIR feeds in Snowflake for reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an Epic HL7 or FHIR message, when it is processed, then the corresponding data is available in Snowflake."
+      ],
+      "source": {
+        "quote": "We want that landing in Snowflake for reporting",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:00:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall allow Zendesk ticket context to be tied to appointment and encounter data in a later phase.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given the phase-one design, when Zendesk tickets are added later, then they can be linked to appointment and encounter data without redesign."
+      ],
+      "source": {
+        "quote": "We’d like ticket context tied to appointment and encounter data eventually",
+        "speaker": "Callum Nair",
+        "timestamp": "00:00:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process a few thousand Epic messages a day, with higher load on Mondays and at month-end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day with a few thousand appointment and billing messages, when they are processed, then none are dropped; exact counts to be confirmed."
+      ],
+      "source": {
+        "quote": "it’s a few thousand messages a day, maybe more on Mondays and at month-end",
+        "speaker": "Callum Nair",
+        "timestamp": "00:01:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall deliver data for finance reports by overnight processing, while data for operational dashboards is delivered faster.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a day's finance-relevant events, when the overnight run completes, then finance reports reflect them the next morning."
+      ],
+      "source": {
+        "quote": "but the finance reports can be overnight",
+        "speaker": "Callum Nair",
+        "timestamp": "00:01:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate users through SAML SSO with the customer's identity provider, require MFA for administrative access, and enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user, when they sign in, then authentication is via SAML SSO with the customer's identity provider.",
+        "Given an administrator, when they sign in, then MFA is required."
+      ],
+      "source": {
+        "quote": "We require SSO through our identity provider with SAML, MFA for administrative access, and role-based access.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall write an audit log entry for every data access and every configuration change.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any data access or configuration change, when it occurs, then an audit log entry exists for it."
+      ],
+      "source": {
+        "quote": "We need audit logs for every data access and configuration change",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit and at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given data moved or stored by the integration, when inspected, then it is encrypted in transit and at rest."
+      ],
+      "source": {
+        "quote": "encryption in transit and at rest",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not use shared service accounts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's accounts, when reviewed, then no service account is shared."
+      ],
+      "source": {
+        "quote": "Also, no shared service accounts.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall refresh Snowflake data daily for clinic operations reporting: appointment conversion, no-show rates, provider utilization, and payment reconciliation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a calendar day, when the refresh completes, then the four clinic operations reports show that day's data."
+      ],
+      "source": {
+        "quote": "We want daily refreshes for clinic operations",
+        "speaker": "Callum Nair",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide near-real-time ticket volume by clinic for the support team.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given new support tickets, when they are created, then ticket volume by clinic is updated in near real time (threshold to be confirmed)."
+      ],
+      "source": {
+        "quote": "Support wants near-real-time ticket volume by clinic.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall supply data for a weekly executive view for leadership.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a week of data, when the week closes, then the executive view can be produced from Snowflake."
+      ],
+      "source": {
+        "quote": "Leadership wants a weekly executive view.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall support monthly access audits and produce an audit trail of who accessed what and when on request.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month of activity, when a monthly access audit is run, then it lists who accessed what and when.",
+        "Given an audit request, when it is received, then an audit trail can be produced quickly."
+      ],
+      "source": {
+        "quote": "Monthly access audits, plus the ability to produce an audit trail quickly if we get a request.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall serve about eight operations analysts building in Snowflake, around forty clinic managers consuming dashboards, and fifteen support agents working in Zendesk.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the three user groups, when each uses the solution, then analysts work in Snowflake, clinic managers consume dashboards, and support agents work in Zendesk."
+      ],
+      "source": {
+        "quote": "We’ve got about eight analysts in operations, around forty clinic managers, and fifteen support agents.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall scope clinic managers' access by location and role, so that a manager does not see another clinic's patient-level detail without an approved reason.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a clinic manager at one clinic, when they view data, then patient-level detail of another clinic is not visible unless there is an approved reason."
+      ],
+      "source": {
+        "quote": "For clinic managers, access has to be scoped by location and role.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:04:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a feed or record fails, the system shall retry automatically, route unresolved failures to a dead-letter queue, and alert the integration team by chat or email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed message, when retries are exhausted, then it is in the dead-letter queue and the integration team has received an alert."
+      ],
+      "source": {
+        "quote": "We need automatic retries, a dead-letter queue, and alerts to the integration team.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an Epic message fails, the system shall let the integration team view the redacted payload and replay the message.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed Epic message, when a team member opens it, then the redacted payload is visible and the message can be replayed."
+      ],
+      "source": {
+        "quote": "If an Epic message fails, we should be able to see the payload—well, redacted—and replay it.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall make Snowflake loads idempotent so that encounters are not duplicated.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the same message loaded twice, when the load completes, then Snowflake holds a single encounter record."
+      ],
+      "source": {
+        "quote": "Snowflake loads should be idempotent so we don’t duplicate encounters.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep PHI out of error logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any error log entry, when inspected, then it contains no PHI."
+      ],
+      "source": {
+        "quote": "Please make sure error logs don’t expose PHI.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:05:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message is retried or reprocessed, the system shall record who did it in an audit trail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a retried or reprocessed message, when the audit trail is queried, then it shows who performed the action."
+      ],
+      "source": {
+        "quote": "We need audit trails showing who retried or reprocessed a message",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:05:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall ingest FHIR Patient, Encounter, Appointment and some Observation resources, and HL7 ADT and ORM messages, with Zendesk tickets and comments later.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each in-scope FHIR resource or HL7 message type, when received, then it is loaded to Snowflake."
+      ],
+      "source": {
+        "quote": "FHIR Patient, Encounter, Appointment, and some Observation; HL7 ADT and ORM for orders.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall deduplicate on patient and encounter IDs, map data to the customer's Snowflake schemas, and normalize dates and times.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given two records with the same patient or encounter ID, when loaded, then one record results.",
+        "Given source date/time values, when loaded, then they are in a normalized format."
+      ],
+      "source": {
+        "quote": "We need deduplication on patient and encounter IDs, mapping to our Snowflake schemas, and date/time normalization.",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall translate coded fields such as appointment status and payment status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a source appointment status or payment status code, when loaded, then the translated value is stored."
+      ],
+      "source": {
+        "quote": "Some fields need code translation",
+        "speaker": "Callum Nair",
+        "timestamp": "00:05:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "Anything touching PHI must go through the customer's security review.",
+      "source": {
+        "quote": "anything touching PHI has to go through our security review",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:01:43",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "A signed BAA is required before any PHI is processed.",
+      "source": {
+        "quote": "a signed BAA before any PHI is processed",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Pilot targeted for Q4, dependent on the BAA, security questionnaire and compliance review; no date committed until those are done.",
+      "source": {
+        "quote": "We’re aiming for a pilot in Q4, but that depends on the BAA, security questionnaire, and a compliance review.",
+        "speaker": "Sofia Ferris",
+        "timestamp": "00:06:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "The pilot covers a couple of clinics first, not all forty.",
+      "source": {
+        "quote": "we’d want a pilot with a couple of clinics first, not all forty",
+        "speaker": "Callum Nair",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Phase one is Epic to Snowflake and Zendesk follows in phase two, as the vendor proposed.",
+      "risk_if_wrong": "If Zendesk is needed in phase one, scope and timeline grow."
+    },
+    {
+      "id": "A-2",
+      "statement": "Operational dashboards need data at least hourly.",
+      "risk_if_wrong": "If some need near-real-time data, a batch design will not meet expectations."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What are the exact daily message counts, including Monday and month-end peaks?",
+      "why_it_matters": "Sizing and throughput design depend on real counts; the customer has not nailed them down.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What refresh interval does each report need (which are hourly, daily, near-real-time), and what does 'pretty fast' mean for operational dashboards?",
+      "why_it_matters": "Determines streaming versus batch design.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "What is the budget for this project?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the target pilot date within Q4, and how long will the BAA, security questionnaire and compliance review take?",
+      "why_it_matters": "The pilot date depends on reviews that usually take a few weeks or longer.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable targets define success for the pilot?",
+      "why_it_matters": "Reports were listed, but no measurable thresholds were given.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "Is Zendesk confirmed as phase two, and which clinics are in the pilot?",
+      "why_it_matters": "Affects design choices that must not block later Zendesk linkage.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Epic source, Snowflake target, Zendesk later."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Resources, message types and transformations named."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand messages a day; exact counts not known."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Finance overnight; operational 'pretty fast', some hourly, some daily."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5"
+      ],
+      "note": "SSO, MFA, RBAC, audit logs, encryption, no shared accounts."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Retries, dead-letter queue, alerts, replay, audit of retries."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "PHI security review, BAA, access audits, no PHI in logs."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Q4 pilot aim, no date, depends on reviews."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-RPT-1",
+        "R-RPT-2",
+        "R-RPT-3"
+      ],
+      "note": "Reports and dashboards described; no measurable targets."
+    }
+  },
+  "conflicts": []
+}

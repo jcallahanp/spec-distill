@@ -1,0 +1,538 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Coppergate Transit Authority",
+    "date": "2026-11-23",
+    "participants": [
+      {
+        "name": "Yuki Calloway",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Calloway",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Grace Delacroix",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Holloway",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Leila Haddad",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Coppergate Transit Authority provisions Okta accounts from BambooHR with a manual CSV export twice a week, which leaves terminated staff with access too long. They want joiner-mover-leaver provisioning with terminations disabled within 15 minutes, EU data residency, a seven-year audit trail and reporting that serves as audit evidence. Pilot is due February 15, 2027 and production March 1.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall provision Okta from BambooHR, the HR system of record, as continuous joiner-mover-leaver provisioning and not a one-time upload.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a hire, change or termination in BambooHR, then Okta is updated without a CSV export."
+      ],
+      "source": {
+        "quote": "We need joiner-mover-leaver provisioning, not a one-time upload.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:00:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support about 2,450 active employees and 180 seasonal operators.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,450 active employees and 180 seasonal operators, then all have correct Okta state."
+      ],
+      "source": {
+        "quote": "BambooHR is our HR system of record for about 2,450 active employees and 180 seasonal operators.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:00:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep employee PII in the EU region.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given employee PII handled by the integration, then it is stored and processed in the EU region only."
+      ],
+      "source": {
+        "quote": "Employee PII has to stay in the EU region",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of provisioning changes for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a provisioning change, then its audit entry is retrievable for seven years."
+      ],
+      "source": {
+        "quote": "we need an audit trail for provisioning changes retained for seven years",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 250 to 300 employee changes per month, with peaks of about 90 per day during seasonal hiring.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 90 changes in one day, then all are processed within the stated time limits."
+      ],
+      "source": {
+        "quote": "We see roughly 250 to 300 employee changes a month, with peaks around 90 a day during seasonal hiring.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:01:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a hire, job or department change, leave or termination occurs in BambooHR, the system shall update Okta.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the four event types, then the matching Okta update happens."
+      ],
+      "source": {
+        "quote": "Events are hire, job or department change, leave, and termination.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:01:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an employee is terminated in BambooHR, the system shall disable their Okta access within 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination in BambooHR, then the Okta account is disabled within 15 minutes."
+      ],
+      "source": {
+        "quote": "If someone is terminated in BambooHR, we need their Okta access disabled within 15 minutes, especially for depot and control-room roles.",
+        "speaker": "Elena Holloway",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync fails or Okta is unavailable, the system shall retry three times, then place the item in an exception queue and alert the integrations channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing sync, then it is retried three times.",
+        "Given three failed retries, then the item is in the exception queue and the integrations channel is alerted."
+      ],
+      "source": {
+        "quote": "Retry three times, then drop it into an exception queue and alert the integrations channel.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:02:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide a dead-letter view and a manual rerun.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed item, then it is visible in the dead-letter view and can be rerun manually."
+      ],
+      "source": {
+        "quote": "We need a dead-letter view and manual rerun.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:02:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an item is replayed, the system shall not create a duplicate Okta account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a replayed item, then no second Okta account exists for the employee."
+      ],
+      "source": {
+        "quote": "And no duplicate Okta accounts if a replay happens.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:02:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a new hire is entered, the system shall create the Okta account two business days before the start date.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new hire with a start date, then the Okta account exists two business days before it."
+      ],
+      "source": {
+        "quote": "Workflow-wise, new hires need an Okta account two business days before start date.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-3",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall act on role changes approved by managers in BambooHR and on terminations handled by HR admins.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a role change, then it is applied in Okta only after manager approval in BambooHR."
+      ],
+      "source": {
+        "quote": "Managers approve role changes in BambooHR, and HR admins handle terminations.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-4",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When an employee is rehired, the system shall reactivate the existing Okta profile and not create a new one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a rehire, then the earlier Okta profile is active again and no new profile exists."
+      ],
+      "source": {
+        "quote": "Rehires should reactivate the existing Okta profile, not create a new one.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a new hire is added in phase two, the system shall add them to the Mailchimp Transit Staff audience without overriding an unsubscribe.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "New hires should be added to the Transit Staff audience, but if someone unsubscribes, we can't override that.",
+        "speaker": "Elena Holloway",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "When an employee requests GDPR erasure, the system shall deactivate the Okta profile and remove non-required attributes while keeping audit logs under legal hold.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an erasure request, then the Okta profile is deactivated and non-required attributes are removed.",
+        "Given an erasure request, then the audit logs remain."
+      ],
+      "source": {
+        "quote": "If an employee requests deletion, Okta should deactivate and remove non-required attributes, but audit logs stay under legal hold.",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:03:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly reconciliation report with active counts and exception counts and a monthly export for audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, then a reconciliation report shows active counts and exception counts.",
+        "Given a month, then an audit export is produced."
+      ],
+      "source": {
+        "quote": "Weekly reconciliation report with active counts and exception counts, plus a monthly export for audit.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:04:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard showing failed syncs, pending approvals and the last successful run.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the dashboard, then it shows failed syncs, pending approvals and the last successful run."
+      ],
+      "source": {
+        "quote": "A dashboard showing failed syncs, pending approvals, and last successful run would help.",
+        "speaker": "Omar Calloway",
+        "timestamp": "00:04:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-5",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give different views to four groups: HR admins, Okta admins, finance for audit evidence and operations for termination exceptions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user from each of the four groups, then each sees the view for their group."
+      ],
+      "source": {
+        "quote": "And different users need different views: HR admins, Okta admins, finance for audit evidence, and operations for termination exceptions.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:04:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle the May hiring peak of about 120 seasonal hires in two weeks.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 120 seasonal hires in two weeks, then every account is created on time."
+      ],
+      "source": {
+        "quote": "Peak hiring is May, around 120 seasonal hires in two weeks.",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:05:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure occurs after hours, the system shall send the alert to the on-call person; service runs until 01:00.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure after hours, then the on-call person receives the alert."
+      ],
+      "source": {
+        "quote": "One more operations thing: alerts need to reach on-call after hours.",
+        "speaker": "Elena Holloway",
+        "timestamp": "00:05:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "Legal flagged GDPR and data residency.",
+      "source": {
+        "quote": "our legal team flagged GDPR and data residency",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Pilot by February 15, 2027; production March 1.",
+      "source": {
+        "quote": "Pilot by February 15, 2027, production March 1.",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:05:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Budget approval depends on the audit evidence, so reporting must be delivered with the core build.",
+      "source": {
+        "quote": "Budget approval is tied to the audit evidence, so reporting can't be an afterthought.",
+        "speaker": "Yuki Calloway",
+        "timestamp": "00:05:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "Mailchimp is phase two.",
+      "source": {
+        "quote": "Please include Mailchimp as phase two in the summary.",
+        "speaker": "Grace Delacroix",
+        "timestamp": "00:06:08",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Production March 1 means March 1, 2027.",
+      "risk_if_wrong": "The year was stated only for the pilot."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which BambooHR attributes map to Okta, and which Okta groups or roles follow from job and department?",
+      "why_it_matters": "Attribute mapping was not given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What time limit applies to hires, changes and leave, other than the 15 minutes for terminations?",
+      "why_it_matters": "Only termination latency was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "How will the integration authenticate to BambooHR, Okta and Mailchimp, and with what privileges?",
+      "why_it_matters": "Auth was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the budget amount?",
+      "why_it_matters": "Only the approval condition was stated.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "How will success be measured?",
+      "why_it_matters": "No measure was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "BambooHR to Okta; Mailchimp in phase two."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Events stated; attribute mapping not given."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "2,450 employees, 180 seasonal, 250 to 300 changes a month, peaks of 90 a day."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "15 minutes for terminations only."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Three retries, exception queue, alert, manual rerun, on-call after hours."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "GDPR, EU residency, seven-year audit trail, erasure handling."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Approval tied to audit evidence; no amount."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot February 15, 2027; production March 1."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,49 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Tolliver Labs (fictional martech startup). Date: 2026-04-18. Call 1.
+# Participants: Mei Ferris (Security Architect, Tolliver Labs), Grace Ng (Controller, Tolliver Labs), Sam Ishikawa (Solutions Architect, vendor)
+
+[00:00:10] Sam Ishikawa: Thanks for making time, both. I was hoping we could use this first call to walk through the current BambooHR-to-Okta process, talk about Box access, security constraints, reporting needs, and then land on a rough timeline and next steps. Does that agenda work?
+[00:00:24] Mei Ferris: Hi Sam, Mei Ferris. I’m the security architect here. That agenda is good. I’ll probably have the most questions on auth and auditability.
+[00:00:37] Grace Ng: Hi, Grace Ng, controller. Sorry, I’m coming off month-end close, so I may jump in a little abruptly. I care a lot about the access reporting side.
+[00:00:52] Sam Ishikawa: No problem at all. Let’s start simple: can you walk me through how BambooHR data gets into Okta today, both for onboarding and offboarding?
+[00:01:12] Mei Ferris: Today it’s pretty manual. HR marks a termination in BambooHR, IT gets a ticket, and someone deactivates the user in Okta. Onboarding is similar—sometimes a CSV upload, sometimes manual creation. It works, but it’s not great.
+[00:01:34] Grace Ng: And we have contractor records in BambooHR too, so the counting gets messy. Some records are employees, some are contractors, some are rehires.
+[00:01:48] Sam Ishikawa: Understood. Roughly how many worker records are we talking about across employees and contractors?
+[00:02:04] Mei Ferris: A few thousand. Low thousands, I’d say. I can get you the exact count from HR ops, but it’s not tens of thousands.
+[00:02:20] Grace Ng: It’s closer to 4,200 active records if you include contractors. Mei might be thinking of just full-time employees.
+[00:02:38] Mei Ferris: Hmm, maybe. I’d want the exact HRIS pull before we commit to a number. Let’s call it low thousands for sizing and validate later.
+[00:02:53] Sam Ishikawa: That’s fine. What fields are available in BambooHR that we’d need to map into Okta?
+[00:03:12] Mei Ferris: At minimum employee ID, work email, department, manager, location, status, start date, termination date, and a contractor flag. Those are the core fields.
+[00:03:34] Grace Ng: We also need cost center if it’s available as a custom field. Finance uses cost center for reporting, and I’d rather not reconcile that by hand every month.
+[00:03:49] Sam Ishikawa: Good to know. Does Okta already use SCIM for any applications, or is this mostly manual today?
+[00:04:08] Mei Ferris: We have Okta lifecycle management, and SCIM is enabled for some apps, but not from BambooHR. Right now the BambooHR side is mostly API token plus scheduled jobs. We’re not using SCIM from HRIS.
+[00:04:29] Sam Ishikawa: What are your security constraints for the integration itself—authentication, secrets, PII handling?
+[00:04:47] Mei Ferris: We want OAuth or scoped API tokens, least privilege, no shared admin accounts, PII encrypted in transit and at rest where applicable, and audit logs retained for at least a year. We also need to know who changed what.
+[00:05:08] Grace Ng: And I need access reports for audit. If someone terminates, I need to be able to show whether their Box access was removed and when. That’s been a pain point.
+[00:05:27] Sam Ishikawa: Let’s dig into reporting. What reports do you need, and how often?
+[00:05:44] Grace Ng: Monthly for audit prep, plus exception reports maybe weekly. A few reports, not a huge library. Failed syncs, terminated users still active, and Box access changes. And pretty fast after termination—same day at least.
+[00:06:03] Mei Ferris: For Okta deactivation, I’d want it within 15 minutes ideal, one hour max. Box may be a little different.
+[00:06:22] Grace Ng: I thought we agreed same-day for this? Fifteen minutes is not what we discussed in the last security review.
+[00:06:40] Mei Ferris: For Okta, yes, near-real-time. For Box, same-day may be acceptable. Let’s not solve that in this call; we can document it as an open requirement.
+[00:06:58] Sam Ishikawa: We’ll note it as unresolved. How does Box fit in? Is it SSO through Okta, and are groups used for folder permissions?
+[00:07:18] Mei Ferris: Box is SSO through Okta. Groups map to folders. Offboarding removes the Okta account, but shared links and Box collaborations can linger. That’s a gap we need to close.
+[00:07:40] Grace Ng: Box is where a lot of sales contracts and partner docs live, so I care about this from a finance and audit perspective.
+[00:07:59] Sam Ishikawa: One option is to orchestrate Box folder creation and permission changes from Okta group rules, or from workflows in our platform using a prebuilt Box connector. That can also generate audit-friendly logs.
+[00:08:22] Mei Ferris: Maybe. Let’s see. We need to evaluate whether native Okta groups are enough before adding another workflow layer.
+[00:08:43] Grace Ng: I’m fine leaving that open. But whatever we do, I need reporting on failed syncs and a reconciliation view.
+[00:09:02] Sam Ishikawa: On the data side, how should we handle rehires, duplicate records, and idempotency?
+[00:09:21] Mei Ferris: Employee ID should be the stable key. Rehires need to map to the same identity where appropriate, and we can’t create duplicates on retries. Idempotent processing is a hard requirement.
+[00:09:41] Grace Ng: And historical reporting—I’d like 24 months if we can get it. The data volume isn’t huge, but I need to be able to look back.
+[00:10:00] Sam Ishikawa: What’s your timeline looking like? Pilot, production, any audit deadline?
+[00:10:18] Mei Ferris: We’d like a pilot pretty fast, maybe May, and production before Q3. We have an audit in August, so I don’t want to be still manually reconciling in July.
+[00:10:39] Grace Ng: I heard June 1 go-live in the last planning meeting. Audit prep starts in July.
+[00:10:58] Mei Ferris: June 1 may be ambitious. I’d say end of June is more realistic. Let’s put both down and validate with HR ops.
+[00:11:17] Sam Ishikawa: We can propose a phased plan: pilot with a small population, then production cutover, then reporting hardening before audit. Does that sound workable?
+[00:11:38] Grace Ng: Yes. Maybe test with 50 users first, contractors included. Contractors are usually where access gets messy.
+[00:11:55] Mei Ferris: Sorry—just got a chat notification. Continue. I’m listening.
+[00:12:12] Sam Ishikawa: No worries. Who approves the data mappings and the security design?
+[00:12:29] Mei Ferris: I approve security and auth design. Grace owns finance fields like cost center. HR ops owns BambooHR fields and should sign off on mappings.
+[00:12:48] Grace Ng: And I want a reconciliation report before cutover. I’m not signing off on a migration where we can’t tie out active users and Box access.
+[00:13:06] Sam Ishikawa: Great. Next steps from my side: I’ll send a requirements questionnaire, ask for sample BambooHR payloads, draft an initial mapping and reporting outline, and schedule a follow-up. Does that work?
+[00:13:27] Mei Ferris: Yes. Please include your SOC 2 report and security documentation in that packet.
+[00:13:45] Grace Ng: And include reporting examples—failed syncs, terminations, and Box access changes. Thanks, everyone.

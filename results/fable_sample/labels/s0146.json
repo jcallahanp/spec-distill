@@ -1,0 +1,572 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ashgrove Outfitters",
+    "date": "2026-03-21",
+    "participants": [
+      {
+        "name": "Callum Ishikawa",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Tomasz Okafor",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Marcus Okafor",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Lucia Mbeki",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ashgrove Outfitters rekeys closed-won HubSpot deals into QuickBooks Online invoices by hand. Phase one should create or update the QBO customer and invoice from each new closed-won deal, using a read-only legacy SQL Server view for order ID and SKU mapping, with a full audit trail and no PII in error logs. Go-live is June 15, 2026 with phase one approved up to 20,000 dollars first-year total.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a HubSpot deal moves to closed won, the system shall create or update the QuickBooks Online customer and invoice without manual rekeying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new closed-won deal, then a QBO customer and invoice exist for it with no manual rekeying."
+      ],
+      "source": {
+        "quote": "My main concern is that closed-won deals in HubSpot turn into QBO invoices without someone rekeying the order.",
+        "speaker": "Marcus Okafor",
+        "timestamp": "00:00:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,200 closed-won deals and about 1,900 QBO invoices per month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 1,200 closed-won deals in a month, then all are processed within the latency target."
+      ],
+      "source": {
+        "quote": "On average, 1,200 deals move to closed won each month, and roughly 1,900 invoices are created in QBO monthly.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:01:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall work against a base of about 22,000 HubSpot contacts, 4,800 active deals and 120,000 legacy order headers.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given 22,000 contacts, 4,800 active deals and 120,000 order headers, then lookups complete within the latency target."
+      ],
+      "source": {
+        "quote": "We have about 22,000 HubSpot contacts and 4,800 active deals.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:01:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to HubSpot with a private app token scoped only to the contact, company, deal and line-item objects.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the HubSpot token, then it has access only to contact, company, deal and line-item objects."
+      ],
+      "source": {
+        "quote": "We would use a HubSpot private app token scoped only to the contact, company, deal, and line-item objects needed.",
+        "speaker": "Lucia Mbeki",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to QuickBooks Online with OAuth 2.0 and refresh tokens.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the QBO connection, then it authenticates with OAuth 2.0 and renews with refresh tokens."
+      ],
+      "source": {
+        "quote": "For QuickBooks Online, we use OAuth 2.0 with refresh tokens.",
+        "speaker": "Lucia Mbeki",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall store credentials in an encrypted vault, rotate them every 90 days and use TLS 1.2 or higher for all API traffic.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any credential, then it is in the encrypted vault and rotated every 90 days.",
+        "Given any API call, then it uses TLS 1.2 or higher."
+      ],
+      "source": {
+        "quote": "Credentials are stored in our encrypted vault, rotated every 90 days, and all API traffic uses TLS 1.2 or higher.",
+        "speaker": "Lucia Mbeki",
+        "timestamp": "00:02:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall look up order ID and SKU mapping from a read-only view on the legacy SQL Server (the OMS).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a deal, then its OMS order ID and SKU mapping are read from the view."
+      ],
+      "source": {
+        "quote": "For the SQL Server piece, we can expose a read-only view with order ID and SKU mapping.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:02:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall access the SQL Server through a dedicated service account limited to that view.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SQL Server service account, then it can read only the agreed view."
+      ],
+      "source": {
+        "quote": "Access would be through a dedicated service account limited to that view.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:02:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not write back to the OMS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then no write is made to the legacy SQL Server."
+      ],
+      "source": {
+        "quote": "We do not want the integration writing back to the OMS.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:02:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall create invoice line items that match the deal products, mapping SKUs to QBO item IDs through the OMS view.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a deal with products, then each invoice line item matches a deal product and its mapped QBO item ID."
+      ],
+      "source": {
+        "quote": "And please make sure the invoice line items match the deal products.",
+        "speaker": "Marcus Okafor",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall keep a complete audit trail of sync events.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync event, then it has an audit log entry."
+      ],
+      "source": {
+        "quote": "From compliance, success includes complete audit trail and no PII in error logs.",
+        "speaker": "Tomasz Okafor",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep PII out of error logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any error log entry, then it contains no PII."
+      ],
+      "source": {
+        "quote": "From compliance, success includes complete audit trail and no PII in error logs.",
+        "speaker": "Tomasz Okafor",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall report exactly which deal, which invoice and which field caused the failure.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record, then the error names the deal, the invoice and the field."
+      ],
+      "source": {
+        "quote": "If a record fails, we need to know exactly which deal, which invoice, and which field caused it.",
+        "speaker": "Tomasz Okafor",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a deal moves to closed won, the system shall create or update the QBO customer and invoice within 10 minutes for 99 percent of deals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given closed-won deals in a period, then 99 percent have a QBO customer and invoice within 10 minutes."
+      ],
+      "source": {
+        "quote": "99 percent of closed-won deals create or update a QBO customer and invoice within 10 minutes",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall keep the error rate below 0.5 percent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given processed records in a period, then fewer than 0.5 percent end in error."
+      ],
+      "source": {
+        "quote": "error rate below 0.5 percent",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation report between HubSpot deal amounts and QBO invoice totals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day, then a report compares HubSpot deal amounts with QBO invoice totals."
+      ],
+      "source": {
+        "quote": "We also want a daily reconciliation report between HubSpot deal amounts and QBO invoice totals.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync fails, the system shall retry three times with backoff, then move the record to a dead-letter queue and email an alert to the ops inbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing record, then it is retried three times with backoff.",
+        "Given three failed retries, then the record is in the dead-letter queue and an email alert is sent to the ops inbox."
+      ],
+      "source": {
+        "quote": "For errors, three retries with backoff, then a dead-letter queue and an email alert to our ops inbox.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide a manual replay button for failed records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record in the dead-letter queue, then a user can replay it manually."
+      ],
+      "source": {
+        "quote": "We need a manual replay button.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync historical invoices dated before January 1, 2026.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given an invoice dated before January 1, 2026, then it is not synced."
+      ],
+      "source": {
+        "quote": "we will not sync historical invoices before January 1, 2026",
+        "speaker": "Marcus Okafor",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync inventory quantities; inventory stays in the legacy SQL Server.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given any sync, then no inventory quantity is moved."
+      ],
+      "source": {
+        "quote": "we won’t sync inventory quantities through this integration at all",
+        "speaker": "Marcus Okafor",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall handle only new closed-won deals from go-live forward in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a deal closed before go-live, then phase one does not process it."
+      ],
+      "source": {
+        "quote": "Phase one should only handle new closed-won deals from go-live forward.",
+        "speaker": "Marcus Okafor",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall leave QBO payment status back to HubSpot and the RMA credit memo flow to phase two, outside phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given the phase one release, then it contains no payment status sync and no credit memo flow."
+      ],
+      "source": {
+        "quote": "would bring payment status from QBO back to HubSpot and add the RMA—return merchandise authorization—credit memo flow",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:04:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "Phase one is approved up to 20,000 dollars first-year total.",
+      "source": {
+        "quote": "Yes, phase one is approved up to 20,000 dollars first-year total.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:05:43",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Kickoff April 6, UAT May 18, go-live June 15, 2026.",
+      "source": {
+        "quote": "Timeline: kickoff April 6, UAT May 18, go-live June 15, 2026.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:05:43",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Phase two is probably after September and must be scoped separately.",
+      "source": {
+        "quote": "We want phase two scoped separately.",
+        "speaker": "Callum Ishikawa",
+        "timestamp": "00:04:41",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The customer will expose the read-only SQL Server view with order ID and SKU-to-QBO item mapping before build starts.",
+      "risk_if_wrong": "Invoice line items cannot be mapped without it."
+    },
+    {
+      "id": "A-2",
+      "statement": "The vendor's stated auth design was accepted when the customer said it sounds workable.",
+      "risk_if_wrong": "Security questionnaire review may change the auth requirements."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Does the 20,000 dollar first-year cap cover both the platform fee of about 1,200 dollars a month and the 15,000 to 18,000 dollar implementation?",
+      "why_it_matters": "The vendor's figures add up to more than the approved cap.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which HubSpot deal, company and contact fields map to which QBO customer and invoice fields?",
+      "why_it_matters": "Field mapping was not given beyond line items.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4"
+      ],
+      "note": "HubSpot, QuickBooks Online, legacy SQL Server read-only."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Scope limits and line-item mapping stated; field mapping not given."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "1,200 closed-won deals and 1,900 invoices a month."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "99 percent within 10 minutes; error rate below 0.5 percent."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5"
+      ],
+      "note": "Scoped token, OAuth 2.0, vault, 90-day rotation, TLS 1.2, service account."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Three retries with backoff, dead-letter queue, email alert, manual replay."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Complete audit trail, no PII in error logs."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "20,000 dollars first-year total; vendor estimate appears higher."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Kickoff April 6, UAT May 18, go-live June 15, 2026."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "99 percent within 10 minutes, error rate below 0.5 percent, no manual rekeying for standard orders."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "The customer said the vendor's pricing fits, but the approved first-year total of 20,000 dollars is below the vendor's platform fee plus implementation range.",
+      "sources": [
+        {
+          "quote": "our platform is about 1,200 dollars per month, and implementation for this scope is usually 15,000 to 18,000 dollars",
+          "speaker": "Lucia Mbeki",
+          "timestamp": "00:05:20",
+          "call_number": 1
+        },
+        {
+          "quote": "Yes, phase one is approved up to 20,000 dollars first-year total.",
+          "speaker": "Callum Ishikawa",
+          "timestamp": "00:05:43",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

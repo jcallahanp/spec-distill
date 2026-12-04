@@ -1,0 +1,351 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Duskfern County",
+    "date": "2026-09-27",
+    "participants": [
+      {
+        "name": "Chloe Castillo",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Kowalski",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Yuki Ferris",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Duskfern County permit reviewers retype approvals from Microsoft Dynamics 365 into Salesforce. They want permit status, applicant contact data and inspection notes to reach Salesforce cases within minutes with no manual handoff. A pilot is wanted in eight weeks and full rollout by January 15.",
+  "requirements": [
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall remove the need for permit reviewers to retype approvals into Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a permit decision, its status reaches Salesforce with no manual handoff."
+      ],
+      "source": {
+        "quote": "Success means permit reviewers stop retyping approvals into Salesforce.",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 permit applications a month with peaks near 300 in a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 300 applications is processed within the latency targets."
+      ],
+      "source": {
+        "quote": "About two thousand five hundred permit applications a month, with peaks near three hundred in a day during inspection season.",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:00:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync permit status, applicant contact data and inspection notes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Permit status, applicant contact data and inspection notes are present on the Salesforce case."
+      ],
+      "source": {
+        "quote": "permit status, applicant contact data, and inspection notes",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:01:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall move records from Microsoft Dynamics 365 into Salesforce cases.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Dynamics 365 permit record, the matching Salesforce case is updated."
+      ],
+      "source": {
+        "quote": "from Microsoft Dynamics three sixty-five into Salesforce cases",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:01:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall show the latest permit status in Salesforce so reviewers do not leave their queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Around forty reviewers see the latest status in their Salesforce queue."
+      ],
+      "source": {
+        "quote": "Reviewers need Salesforce to show the latest status without leaving their queue.",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a permit status changes, the system shall update Salesforce within two minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a status change in Dynamics 365, Salesforce shows it within 2 minutes."
+      ],
+      "source": {
+        "quote": "Updates within two minutes for status changes",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:02:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh the dashboard in under five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The dashboard shows data less than 5 minutes old."
+      ],
+      "source": {
+        "quote": "the dashboard should refresh in under five minutes",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:02:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall write an audit log for every sync and retain it for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every sync has an audit log entry.",
+        "Audit logs are kept 7 years."
+      ],
+      "source": {
+        "quote": "Audit logs for every sync, seven-year retention",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:03:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep data in the US.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All data is stored and processed in the US."
+      ],
+      "source": {
+        "quote": "data must stay in the US",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:03:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply role-based access aligned to county policy.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Access to synced data follows the roles in county policy."
+      ],
+      "source": {
+        "quote": "We also need role-based access aligned to county policy.",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:03:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include the legacy scanned document archive in this phase.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No data from the legacy scanned document archive is synced."
+      ],
+      "source": {
+        "quote": "We are not going to include the legacy scanned document archive in this phase.",
+        "speaker": "Priya Kowalski",
+        "timestamp": "00:04:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot in eight weeks, full rollout by January 15.",
+      "source": {
+        "quote": "A pilot in eight weeks, then full rollout by January fifteenth.",
+        "speaker": "Chloe Castillo",
+        "timestamp": "00:01:19",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The public portal reads permit status from Salesforce.",
+      "risk_if_wrong": "The portal may need its own feed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What should happen when a sync fails, and who is alerted?",
+      "why_it_matters": "Error handling was not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-2",
+      "question": "How will the integration authenticate to Dynamics 365 and Salesforce, and which roles does county policy define?",
+      "why_it_matters": "Only role-based access was stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is the target for permit status two minutes or five minutes after a decision?",
+      "why_it_matters": "Two different figures were given.",
+      "topic": "latency_sla"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Microsoft Dynamics 365 to Salesforce cases; scanned archive excluded."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Permit status, applicant contact data, inspection notes."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "2,500 a month, peak near 300 a day."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Two minutes for status changes, dashboard under five minutes; five minutes also mentioned."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Role-based access only."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Audit logs, seven-year retention, US data residency."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot in eight weeks, rollout by January 15."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Reviewers stop retyping; status in Salesforce with no manual handoff."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Permit status latency was given as within five minutes of a decision and later as within two minutes for status changes.",
+      "sources": [
+        {
+          "quote": "We want a permit's status to appear there within five minutes of a decision, with no manual handoff.",
+          "speaker": "Chloe Castillo",
+          "timestamp": "00:00:18",
+          "call_number": 1
+        },
+        {
+          "quote": "Updates within two minutes for status changes",
+          "speaker": "Priya Kowalski",
+          "timestamp": "00:02:57",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

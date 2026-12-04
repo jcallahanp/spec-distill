@@ -1,0 +1,458 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Halvorn Industries",
+    "date": "2026-05-01",
+    "participants": [
+      {
+        "name": "Theo Mensah",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Aisha Sandoval",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Mei Calloway",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Quinlan",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Kwame Moreau",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Halvorn Industries receives partner CSV files over SFTP for orders and shipment confirmations, loads them into Oracle EBS and pushes tracking updates to ShipStation. They want files processed within a set SLA with a full audit trail, quarantine for invalid files and tight security controls. A pilot is wanted by July 15 and production by August 28.",
+  "requirements": [
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 14 partner CSV files each weekday with roughly 4,000 to 9,000 rows per file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "14 files of up to 9,000 rows each are processed in a weekday within the SLA."
+      ],
+      "source": {
+        "quote": "We receive about 14 partner CSV files each weekday, roughly 4,000 to 9,000 rows per file, for orders and shipment confirmations.",
+        "speaker": "Mei Calloway",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load partner CSV files for orders and shipment confirmations into Oracle EBS and push tracking updates into ShipStation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a valid partner file, its rows are loaded into Oracle EBS.",
+        "Tracking updates from the load appear in ShipStation."
+      ],
+      "source": {
+        "quote": "We load them into Oracle EBS, then push tracking updates into ShipStation.",
+        "speaker": "Mei Calloway",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall process 95% of files within 20 minutes and all files within 45 minutes of arrival.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "95% of files are processed within 20 minutes.",
+        "No file takes longer than 45 minutes."
+      ],
+      "source": {
+        "quote": "We need 95% of files processed within 20 minutes, and all files no later than 45 minutes.",
+        "speaker": "Chloe Quinlan",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep a full audit trail for every file: who touched it, checksum, timestamp and outcome.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each processed file has an audit record with actor, checksum, timestamp and outcome."
+      ],
+      "source": {
+        "quote": "we need a full audit trail for every file: who touched it, checksum, timestamp, and outcome",
+        "speaker": "Theo Mensah",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit records for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit records are retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "Keep records seven years.",
+        "speaker": "Theo Mensah",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not send email alerts that include raw file contents.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No alert email contains raw file contents."
+      ],
+      "source": {
+        "quote": "we are not going to use email alerts that include raw file contents",
+        "speaker": "Theo Mensah",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall hold partner SFTP credentials in a vault.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Partner SFTP credentials are stored only in the vault."
+      ],
+      "source": {
+        "quote": "partner SFTP credentials need to be vaulted",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rotate keys every 90 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No key in use is older than 90 days."
+      ],
+      "source": {
+        "quote": "keys rotated every 90 days",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict SFTP traffic by IP allowlist.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A connection from an address not on the allowlist is refused."
+      ],
+      "source": {
+        "quote": "traffic restricted by IP allowlist",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not write directly to the Oracle EBS database from the SFTP server.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No direct database connection exists from the SFTP server to EBS."
+      ],
+      "source": {
+        "quote": "We won’t approve direct database writes into EBS from the SFTP server, either.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a partner file-health dashboard.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Not confirmed; the customer wants to see the core flow first."
+      ],
+      "source": {
+        "quote": "We could also add a quarantine queue with automatic retries and a partner file-health dashboard.",
+        "speaker": "Kwame Moreau",
+        "timestamp": "00:02:43",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a file fails schema validation, the system shall send a quarantine notice within five minutes with row-level error details and load no part of the file into EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file failing schema validation, a quarantine notice is sent within 5 minutes.",
+        "The notice has row-level error details.",
+        "No rows of the file are loaded into EBS."
+      ],
+      "source": {
+        "quote": "If a file fails schema validation, we need a quarantine notice within five minutes, with row-level error details, and no partial load into EBS.",
+        "speaker": "Theo Mensah",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transport error occurs, the system shall retry automatically up to three times and then alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a transport error, up to 3 automatic retries occur.",
+        "After the third failed retry an alert is sent."
+      ],
+      "source": {
+        "quote": "automatic retry up to three times for transport errors, then alert",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a file fails validation, the system shall move it to quarantine and require owner approval before release.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A quarantined file is not processed until its owner approves release."
+      ],
+      "source": {
+        "quote": "Validation failures should go to quarantine and require owner approval.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep failed files in the controlled environment and not copy them to a third-party bucket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No failed file is stored outside the controlled environment."
+      ],
+      "source": {
+        "quote": "don’t copy failed files to a third-party bucket; keep them in the controlled environment",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall process at least 98% of partner files without manual intervention in the first month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "In the first month after go-live, at least 98% of files complete with no manual step.",
+        "Audit evidence is clean."
+      ],
+      "source": {
+        "quote": "Success is at least 98% of partner files processed without manual intervention in the first month, zero duplicate shipments in ShipStation, and clean audit evidence.",
+        "speaker": "Chloe Quinlan",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall create no duplicate shipments in ShipStation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Zero duplicate shipments exist in ShipStation after processing."
+      ],
+      "source": {
+        "quote": "zero duplicate shipments in ShipStation",
+        "speaker": "Chloe Quinlan",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot by July 15 and production by August 28.",
+      "source": {
+        "quote": "We want a pilot by July 15 and production by August 28.",
+        "speaker": "Chloe Quinlan",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Loads into Oracle EBS go through EBS interfaces called by the platform, as the vendor proposed.",
+      "risk_if_wrong": "Another load path may be rejected by security."
+    },
+    {
+      "id": "A-2",
+      "statement": "The 20 and 45 minute targets are measured from file arrival on the SFTP server.",
+      "risk_if_wrong": "The SLA could be measured differently and missed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which fields and file layouts do the order and shipment confirmation CSVs contain, and what are the validation rules?",
+      "why_it_matters": "No field-level detail was given; validation and quarantine depend on it.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-3",
+      "question": "Who is the owner that approves release from quarantine, and who receives quarantine notices and alerts?",
+      "why_it_matters": "Recipients and approvers were not named.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Partner SFTP CSV, Oracle EBS, ShipStation."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Orders and shipment confirmations named; no fields or layouts."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "14 files per weekday, 4,000 to 9,000 rows each."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "95% in 20 minutes, all in 45 minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5"
+      ],
+      "note": "Vault, 90-day rotation, IP allowlist, no direct database writes."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Quarantine, retries, owner approval."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Audit trail and seven-year retention."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot July 15, production August 28."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "98% without manual intervention, zero duplicate shipments, clean audit evidence."
+    }
+  },
+  "conflicts": []
+}

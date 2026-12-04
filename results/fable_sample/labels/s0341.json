@@ -1,0 +1,590 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Quillfield Industries",
+    "date": "2026-03-28",
+    "participants": [
+      {
+        "name": "Zara Tanaka",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Femi Lindgren",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Achebe",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Grace Bianchi",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Ingrid Okafor",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Quillfield Industries' web channel in Adobe Commerce has outgrown its back-office process in SAP Business One. They want web orders synchronized to SAP with retries, a dead-letter queue and Teams alerts, meeting SOC 2 controls, measured by sync speed, zero duplicates and low manual intervention. Pilot is targeted for April 20 and go-live May 15, gated by a security review.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate web orders from Adobe Commerce into SAP Business One.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new web order in Adobe Commerce, when synchronized, then a sales order exists in SAP Business One."
+      ],
+      "source": {
+        "quote": "Today the customer-facing catalog and ordering sit in Adobe Commerce.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use Microsoft Teams for ops alerts and escalations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an integration alert, when raised, then it is posted to Microsoft Teams."
+      ],
+      "source": {
+        "quote": "We also use Microsoft Teams heavily for ops alerts and escalations.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 850 web orders a month normally and about 2,100 a month at Q4 peak, with the error queue and retry logic sized for the peak.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,100 web orders in a month, when processed, then the error queue and retry logic operate without backlog."
+      ],
+      "source": {
+        "quote": "Normal is about 850 web orders a month, with Q4 peak closer to 2,100.",
+        "speaker": "Zara Tanaka",
+        "timestamp": "00:06:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle orders averaging about six line items across around 14,000 active SKUs, including configured products.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order with six line items including a configured product, when synchronized, then all lines are created in SAP."
+      ],
+      "source": {
+        "quote": "Average maybe six line items, and we have around 14,000 active SKUs.",
+        "speaker": "Zara Tanaka",
+        "timestamp": "00:01:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall treat SAP Business One as the master for customers and pricing.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer or price that differs between systems, when synchronized, then the SAP Business One value is used."
+      ],
+      "source": {
+        "quote": "SAP Business One is the master for customers and pricing.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:02:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall provide auditable access and require MFA for admin users.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an admin user, when they sign in, then MFA is required.",
+        "Given any access to customer and order data, when reviewed, then it is auditable."
+      ],
+      "source": {
+        "quote": "we need auditable access, MFA for admin users",
+        "speaker": "Grace Bianchi",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use TLS 1.2 or higher in transit and encrypt data at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a connection, when negotiated, then it uses TLS 1.2 or higher.",
+        "Given stored data, when inspected, then it is encrypted at rest."
+      ],
+      "source": {
+        "quote": "TLS 1.2 or higher, encryption at rest",
+        "speaker": "Grace Bianchi",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain logs for at least twelve months.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a log entry, when it is less than twelve months old, then it is retrievable."
+      ],
+      "source": {
+        "quote": "logs retained for at least twelve months",
+        "speaker": "Grace Bianchi",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to SAP with service accounts restricted by IP allowlisting, with credentials rotated every ninety days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SAP service account, when ninety days have passed, then its credentials have been rotated.",
+        "Given a connection from an address not on the allowlist, when attempted, then it is refused."
+      ],
+      "source": {
+        "quote": "We can do service accounts with IP allowlisting on the SAP side, and rotate credentials every ninety days.",
+        "speaker": "Zara Tanaka",
+        "timestamp": "00:03:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Adobe Commerce with OAuth where possible.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the Adobe Commerce connection, when configured, then it uses OAuth where the platform supports it."
+      ],
+      "source": {
+        "quote": "Adobe Commerce we'd prefer OAuth where possible.",
+        "speaker": "Zara Tanaka",
+        "timestamp": "00:03:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to create in SAP, the system shall retry three times with backoff, then place it in a dead-letter queue and post a Teams alert to the integration channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order that fails three retries, when the third fails, then it is in the dead-letter queue and a Teams alert is posted to the integration channel."
+      ],
+      "source": {
+        "quote": "Retry three times with backoff, then put it in a dead-letter queue and post a Teams alert to our integration channel.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give sales ops a clear workflow to review and replay failed orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order in the dead-letter queue, when sales ops reviews it, then they can replay it."
+      ],
+      "source": {
+        "quote": "Sales ops needs a clear workflow to review and replay.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall use Teams for notification only and not for approval workflows; approvals stay in SAP or Adobe.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given a Teams alert, when posted, then it contains no approval action."
+      ],
+      "source": {
+        "quote": "we won't use Teams for approval workflows",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a new order is placed, the system shall synchronize it within five minutes for at least 97% of new orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given new orders in the pilot, when measured, then at least 97% sync within five minutes."
+      ],
+      "source": {
+        "quote": "at least 97% of new orders sync within five minutes",
+        "speaker": "Elena Achebe",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall create no duplicate sales orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first month of operation, when sales orders are checked, then zero duplicates exist."
+      ],
+      "source": {
+        "quote": "zero duplicate sales orders in the first month",
+        "speaker": "Elena Achebe",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall keep manual intervention below 2% of order volume.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month of orders, when measured, then fewer than 2% needed manual intervention."
+      ],
+      "source": {
+        "quote": "manual intervention below 2% of order volume",
+        "speaker": "Elena Achebe",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send only order and customer data to SAP Business One and never payment card data.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given any payload sent to SAP Business One, when inspected, then it contains no payment card data."
+      ],
+      "source": {
+        "quote": "we are not going to send payment card data into SAP Business One",
+        "speaker": "Grace Bianchi",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not migrate historical orders.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given cutover, when complete, then no historical closed orders have been loaded to SAP by the integration."
+      ],
+      "source": {
+        "quote": "Historical order migration is not in scope.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:06:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall synchronize open orders and new orders placed after cutover.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order open at cutover or placed after it, when synchronized, then it exists in SAP."
+      ],
+      "source": {
+        "quote": "We're not going to backfill old orders—only open orders and new ones after cutover.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:06:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall synchronize inventory every fifteen minutes, with a possibly shorter interval during peak.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inventory change, when fifteen minutes have passed, then it is reflected in the other system."
+      ],
+      "source": {
+        "quote": "We can live with inventory sync every fifteen minutes, except during peak where we may tighten it.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:06:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "Quillfield is a SOC 2 Type II organization; integrations touching customer and order data must meet its controls.",
+      "source": {
+        "quote": "We're a SOC 2 Type II shop",
+        "speaker": "Grace Bianchi",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "technology",
+      "statement": "API rate limits apply, especially during peak, so calls must be batched.",
+      "source": {
+        "quote": "We also have API rate limits—especially during peak—so batching matters.",
+        "speaker": "Zara Tanaka",
+        "timestamp": "00:03:10",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Pilot April 20, go-live May 15.",
+      "source": {
+        "quote": "we're targeting a pilot on April 20 and go-live May 15",
+        "speaker": "Elena Achebe",
+        "timestamp": "00:05:07",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "The security review must clear before go-live.",
+      "source": {
+        "quote": "But Grace's security review has to clear before go-live, so that's a gate, not a formality.",
+        "speaker": "Elena Achebe",
+        "timestamp": "00:05:07",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "other",
+      "statement": "Item master is split: engineering releases SKUs in SAP, marketing enriches descriptions and media in Adobe Commerce; solving the wider PIM problem is out of scope.",
+      "source": {
+        "quote": "We're not trying to solve the whole PIM problem here.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:02:03",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Item data needed on orders is taken from SAP, since new SKUs are released there.",
+      "risk_if_wrong": "If Adobe Commerce holds SKUs unknown to SAP, orders will fail."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the budget for this integration?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "What inventory sync interval is needed during peak?",
+      "why_it_matters": "The customer may tighten the fifteen-minute interval during peak but gave no figure.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "Does the April 20 pilot date hold after the internal review?",
+      "why_it_matters": "The customer will confirm by Wednesday.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which item fields flow in which direction, given the split item master?",
+      "why_it_matters": "Customers and pricing are mastered in SAP, but items are split between systems.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Adobe Commerce, SAP Business One, Teams."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Masters, scope exclusions and backfill rules stated."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "850 normal, 2,100 peak, six lines, 14,000 SKUs."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "97% within five minutes; inventory every fifteen minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "MFA, TLS 1.2, encryption, service accounts, OAuth, rotation."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Three retries, dead-letter queue, Teams alert, replay."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "SOC 2 Type II, twelve-month log retention, no card data to SAP."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot April 20, go-live May 15, gated by security review."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-DAT-2",
+        "R-OTH-1"
+      ],
+      "note": "Three measurable pilot criteria from the CIO."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Order volume: first stated as about 1,100 web orders a month, later corrected to about 850 normal with a Q4 peak near 2,100.",
+      "sources": [
+        {
+          "quote": "about 1,100 web orders a month",
+          "speaker": "Zara Tanaka",
+          "timestamp": "00:01:18",
+          "call_number": 1
+        },
+        {
+          "quote": "Normal is about 850 web orders a month, with Q4 peak closer to 2,100.",
+          "speaker": "Zara Tanaka",
+          "timestamp": "00:06:40",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Inventory latency: near-real-time was discussed initially; the customer changed to every fifteen minutes.",
+      "sources": [
+        {
+          "quote": "we initially discussed near-real-time inventory updates, but we've changed our mind",
+          "speaker": "Femi Lindgren",
+          "timestamp": "00:06:17",
+          "call_number": 1
+        },
+        {
+          "quote": "We can live with inventory sync every fifteen minutes, except during peak where we may tighten it.",
+          "speaker": "Femi Lindgren",
+          "timestamp": "00:06:17",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

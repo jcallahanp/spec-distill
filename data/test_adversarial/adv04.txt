@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Quillfeather & Rook Stationery (fictional stationery wholesaler). Date: 2026-03-17. Call 1.
+# Participants: Henrietta Boswick (Head of Customer Service, Quillfeather & Rook Stationery), Dario Penhallow (Solutions Engineer, vendor), Sunniva Kragh (Account Executive, vendor)
+
+[00:00:06] Sunniva Kragh: Henrietta, thanks for the time. Dario is our solutions engineer, he'll run the technical part.
+[00:00:21] Henrietta Boswick: Fine. I have forty minutes. Here's the problem: my agents work tickets in Zendesk and have to open SAP Business One in another window to see what the customer ordered.
+[00:00:43] Dario Penhallow: So you want order data inside the ticket?
+[00:00:53] Henrietta Boswick: Yes. When an agent opens a ticket in Zendesk, they must see that customer's last ten orders from SAP Business One right in the ticket. That is the one thing I came here for.
+[00:01:15] Dario Penhallow: How do you match a ticket to a customer?
+[00:01:25] Henrietta Boswick: The match has to be on the customer's email address. It's the same in both systems, mostly.
+[00:01:40] Dario Penhallow: Understood. We could also add AI sentiment tagging on incoming tickets, so angry customers get flagged.
+[00:01:56] Henrietta Boswick: No, not interested, my agents can tell when someone's angry.
+[00:02:08] Dario Penhallow: Fair enough. Another option is a real-time dashboard of ticket volume by product line.
+[00:02:22] Henrietta Boswick: Maybe, I'd have to see it first.
+[00:02:31] Sunniva Kragh: A lot of our wholesale customers also love SMS notifications to the customer when a ticket is updated.
+[00:02:47] Henrietta Boswick: Let me think about that one, I'm not saying yes.
+[00:02:58] Dario Penhallow: We could automate refunds too: the agent clicks a button in Zendesk and the credit note is created in SAP.
+[00:03:14] Henrietta Boswick: No. Refunds stay manual, finance would never allow a button for that.
+[00:03:27] Dario Penhallow: Okay. What about escalation? We can escalate any ticket that sits unanswered for a set time.
+[00:03:42] Henrietta Boswick: Yes. That one we want. When a ticket has had no agent reply for four hours, it has to escalate to the team lead.
+[00:03:59] Dario Penhallow: Four business hours or clock hours?
+[00:04:09] Henrietta Boswick: Business hours. We're open eight to six, Monday to Friday.
+[00:04:21] Sunniva Kragh: And longer term, a customer data lake that pulls together Zendesk, SAP and your web shop would give you a full customer view.
+[00:04:39] Henrietta Boswick: That's a different conversation for a different year.
+[00:04:50] Sunniva Kragh: Great, so it sounds like we're aligned on the order view, the dashboard, SMS and escalation.
+[00:05:05] Henrietta Boswick: I didn't say that. The order view and the escalation, nothing else is agreed.
+[00:05:19] Dario Penhallow: Understood, I'll write it up that way. How many agents and tickets are we talking about?
+[00:05:34] Henrietta Boswick: Twenty-two agents, around six hundred tickets a day.
+[00:05:45] Dario Penhallow: And how fast should the orders appear when the ticket opens?
+[00:05:57] Henrietta Boswick: I haven't thought about a number. Fast enough that they don't open SAP anyway.
+[00:06:11] Dario Penhallow: Any security or compliance points I should know?
+[00:06:22] Henrietta Boswick: You'd have to talk to our IT manager about that, I don't own it.
+[00:06:34] Dario Penhallow: Timeline or budget?
+[00:06:42] Henrietta Boswick: It has to be live by July first, before the back-to-school season. Budget I'm not discussing until I see a proposal.
+[00:06:59] Dario Penhallow: Clear. I'll send the summary and questions.

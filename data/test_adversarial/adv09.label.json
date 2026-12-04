@@ -1,0 +1,699 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Vellacourt Outdoor",
+    "date": "2026-02-11",
+    "participants": [
+      {
+        "name": "Marguerite Solheim",
+        "role": "VP Operations",
+        "side": "customer"
+      },
+      {
+        "name": "Jasper Nwosu",
+        "role": "Integration Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Elodie Fairbairn",
+        "role": "Finance Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Conrad Ibekwe",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Vellacourt Outdoor sells through Shopify Plus, runs finance and inventory in NetSuite and ships through a third-party warehouse, with three people copying data between them and 3 percent of orders oversold. Phase one automates orders, warehouse ship requests, tracking and inventory; phase two adds returns, Salesforce Service Cloud visibility and Snowflake analytics. Phase one must be live by September first, two months before Black Friday.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase one, when an order is paid in Shopify Plus, the system shall create a sales order in NetSuite; unpaid or abandoned checkouts shall not create one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a paid Shopify Plus order, when the flow runs, then a sales order exists in NetSuite.",
+        "Given an abandoned checkout, when the flow runs, then no sales order is created."
+      ],
+      "source": {
+        "quote": "the system has to create a sales order in NetSuite",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase one, when the sales order exists in NetSuite, the system shall send it to the warehouse as a ship request in a CSV file over SFTP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new NetSuite sales order, when the flow runs, then a CSV ship request for it is delivered to the warehouse SFTP."
+      ],
+      "source": {
+        "quote": "it must be sent to the warehouse as a ship request",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:01:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase one, when the warehouse drops a confirmation file with tracking numbers, the system shall update the NetSuite order and send the tracking numbers to Shopify so the customer gets the shipping email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a warehouse confirmation file with a tracking number, when it is processed, then the NetSuite order and the Shopify order both carry the tracking number and Shopify sends the shipping email."
+      ],
+      "source": {
+        "quote": "those need to update the NetSuite order and go back to Shopify so the customer gets the shipping email",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase one, the system shall push available stock from NetSuite to Shopify.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change in available stock in NetSuite, when the flow runs, then Shopify shows the same available stock."
+      ],
+      "source": {
+        "quote": "Available stock in NetSuite has to be pushed to Shopify.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:02:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall keep inventory in Shopify no more than 5 minutes behind NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a stock change in NetSuite at time T, when the flow runs, then Shopify reflects it by T + 5 minutes."
+      ],
+      "source": {
+        "quote": "Inventory in Shopify must be no more than five minutes behind NetSuite.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is paid in Shopify Plus, the system shall create the NetSuite sales order within 2 minutes of payment.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a payment at time T, when the flow runs, then the sales order is in NetSuite by T + 2 minutes."
+      ],
+      "source": {
+        "quote": "The sales order has to be there within two minutes of payment.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:03:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 4,000 orders on a normal day and last year's Black Friday week peak of 18,000 orders a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 18,000 orders in one day, when they are processed, then every paid order creates a NetSuite sales order within the stated latency."
+      ],
+      "source": {
+        "quote": "Normal days are about four thousand orders, and in Black Friday week we hit eighteen thousand orders a day last year.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:04:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall be sized for a peak of 22,500 orders a day (last year's peak plus forecast 25 percent growth).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 22,500 orders in one day, when they are processed, then every paid order creates a NetSuite sales order."
+      ],
+      "source": {
+        "quote": "Yes, size for twenty-two and a half thousand a day.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:04:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry order line items with SKU, quantity, price, discounts, tax, shipping method and shipping address, using SKU as the matching key between Shopify, NetSuite and the warehouse.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order, when it is created in NetSuite and sent to the warehouse, then SKU, quantity, price, discounts, tax, shipping method and shipping address match Shopify and items are matched by SKU."
+      ],
+      "source": {
+        "quote": "SKU has to be the matching key between all three systems.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:05:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry tax exactly as Shopify calculated it and shall not let NetSuite recalculate tax.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order, when it is created in NetSuite, then the tax amount equals the Shopify tax amount to the cent."
+      ],
+      "source": {
+        "quote": "NetSuite must not recalculate tax, or my reconciliation breaks.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:05:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall post each order in the currency the customer paid in (US dollars or Canadian dollars).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order paid in Canadian dollars, when it is created in NetSuite, then it is posted in Canadian dollars; likewise for US dollars."
+      ],
+      "source": {
+        "quote": "Each order has to post in the currency the customer paid in.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:05:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use OAuth 2.0 for Shopify, token-based authentication for NetSuite and SSH keys for the SFTP, with no passwords.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each connection, when it is inspected, then Shopify uses OAuth 2.0, NetSuite uses token-based authentication, SFTP uses SSH keys and none uses a password."
+      ],
+      "source": {
+        "quote": "It must be OAuth 2.0 for Shopify, token-based authentication for NetSuite, and SSH keys for the SFTP, no passwords.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep secrets in a vault and rotate them every 90 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any secret used by the integration, when it is inspected, then it is stored in a vault and is no more than 90 days old."
+      ],
+      "source": {
+        "quote": "Secrets have to live in a vault and be rotated every ninety days.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall control access to the integration through single sign-on with Okta and role-based access, allowing only the four-person integration team to change a flow.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user outside the integration team, when they try to change a flow, then the change is denied.",
+        "Given any user, when they sign in, then sign-in goes through Okta single sign-on."
+      ],
+      "source": {
+        "quote": "Access must be single sign-on through our Okta, with role-based access.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:06:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to create in NetSuite, the system shall retry automatically five times, then move it to an error queue and alert the integration team through their on-call tool.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order that fails 5 retries, when the fifth retry fails, then the order is in the error queue and an alert is raised in the on-call tool."
+      ],
+      "source": {
+        "quote": "It has to retry automatically, five attempts, then go to an error queue and alert my team through our on-call tool.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:07:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "When an order is retried, the system shall not create more than one sales order for one Shopify order.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Shopify order that is retried, when processing completes, then exactly one NetSuite sales order exists for it."
+      ],
+      "source": {
+        "quote": "we must never end up with two sales orders for one Shopify order",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:07:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the warehouse SFTP is down, the system shall hold the files and resend them when it is back, and shall page the integration team if it has been down more than 30 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SFTP unavailable, when it returns, then all held files are delivered.",
+        "Given the SFTP unavailable for more than 30 minutes, then the integration team is paged."
+      ],
+      "source": {
+        "quote": "It has to hold the files and resend when the SFTP is back.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:08:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not pass or store card numbers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any message, log or store in the integration, when it is inspected, then it contains no card numbers."
+      ],
+      "source": {
+        "quote": "no card numbers may pass through or be stored in the integration",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:08:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall delete customer personal data from integration logs after 30 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a log entry older than 30 days, when it is inspected, then it contains no customer personal data."
+      ],
+      "source": {
+        "quote": "customer personal data must be deleted from integration logs after thirty days",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:08:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "In phase one, the system shall email finance a daily reconciliation report of Shopify orders versus NetSuite sales orders, with count and dollar total, by 7 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day of orders, when it is 7 a.m. the next day, then finance has received the report with count and dollar total for Shopify orders and NetSuite sales orders.",
+        "Given the report, when totals are compared, then they tie out to the cent."
+      ],
+      "source": {
+        "quote": "I need a daily reconciliation report, Shopify orders versus NetSuite sales orders, count and dollar total, emailed to finance by seven a.m.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:09:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a live operations dashboard for order flow.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Nice to have, but I'm not paying extra for it in phase one.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:09:42",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SYS-5",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase two, when the warehouse receives a return, the system shall trigger the refund in Shopify and create the credit memo in NetSuite.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a return received by the warehouse, when the flow runs, then a refund is triggered in Shopify and a credit memo exists in NetSuite."
+      ],
+      "source": {
+        "quote": "the refund should be triggered in Shopify and the credit memo created in NetSuite",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:10:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "In phase two, when the warehouse receives a returned item, the system shall issue the refund within 2 days.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a return received on day D, when the flow runs, then the refund is issued by day D + 2 (today it takes 9 days)."
+      ],
+      "source": {
+        "quote": "I'd like refunds out within two days of the warehouse receiving the item.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:10:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-6",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "In phase two, the system shall show order and shipment status to agents in Salesforce Service Cloud.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an order, when an agent views the customer in Salesforce Service Cloud, then order and shipment status are visible without logging into Shopify."
+      ],
+      "source": {
+        "quote": "they should see order and shipment status there without logging into Shopify",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:10:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "In phase two, the system shall load orders, returns and inventory snapshots into Snowflake once a night.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a day of orders, returns and inventory, when the nightly load completes, then Snowflake holds that day's orders, returns and inventory snapshot."
+      ],
+      "source": {
+        "quote": "Orders, returns and inventory snapshots should be loaded into Snowflake once a night.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:11:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall not include a demand forecasting module (vendor suggestion declined by the customer).",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "No, we have a forecasting tool already and we're not buying another.",
+        "speaker": "Elodie Fairbairn",
+        "timestamp": "00:11:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall provide a screen where exception handlers can see a failed order and resubmit it without calling the integration team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order, when an exception handler opens the screen, then they can see it and resubmit it successfully without involving the integration team."
+      ],
+      "source": {
+        "quote": "they need a screen where they can see a failed order and resubmit it without calling us",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:12:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "In phase one, the system shall remove manual order entry and keep oversells under 0.5 percent of orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given phase one is live, when manual order entry is measured, then it is zero.",
+        "Given phase one is live, when oversells are measured, then they are under 0.5 percent of orders (last year 3 percent)."
+      ],
+      "source": {
+        "quote": "Zero manual order entry, and oversells under half a percent of orders.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:14:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "The third-party warehouse only accepts CSV files over SFTP; it has no API.",
+      "source": {
+        "quote": "The warehouse only takes CSV files over SFTP, there's no API.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:01:50",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "One hundred and eighty thousand dollars is approved for phase one.",
+      "source": {
+        "quote": "One hundred and eighty thousand dollars for phase one, approved.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:12:51",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Phase two has no approved budget yet; it goes to the board in June.",
+      "source": {
+        "quote": "Phase two has no approved budget yet, it goes to the board in June.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:12:51",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Phase one must be live by September first, two months before Black Friday.",
+      "source": {
+        "quote": "Phase one has to be live by September first, so we get two months of running before Black Friday.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:13:17",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "timeline",
+      "statement": "Change freeze from November first to January fifth; nothing goes live in that window.",
+      "source": {
+        "quote": "And there's a change freeze from November first to January fifth, nothing goes live in that window.",
+        "speaker": "Marguerite Solheim",
+        "timestamp": "00:13:17",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "timeline",
+      "statement": "Phase two is targeted for the first quarter of next year but not committed.",
+      "source": {
+        "quote": "Phase two we'd target for the first quarter of next year, but that's not committed.",
+        "speaker": "Jasper Nwosu",
+        "timestamp": "00:13:41",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The security, error handling and compliance requirements stated without a phase apply to both phases.",
+      "risk_if_wrong": "If phase two flows have different rules, they need their own requirements."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the phase two budget once the board decides in June?",
+      "why_it_matters": "Phase two has no approved budget.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the committed date for phase two?",
+      "why_it_matters": "First quarter of next year is a target, not committed.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-3",
+      "question": "What are the warehouse's CSV file layouts, file naming and drop schedule for ship requests and confirmations?",
+      "why_it_matters": "The warehouse only takes files over SFTP and the formats were not described.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which on-call tool should alerts and pages go to?",
+      "why_it_matters": "The tool was not named.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4",
+        "R-SYS-5",
+        "R-SYS-6"
+      ],
+      "note": "Shopify Plus, NetSuite, third-party warehouse over SFTP in phase one; returns and Salesforce Service Cloud in phase two."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Order fields listed, SKU as matching key, tax carried as calculated by Shopify, two currencies."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "About 4,000 orders a day, 18,000 a day at last year's peak, size for 22,500 a day."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Inventory within 5 minutes, orders within 2 minutes of payment, phase two refunds within 2 days."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "OAuth 2.0, token-based authentication, SSH keys, vault with 90-day rotation, Okta single sign-on with role-based access."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Five retries then error queue and alert, no duplicates, hold and resend files, page after 30 minutes."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "No card numbers; personal data deleted from logs after 30 days."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "$180,000 approved for phase one; phase two unapproved until the board meets in June."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Phase one live by September first; change freeze November first to January fifth; phase two targeted for the first quarter of next year, not committed."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-2",
+        "R-RPT-1"
+      ],
+      "note": "Zero manual order entry, oversells under 0.5 percent of orders, reconciliation ties out to the cent."
+    }
+  },
+  "conflicts": []
+}

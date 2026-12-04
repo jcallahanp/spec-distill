@@ -1,0 +1,28 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kinsella Home Goods (fictional home goods). Date: 2026-03-26. Call 1.
+# Participants: Noor Mbeki (E-commerce Manager, Kinsella Home Goods), Rafael Bianchi (Finance Lead, Kinsella Home Goods), Leila Bianchi (Sales Engineer, vendor)
+
+[00:00:15] Leila Bianchi: Hi Noor, hi Rafael — thanks for making time. I’m Leila from the integration platform team. I thought we’d spend maybe half an hour on the current Commerce-to-SAP flow, what success looks like, and the technical constraints. Does that work?
+[00:00:27] Noor Mbeki: Hi Leila, yes, thanks. I’m good — traffic was forty-five minutes, and it’s already sixty-eight degrees outside, so I’ll take it. Ready when you are.
+[00:00:39] Rafael Bianchi: Morning, Leila. I’m here. I was up late watching the match — three to two, not our best — so apologies if I’m a little slow.
+[00:00:52] Leila Bianchi: No problem at all. Let’s start with systems. Can you walk me through what’s in place today between Adobe Commerce and SAP Business One?
+[00:01:10] Noor Mbeki: Sure. Adobe Commerce is our storefront, and SAP Business One is the ERP. Orders, inventory, customer records, and some pricing come over. Right now we’re doing a mix of manual exports and a scheduled job, and on a normal day it’s about one thousand two hundred orders. It’s, um, not great.
+[00:01:27] Rafael Bianchi: From finance, the pain is reconciliation. We manually match invoices and payments, and it eats a lot of time. Success for me would be cutting that manual matching by about eighty percent and having a clean daily reconciliation by ten a.m. each morning.
+[00:01:38] Leila Bianchi: That’s helpful. When you say success, Noor, what would good look like on the commerce side — order visibility, inventory accuracy, error rates?
+[00:01:55] Noor Mbeki: For us, good is orders syncing within five minutes, inventory updating every fifteen minutes, and an error rate under one percent. Also fewer customer service tickets about “where is my order” — that’s a big one.
+[00:02:10] Leila Bianchi: Got it. And what does peak look like? I’m asking because latency and retry design usually change around peak.
+[00:02:26] Noor Mbeki: Peak is weekends and promotional drops. We can get bursts. The scheduled job already struggles, so we want near real time. Five minutes felt okay to me earlier, but I know finance may push back.
+[00:02:35] Rafael Bianchi: Sorry — quick interruption — finance will push back. If an order is paid but not in SAP by the morning reconciliation, we’re chasing it manually. So order visibility matters to us too.
+[00:02:48] Leila Bianchi: No, that’s useful. Let’s talk error handling. What should happen when an order fails to post to SAP Business One — retries, alerts, manual review?
+[00:03:07] Noor Mbeki: We’d want three retries over fifteen minutes, then it goes to a dead-letter queue and alerts the e-commerce ops channel. Someone should be able to see the payload and reprocess it. We don’t want silent failures. And, um, maybe a daily exception report.
+[00:03:20] Rafael Bianchi: Security-wise, I’m cautious about SAP credentials. We need an IP allowlist, secrets rotated every ninety days, and TLS in transit. We can’t have a shared admin account sitting in a script.
+[00:03:36] Leila Bianchi: Agreed. Our platform supports token-based auth and a secrets vault, and we can keep SAP Business One service-layer credentials scoped. Would you be open to us proposing an allowlist plus rotation every ninety days, with audit logs?
+[00:03:49] Noor Mbeki: Yes — sorry, one more thing on reporting. We need a daily dashboard showing order counts, failed orders, and inventory sync status. I can pull it, but Rafael needs the finance reconciliation view.
+[00:04:03] Leila Bianchi: Perfect. So reporting has two audiences: ops and finance. On latency, if orders need to be visible for the morning reconciliation, what SLA should we design to? Five minutes, two minutes, something else?
+[00:04:24] Noor Mbeki: I said five minutes earlier, but actually let’s tighten orders to under two minutes. Inventory every fifteen minutes is still fine. And I misspoke on volume — weekdays are more like two thousand five hundred orders, with peaks around four thousand.
+[00:04:36] Rafael Bianchi: Two minutes works for finance. If it’s longer, we need a clear exception queue before ten a.m. so we’re not reconciling blind.
+[00:04:50] Leila Bianchi: Let me play that back. Source Adobe Commerce, target SAP Business One. Orders under two minutes, inventory every fifteen minutes, retries three times over fifteen minutes, dead-letter and alerts, daily ops and finance reporting, token auth with IP allowlist and ninety-day secret rotation. Did I miss anything?
+[00:05:06] Noor Mbeki: That covers it. One nuance: during peak we may need to pause non-critical syncs, like some pricing updates, so orders get priority. And the daily finance report needs to be ready by ten a.m.
+[00:05:19] Rafael Bianchi: For next steps, can you send a security questionnaire and a sample error-handling design? I’d also like a rough implementation timeline — maybe target go-live the first of June, but let’s validate that.
+[00:05:34] Leila Bianchi: Absolutely. I’ll send the security questionnaire, a draft architecture with the retry and dead-letter flow, and a timeline. I’ll also include reporting mockups. Let’s do a follow-up next week to review.
+[00:05:47] Noor Mbeki: Sounds good. Thanks, Leila. Talk soon.

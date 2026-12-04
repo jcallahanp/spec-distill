@@ -1,0 +1,654 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kinsella Trading",
+    "date": "2026-02-05",
+    "participants": [
+      {
+        "name": "Felix Brennan",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Lucia Castillo",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Femi Kowalski",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Ingrid Yilmaz",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Holloway",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kinsella Trading receives EDI 850 purchase orders and sends EDI 856 ship notices over a mix of VAN and AS2 connections, and its team manually handles failures before anything reaches SAP S/4HANA. They want 850s to create SAP sales orders and 856s to be generated from SAP deliveries automatically, under strict security, audit and seven-year retention controls. UAT is to start June 1 with go-live targeted for July 15.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall receive EDI 850 purchase orders from trading partners and send EDI 856 advance ship notices to them.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An 850 from a trading partner is received and an 856 is transmitted to that partner."
+      ],
+      "source": {
+        "quote": "We receive EDI 850 purchase orders from our trading partners and send EDI 856 advance ship notices back out.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support around fourteen active trading partners and a few thousand EDI documents a month, with higher volume in peak season.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Fourteen trading partners are connected.",
+        "A few thousand EDI documents a month are processed without manual exception handling becoming a backlog."
+      ],
+      "source": {
+        "quote": "We have around fourteen active trading partners, and we process a few thousand EDI documents a month, with a noticeable climb during peak season.",
+        "speaker": "Femi Kowalski",
+        "timestamp": "00:01:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When an inbound EDI 850 is received, the system shall create a sales order in SAP S/4HANA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A valid inbound 850 results in a sales order in SAP S/4HANA."
+      ],
+      "source": {
+        "quote": "The 850s are inbound and should create sales orders in SAP S/4HANA.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a delivery is created in SAP S/4HANA, the system shall generate an EDI 856 and send it to the trading partner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A delivery in SAP S/4HANA produces an 856 sent to the trading partner."
+      ],
+      "source": {
+        "quote": "The 856s are outbound and should be generated from deliveries in SAP S/4HANA, then sent to the trading partner.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall not process EDI 810 invoices in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We are not bringing EDI 810 invoices into scope for phase one.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to partners over AS2 with signed and encrypted payloads and rotate certificates at least every twelve months.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "AS2 payloads are signed and encrypted.",
+        "No partner certificate is older than twelve months."
+      ],
+      "source": {
+        "quote": "we require AS2 with signed and encrypted payloads, and certificate rotation at least every twelve months",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "When a partner uses SFTP, the system shall use key-based authentication restricted by IP address, subject to security approval.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "SFTP connections use keys, not passwords.",
+        "SFTP access is limited to approved IP addresses.",
+        "Each SFTP partner connection has security approval."
+      ],
+      "source": {
+        "quote": "If a partner insists on SFTP, it has to be key-based, restricted by IP address, and approved by security.",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall require SAML SSO with role-based access control and no shared accounts for platform access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users sign in through SAML SSO.",
+        "Access is governed by roles.",
+        "No shared accounts exist."
+      ],
+      "source": {
+        "quote": "For platform access, we require SAML SSO with role-based access control and no shared accounts.",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an immutable audit trail for every inbound and outbound EDI document, including who viewed or reprocessed an exception.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every EDI document has an audit trail that cannot be altered.",
+        "Viewing or reprocessing an exception records the user."
+      ],
+      "source": {
+        "quote": "We need an immutable audit trail for every inbound and outbound EDI document, including who viewed or reprocessed an exception.",
+        "speaker": "Ingrid Yilmaz",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain EDI records and related audit logs for seven years and keep them retrievable for internal audits and partner disputes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "EDI records and audit logs are retained for seven years.",
+        "A retained record can be retrieved on request."
+      ],
+      "source": {
+        "quote": "Our retention policy for EDI records and related audit logs is seven years, and the records must be retrievable for internal audits and partner disputes.",
+        "speaker": "Ingrid Yilmaz",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map from the 850 the purchase order number, ship-to and bill-to identifiers, line items, item identifiers, quantities, requested delivery date and partner-specific references.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed 850 field is present on the resulting SAP sales order."
+      ],
+      "source": {
+        "quote": "For the 850, we need purchase order number, ship-to and bill-to identifiers, line items, item identifiers, quantities, requested delivery date, and partner-specific references.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:04:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall include in the 856 shipment identifiers, delivery references, line-level quantities, lot numbers where applicable and expiration dates for medical supply items.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed field is present on the outbound 856.",
+        "Lot numbers and expiration dates appear for medical supply items where applicable."
+      ],
+      "source": {
+        "quote": "For the 856, we need shipment identifiers, delivery references, line-level quantities, lot numbers where applicable, and expiration dates for the medical supply items.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:04:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall leave pricing, tax determination and credit checks to SAP and shall not let EDI data override contract pricing.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Sales order pricing equals SAP contract pricing regardless of the price on the 850.",
+        "A credit check runs in SAP before a sales order is fully released."
+      ],
+      "source": {
+        "quote": "The EDI should not override contract pricing, and credit checks should happen in SAP before a sales order is fully released.",
+        "speaker": "Femi Kowalski",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide exception reporting for order values that fail validation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An order whose values fail validation appears on the exception report."
+      ],
+      "source": {
+        "quote": "We will also need exception reporting for order values that fail validation.",
+        "speaker": "Femi Kowalski",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "non_functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support about twelve integration users across operations and IT.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Twelve users can work in the platform."
+      ],
+      "source": {
+        "quote": "We have about twelve integration users across operations and IT.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:05:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall let operations monitor inbound and outbound queues, finance review pricing and credit exceptions, and compliance audit the trail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Operations can see inbound and outbound queues.",
+        "Finance can see pricing and credit exceptions.",
+        "Compliance can read the audit trail."
+      ],
+      "source": {
+        "quote": "Operations monitors the inbound and outbound queues, finance reviews pricing and credit exceptions, and compliance audits the trail when there is a dispute or control review.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:05:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an EDI document is incomplete or invalid, the system shall hold it in a platform exception queue before it posts to SAP.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "It might be useful, but let’s see how the mapping review goes before we commit to that approach.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:06:20",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall post 95 percent of inbound 850s to SAP within 10 minutes and 99 percent within 30 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "95 percent of inbound 850s are posted to SAP within 10 minutes of receipt.",
+        "99 percent are posted within 30 minutes."
+      ],
+      "source": {
+        "quote": "For inbound 850s, we want 95 percent posted to SAP within 10 minutes and 99 percent within 30 minutes.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a delivery is created in SAP, the system shall send the outbound 856 within 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An 856 is sent within 15 minutes of delivery creation in SAP."
+      ],
+      "source": {
+        "quote": "For outbound 856s, we want them sent within 15 minutes of delivery creation in SAP.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to SAP S/4HANA with OAuth client credentials, mutual TLS where supported, secrets in a managed vault and IP allowlisting between the platform and SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "SAP API calls use OAuth client credentials.",
+        "Secrets are held in a managed vault.",
+        "Traffic between the platform and SAP is IP allowlisted.",
+        "Mutual TLS is used where SAP supports it."
+      ],
+      "source": {
+        "quote": "We expect OAuth client credentials for SAP API calls, mutual TLS where supported, secrets stored in a managed vault, and IP allowlisting between the platform and SAP.",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:09:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not use generic service accounts without a named owner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every service account has a named owner."
+      ],
+      "source": {
+        "quote": "We do not want generic service accounts without ownership.",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:09:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall protect data in transit with TLS 1.2 or higher and encrypt data at rest with AES-256.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All connections negotiate TLS 1.2 or higher.",
+        "Stored data is encrypted with AES-256."
+      ],
+      "source": {
+        "quote": "Data in transit must use TLS 1.2 or higher, and data at rest must be encrypted with AES-256.",
+        "speaker": "Ingrid Yilmaz",
+        "timestamp": "00:09:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall restrict access to audit logs and document payloads to approved roles.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A user without an approved role cannot open audit logs or document payloads."
+      ],
+      "source": {
+        "quote": "Audit logs and document payloads need the seven-year retention I mentioned, with access restricted to approved roles.",
+        "speaker": "Ingrid Yilmaz",
+        "timestamp": "00:09:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "UAT starts June 1.",
+      "source": {
+        "quote": "June 1 is when we want to start UAT, not go-live.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:10:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Go-live target is July 15.",
+      "source": {
+        "quote": "The actual go-live target should be July 15.",
+        "speaker": "Lucia Castillo",
+        "timestamp": "00:10:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "UAT must include a month-end close cycle.",
+      "source": {
+        "quote": "From finance, UAT needs to include a month-end close cycle.",
+        "speaker": "Femi Kowalski",
+        "timestamp": "00:08:10",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Security review needs at least four weeks before go-live for penetration testing, certificate exchange validation and access review.",
+      "source": {
+        "quote": "We need at least four weeks before go-live for penetration testing, certificate exchange validation, and access review.",
+        "speaker": "Felix Brennan",
+        "timestamp": "00:08:27",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "compliance",
+      "statement": "The vendor's data retention, audit logging and encryption controls must be documented before the customer's compliance review.",
+      "source": {
+        "quote": "We will need your data retention, audit logging, and encryption controls documented before our review.",
+        "speaker": "Ingrid Yilmaz",
+        "timestamp": "00:11:20",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "organizational",
+      "statement": "A finance mapping workshop must be held early to confirm pricing, tax and credit-check behaviour before UAT planning is finalized.",
+      "source": {
+        "quote": "And I would like a finance mapping workshop scheduled early so we can confirm pricing, tax, and credit-check behavior before UAT planning is finalized.",
+        "speaker": "Femi Kowalski",
+        "timestamp": "00:11:43",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Partners now on VAN connections will be reached over AS2 or approved SFTP.",
+      "risk_if_wrong": "VAN connectivity may need to be supported, changing the design."
+    },
+    {
+      "id": "A-2",
+      "statement": "Seven-year retention applies to document payloads as well as audit logs.",
+      "risk_if_wrong": "Storage sizing and cost would be wrong."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the exact monthly EDI document count and the peak-season figure?",
+      "why_it_matters": "Only 'a few thousand' was given; sizing and SLA testing need numbers.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which validations belong in the platform versus SAP, and how should failed documents be retried and reprocessed?",
+      "why_it_matters": "The exception queue approach was not confirmed pending the mapping review.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is approved for phase one?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "Beyond the latency targets, what outcomes define success for phase one?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-5",
+      "question": "Will VAN connections stay in place or be replaced by AS2?",
+      "why_it_matters": "Security requirements name AS2 and SFTP only, but partners use VAN today.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "EDI partners, SAP S/4HANA; 850 inbound, 856 outbound, 810 out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Critical 850 and 856 fields listed; pricing, tax and credit owned by SAP."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Fourteen partners and 'a few thousand' documents a month; no exact figure."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "850 and 856 latency targets given."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6"
+      ],
+      "note": "AS2, SFTP rules, SAML SSO, OAuth, mTLS, vault, encryption."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Manual failure handling today; platform exception queue not confirmed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Immutable audit trail and seven-year retention."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "UAT from June 1, go-live July 15 after correction."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only SLA targets; no stated success criteria."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Go-live date changed during the call: first June 1, later corrected to July 15 with June 1 as UAT start. Final position: go-live July 15.",
+      "sources": [
+        {
+          "quote": "Our target go-live is June 1",
+          "speaker": "Lucia Castillo",
+          "timestamp": "00:07:45",
+          "call_number": 1
+        },
+        {
+          "quote": "The actual go-live target should be July 15.",
+          "speaker": "Lucia Castillo",
+          "timestamp": "00:10:41",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

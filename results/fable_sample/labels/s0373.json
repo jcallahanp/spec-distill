@@ -1,0 +1,509 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Harrowgate Labs",
+    "date": "2026-07-02",
+    "participants": [
+      {
+        "name": "Callum Mbeki",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Beatriz Oyelaran",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Delacroix",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Harrowgate Labs moves Stripe payment activity into NetSuite by hand and wants fewer manual touches with a clear audit trail. Phase one syncs Stripe customers, invoices and payments into NetSuite; phase two ingests on-prem FTP settlement files and reconciles them in NetSuite. Phase one must be live by 1 September and phase two is wanted by mid-November.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync Stripe customers, invoices and payment status into NetSuite (phase one).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Stripe customer, invoice or payment event, then the matching NetSuite record is created or updated."
+      ],
+      "source": {
+        "quote": "Phase one should sync Stripe customers, invoices, and payment status into NetSuite.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:02:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 Stripe events per day at peak and roughly 75,000 per month in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a load of 2,500 Stripe events in one day, then all are processed without backlog beyond the latency target."
+      ],
+      "source": {
+        "quote": "we see about two thousand five hundred Stripe events per day at peak, and roughly seventy-five thousand per month",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:01:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle twelve settlement files per day, each under twenty megabytes, in phase two.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 12 files of up to 20 MB in one day, then all are ingested and reconciled."
+      ],
+      "source": {
+        "quote": "Phase two has twelve settlement files per day, each under twenty megabytes.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:01:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall read the on-prem FTP settlement files and create the matching reconciliation records in NetSuite (phase two).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a settlement file on the FTP server, then matching reconciliation records exist in NetSuite."
+      ],
+      "source": {
+        "quote": "Phase two should read the on-prem FTP settlement files and create the matching reconciliation records in NetSuite.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:02:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry the Stripe customer identifier, NetSuite customer record, invoice number, payment status, amount, currency and payment date.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced payment, then all seven fields are populated in NetSuite."
+      ],
+      "source": {
+        "quote": "We need the Stripe customer identifier, the NetSuite customer record, invoice number, payment status, amount, currency, and the payment date.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:02:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall store a source reference on every record so it can be traced back to its origin.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any NetSuite record created by the integration, then it holds a source reference that resolves to the originating record."
+      ],
+      "source": {
+        "quote": "We also need a source reference so we can trace every record back.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:02:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transient failure occurs, the system shall retry three times with backoff and then place the message in a dead-letter queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a message that fails 3 retries, then it is in the dead-letter queue and not lost."
+      ],
+      "source": {
+        "quote": "Retry transient failures three times with backoff, then place the message in a dead-letter queue.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall send an email alert to the operations inbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a message placed in the dead-letter queue, then an email alert arrives in the operations inbox."
+      ],
+      "source": {
+        "quote": "We need an alert to the operations inbox, and a daily reconciliation report that shows any unmatched records.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation report that shows any unmatched records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day with unmatched records, then the daily report lists each of them."
+      ],
+      "source": {
+        "quote": "a daily reconciliation report that shows any unmatched records",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall deliver ninety-nine percent of payment events to NetSuite within five minutes, measured from the Stripe event timestamp.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given one day of payment events, then at least 99% are in NetSuite within 5 minutes of the Stripe event timestamp."
+      ],
+      "source": {
+        "quote": "For phase one, ninety-nine percent of payment events should reach NetSuite within five minutes, with zero duplicate invoices.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall create zero duplicate invoices in NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a replayed or retried Stripe event, then no second invoice is created in NetSuite."
+      ],
+      "source": {
+        "quote": "with zero duplicate invoices",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a settlement file arrives on the FTP server, the system shall complete its NetSuite reconciliation within two hours, with the daily matched total complete.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file arriving at time T, then its NetSuite reconciliation is complete by T + 2 hours."
+      ],
+      "source": {
+        "quote": "For phase two, every settlement file should reconcile within two hours of arrival, and the daily matched total should be complete.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall reach the internal-only FTP server through a secure tunnel, IP allowlisting and a dedicated service account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the FTP connection, then it uses the tunnel, an allowlisted IP and the dedicated service account only."
+      ],
+      "source": {
+        "quote": "We can provide a secure tunnel, IP allowlisting, and a dedicated service account.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:04:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt settlement file data at rest and keep a full access log.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given stored settlement data, then it is encrypted at rest and every access is logged."
+      ],
+      "source": {
+        "quote": "The files contain settlement details, so we also need encryption at rest and a full access log.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:04:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall run the in-network FTP agent with outbound-only connections and central logging, with no inbound firewall rules opened.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the deployed agent, then no inbound firewall rule exists for it and its logs reach central logging."
+      ],
+      "source": {
+        "quote": "That works if the agent supports outbound-only connections and central logging.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall route dead-letter queue items to operations and access anomalies to security.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a dead-letter item, then operations is the owner; given an access anomaly, then security is notified."
+      ],
+      "source": {
+        "quote": "Operations owns the dead-letter queue, and security owns access anomalies.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:06:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall send a weekly error summary.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a week of errors, then one summary is delivered each week."
+      ],
+      "source": {
+        "quote": "We want alerts by email and a weekly error summary.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:06:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a settlement file fails, the system shall quarantine the whole file and not load it partially.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file with a failing record, then zero records from it are loaded and the file is in quarantine."
+      ],
+      "source": {
+        "quote": "Any failed file should be quarantined, not partially loaded.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:06:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Phase one (Stripe to NetSuite) must be live by the first of September.",
+      "source": {
+        "quote": "We need that live by the first of September.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase two (FTP settlement ingestion and reconciliation) is wanted by the middle of November.",
+      "source": {
+        "quote": "we would like that by the middle of November",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Forty thousand dollars is approved for phase one; another twenty-five thousand is reserved for phase two, subject to a business case review.",
+      "source": {
+        "quote": "We have forty thousand dollars approved for phase one, and another twenty-five thousand reserved for phase two, subject to a business case review.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "The phase one test cycle must be complete by the fifteenth of August to allow user acceptance before go-live.",
+      "source": {
+        "quote": "We need the phase one test cycle complete by the fifteenth of August so we can do user acceptance before the September go-live.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "Phase two cannot go live until phase one is stable; the two can be built in parallel.",
+      "source": {
+        "quote": "We can build in parallel but cannot go live until phase one is stable.",
+        "speaker": "Beatriz Oyelaran",
+        "timestamp": "00:05:54",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "organizational",
+      "statement": "The vendor pack must include the security questionnaire and the data flow diagram, sent by the Monday of the week of July thirteenth.",
+      "source": {
+        "quote": "Please include the security questionnaire and the data flow diagram in that pack.",
+        "speaker": "Callum Mbeki",
+        "timestamp": "00:07:20",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "NetSuite sandbox and production environments are available for testing as stated.",
+      "risk_if_wrong": "Test cycle slips past 15 August."
+    },
+    {
+      "id": "A-2",
+      "statement": "Credentials are kept in the platform vault and logs stream to the customer's security monitoring, as the vendor offered; the customer did not confirm.",
+      "risk_if_wrong": "Credential handling fails the security review."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which regulations or audit standards apply to the payment and settlement data, and how long must logs be retained?",
+      "why_it_matters": "The customer asked for a clear audit trail but named no regulation or retention period.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should the platform authenticate to Stripe and NetSuite?",
+      "why_it_matters": "Only the FTP access path was described.",
+      "topic": "auth_security"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Stripe, NetSuite and on-prem FTP server; hybrid deployment with an in-network agent."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Phase one fields listed; settlement file layout not described."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Daily and monthly Stripe events and settlement file counts given."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Five-minute and two-hour targets with measurement points."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "FTP access controls stated; Stripe and NetSuite authentication not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Retries, dead-letter queue, alerts, quarantine and ownership stated."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Audit trail and access log wanted; no regulation or retention period named."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "40k approved for phase one, 25k reserved for phase two."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "1 September, mid-November, test cycle by 15 August."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-DAT-3",
+        "R-SLA-2"
+      ],
+      "note": "Stated per phase."
+    }
+  },
+  "conflicts": []
+}

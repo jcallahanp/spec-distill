@@ -1,0 +1,596 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Hollisford Components",
+  "date": "2026-11-23",
+  "participants": [
+   {
+    "name": "Mei Moreau",
+    "role": "Supply Chain Manager",
+    "side": "customer"
+   },
+   {
+    "name": "Femi Kowalski",
+    "role": "Registrar",
+    "side": "customer"
+   },
+   {
+    "name": "Arjun Ruiz",
+    "role": "HR Systems Manager",
+    "side": "customer"
+   },
+   {
+    "name": "Grace Varga",
+    "role": "Sales Engineer",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Hollisford Components re-keys quotes and orders from Salesforce into NetSuite by hand, and more OEM programs make that handoff too slow. They want accounts, contacts, quote-to-order and credit status to flow automatically with an exception queue and audit evidence. Phase one must be live by mid-February 2027, ahead of a model launch in March.",
+ "requirements": [
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall sync accounts, contacts, quotes and orders from Salesforce to NetSuite.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an account, contact, quote and order in Salesforce, then each exists in NetSuite without re-keying."
+   ],
+   "source": {
+    "quote": "We need accounts, contacts, quotes, and orders to flow.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:01:24",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall not include the product data sheet (PDS).",
+   "priority": "wont",
+   "acceptance_criteria": [
+    "Given any payload, then it contains no product data sheet data."
+   ],
+   "source": {
+    "quote": "is not in Salesforce yet, so don’t include that.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:02:00",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle about 1,200 sales orders a month with about 3,000 order lines.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a month with 1,200 sales orders and 3,000 order lines, then all are created in NetSuite."
+   ],
+   "source": {
+    "quote": "Sales orders are closer to 1,200 a month.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:04:15",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-2",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle a few hundred account changes a month.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a few hundred account changes in a month, then all are synced."
+   ],
+   "source": {
+    "quote": "Account changes are maybe a few hundred a month, not huge.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:02:37",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When an order is created in Salesforce, the system shall create it in NetSuite in under 15 minutes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an order at time T, then it is in NetSuite before T + 15 minutes."
+   ],
+   "source": {
+    "quote": "Under 15 minutes is fine.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:03:10",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-2",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "The system shall sync account and contact updates hourly.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an account or contact update at time T, then it is in NetSuite before T + 1 hour."
+   ],
+   "source": {
+    "quote": "Account and contact updates can be hourly, honestly.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:03:10",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-3",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a credit hold is released in Salesforce, the system shall show it in NetSuite in five minutes or less.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a credit hold release at time T, then NetSuite shows it before T + 5 minutes."
+   ],
+   "source": {
+    "quote": "NetSuite should see it in five minutes or less.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:03:42",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-3",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle about 200 credit holds a month.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given 200 credit hold changes in a month, then all are synced within the five-minute target."
+   ],
+   "source": {
+    "quote": "Credit holds are maybe 200.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:04:15",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When an order fails, the system shall not create a partial order in NetSuite.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an order with one failing line, then no part of the order exists in NetSuite."
+   ],
+   "source": {
+    "quote": "Don’t create partial orders in NetSuite.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:04:55",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-2",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record fails, the system shall put it in an exception queue, retry three times over 15 minutes, then alert supply chain and IT.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failing record, then it is in the exception queue and retried three times within 15 minutes.",
+    "After the third failure, supply chain and IT are alerted."
+   ],
+   "source": {
+    "quote": "put it in an exception queue, retry maybe three times over 15 minutes, then alert supply chain and IT.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:04:55",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-3",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record is in the exception queue, the system shall show the Salesforce ID and the error.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an exception, then its Salesforce ID and error text are visible."
+   ],
+   "source": {
+    "quote": "We need to see the Salesforce ID and the error.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:04:55",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain the exception log as audit evidence of who touched what.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an exception and its handling, then the log entry is kept and shows who acted on it."
+   ],
+   "source": {
+    "quote": "And the exception log needs to be retained.",
+    "speaker": "Femi Kowalski",
+    "timestamp": "00:05:17",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall restrict the exception queue by role.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a user without the role, then the exception queue is not accessible."
+   ],
+   "source": {
+    "quote": "The exception queue should be role-based.",
+    "speaker": "Arjun Ruiz",
+    "timestamp": "00:05:37",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall use SSO with no shared credentials.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any user, then access is through SSO with an individual identity."
+   ],
+   "source": {
+    "quote": "We use SSO, so no shared credentials.",
+    "speaker": "Arjun Ruiz",
+    "timestamp": "00:05:37",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-3",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall apply least privilege and log admin actions.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an admin action, then it is logged with the actor."
+   ],
+   "source": {
+    "quote": "We need least privilege and admin actions logged.",
+    "speaker": "Arjun Ruiz",
+    "timestamp": "00:05:37",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain order and audit records for seven years.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an order or audit record created on date D, then it is retrievable until D + 7 years."
+   ],
+   "source": {
+    "quote": "Seven years for order and audit records.",
+    "speaker": "Femi Kowalski",
+    "timestamp": "00:06:16",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-3",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall provide field-level mapping documentation showing how Salesforce fields become NetSuite fields.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any synced NetSuite field, then the documentation names its Salesforce source field."
+   ],
+   "source": {
+    "quote": "we need to show how Salesforce fields become NetSuite fields.",
+    "speaker": "Femi Kowalski",
+    "timestamp": "00:06:16",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-2",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall carry no employee HR data and shall limit personal data to name, email and phone of business contacts.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any payload, then personal data is limited to name, email and phone.",
+    "No employee HR data is present."
+   ],
+   "source": {
+    "quote": "it should be limited to name, email, phone.",
+    "speaker": "Arjun Ruiz",
+    "timestamp": "00:06:36",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-2",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall not sync opportunities in phase one.",
+   "priority": "wont",
+   "acceptance_criteria": [
+    "Given phase one, then no opportunity records are synced; quote-to-order only."
+   ],
+   "source": {
+    "quote": "Keep opportunity sync in phase two.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:07:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-1",
+   "type": "functional",
+   "topic": "other",
+   "statement": "The system shall run two weeks of parallel validation before cutover and produce a reconciliation report.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the two weeks before cutover, then the integration runs in parallel and a reconciliation report compares the results."
+   ],
+   "source": {
+    "quote": "Two weeks of parallel validation before cutover, with a reconciliation report.",
+    "speaker": "Femi Kowalski",
+    "timestamp": "00:08:12",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-3",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall use the Salesforce ID as the NetSuite external ID and also match on the customer account number (CAN) where possible.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the same account synced twice, then one NetSuite record exists with the Salesforce ID as external ID."
+   ],
+   "source": {
+    "quote": "Use Salesforce ID as external ID.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:08:48",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall not change NetSuite access when a user's role changes in Salesforce in phase one.",
+   "priority": "wont",
+   "acceptance_criteria": [
+    "Given a role change in Salesforce, then NetSuite access is unchanged."
+   ],
+   "source": {
+    "quote": "I’d say no for phase one; keep access separate.",
+    "speaker": "Arjun Ruiz",
+    "timestamp": "00:09:06",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "compliance",
+   "statement": "Hollisford is IATF 16949 certified, so traceability matters.",
+   "source": {
+    "quote": "We’re IATF 16949, so traceability matters.",
+    "speaker": "Femi Kowalski",
+    "timestamp": "00:06:16",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "timeline",
+   "statement": "Phase one live by mid-February 2027.",
+   "source": {
+    "quote": "Phase one by mid-February 2027.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:07:12",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "timeline",
+   "statement": "A model launch in March must not rely on re-keying.",
+   "source": {
+    "quote": "We have a model launch in March, so we can’t have re-keying then.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:07:12",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "timeline",
+   "statement": "Phase two, perhaps July, adds opportunity sync and returns.",
+   "source": {
+    "quote": "Phase two, maybe July, would add opportunity sync and returns.",
+    "speaker": "Mei Moreau",
+    "timestamp": "00:07:12",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Credit status (hold and release) flows from Salesforce to NetSuite.",
+   "risk_if_wrong": "If credit status is mastered in NetSuite the direction reverses."
+  },
+  {
+   "id": "A-2",
+   "statement": "The seven-year retention also applies to the exception log (CIL).",
+   "risk_if_wrong": "Audit evidence could be lost if a shorter period is used."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "What budget is available?",
+   "why_it_matters": "Not discussed.",
+   "topic": "budget"
+  },
+  {
+   "id": "Q-2",
+   "question": "What measurable outcomes define success for phase one?",
+   "why_it_matters": "Only the end of re-keying before the March launch was stated.",
+   "topic": "success_criteria"
+  },
+  {
+   "id": "Q-3",
+   "question": "What are the field mappings and credit-hold status values?",
+   "why_it_matters": "Samples and the status list are still to be sent.",
+   "topic": "data"
+  },
+  {
+   "id": "Q-4",
+   "question": "Is three the confirmed retry count?",
+   "why_it_matters": "The customer said 'maybe three times'.",
+   "topic": "error_handling"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1",
+    "R-SYS-2"
+   ],
+   "note": "Salesforce to NetSuite; opportunities, returns and user provisioning out of phase one."
+  },
+  "data": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-DAT-1",
+    "R-DAT-2",
+    "R-DAT-3"
+   ],
+   "note": "Objects, keys and personal data limits named; field mappings pending samples."
+  },
+  "volume": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-VOL-1",
+    "R-VOL-2",
+    "R-VOL-3"
+   ],
+   "note": "About 1,200 orders, 3,000 lines, a few hundred account changes and 200 credit holds a month."
+  },
+  "latency_sla": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-SLA-2",
+    "R-SLA-3"
+   ],
+   "note": "Orders 15 minutes, credit status 5 minutes, accounts and contacts hourly."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2",
+    "R-SEC-3"
+   ],
+   "note": "SSO, role-based exception queue, least privilege, admin actions logged."
+  },
+  "error_handling": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-ERR-1",
+    "R-ERR-2",
+    "R-ERR-3"
+   ],
+   "note": "No partial orders, exception queue, retries, alert, Salesforce ID and error shown."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2",
+    "R-CMP-3"
+   ],
+   "note": "IATF 16949 traceability, seven-year retention, exception log, mapping documentation."
+  },
+  "budget": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  },
+  "timeline": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "Phase one mid-February 2027; phase two maybe July."
+  },
+  "success_criteria": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-OTH-1"
+   ],
+   "note": "No re-keying by the March launch; parallel validation with reconciliation."
+  }
+ },
+ "conflicts": [
+  {
+   "description": "Order volume: Mei first said 3,000 sales orders a month, then corrected that 3,000 was order lines and sales orders are closer to 1,200 a month.",
+   "sources": [
+    {
+     "quote": "Let’s say 3,000 sales orders, plus lines.",
+     "speaker": "Mei Moreau",
+     "timestamp": "00:02:37",
+     "call_number": 1
+    },
+    {
+     "quote": "3,000 was order lines, not sales orders.",
+     "speaker": "Mei Moreau",
+     "timestamp": "00:04:15",
+     "call_number": 1
+    }
+   ]
+  }
+ ]
+}

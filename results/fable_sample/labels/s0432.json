@@ -1,0 +1,416 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Corvane Outfitters",
+    "date": "2026-11-18",
+    "participants": [
+      {
+        "name": "Mateo Quinlan",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Tomasz Ruiz",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Strand",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Corvane Outfitters copies ServiceNow incidents and requests into Jira by hand and some teams still work in spreadsheets. They want a reliable sync of a subset of tickets into Jira for product and engineering follow-up as support volume rises into winter gear season. The two customer participants gave different figures for volume, SLA, budget and production date.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send ServiceNow incidents and requests to Jira for product and engineering follow-up.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A ServiceNow incident or request in scope appears in Jira without manual copy-paste."
+      ],
+      "source": {
+        "quote": "Main thing is we want ServiceNow incidents and requests to flow into Jira for product and engineering follow-up.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:00:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,200 tickets a day once store support is included.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "1,200 tickets in a day are processed."
+      ],
+      "source": {
+        "quote": "Sorry, I think it's closer to 1,200 once store support is included.",
+        "speaker": "Tomasz Ruiz",
+        "timestamp": "00:01:52",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a ticket in scope is created or updated in ServiceNow, the system shall sync it to Jira within fifteen minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A ticket in scope reaches Jira within fifteen minutes."
+      ],
+      "source": {
+        "quote": "And fifteen minutes is probably fine.",
+        "speaker": "Tomasz Ruiz",
+        "timestamp": "00:01:52",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send to Jira only gear product defects and some IT-adjacent requests.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A ticket that is neither a gear product defect nor an in-scope IT-adjacent request creates no Jira issue."
+      ],
+      "source": {
+        "quote": "Only gear product defects and some IT-adjacent requests should go to Jira.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support ops coordinators triaging in ServiceNow and product ops and engineers working in Jira.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Ops coordinators triage in ServiceNow and the resulting issues are worked in Jira by product ops and engineers."
+      ],
+      "source": {
+        "quote": "Ops coordinators triage in ServiceNow, then product ops and maybe two engineers in Jira.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "non_functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support around 35 users, of whom 12 are regular.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "35 users have access; 12 use it regularly."
+      ],
+      "source": {
+        "quote": "Around 35 users total, but only 12 regular.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SSO, OAuth 2.0 and scoped service accounts, with no shared passwords.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users sign in through SSO.",
+        "System connections use OAuth 2.0 with scoped service accounts.",
+        "No shared passwords exist."
+      ],
+      "source": {
+        "quote": "On auth, we require SSO, OAuth 2.0, and scoped service accounts.",
+        "speaker": "Tomasz Ruiz",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for 12 months.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit logs are retrievable for 12 months."
+      ],
+      "source": {
+        "quote": "Audit logs retained 12 months.",
+        "speaker": "Tomasz Ruiz",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall auto-create Jira issues from ServiceNow categories using prebuilt field mapping templates.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We might keep category mapping manual at first.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:03:35",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "A security review will be part of the project.",
+      "source": {
+        "quote": "though security review will definitely be involved",
+        "speaker": "Tomasz Ruiz",
+        "timestamp": "00:00:56",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Pilot by January 15; production by March, or later in Q2 (disputed).",
+      "source": {
+        "quote": "We'd like a pilot by January 15 and production by March.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:04:20",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Budget is maybe $18k for implementation plus annual platform, or about $9k for a smaller pilot (disputed).",
+      "source": {
+        "quote": "Budget maybe $18k for implementation plus annual platform.",
+        "speaker": "Mateo Quinlan",
+        "timestamp": "00:04:20",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The later figures given by Tomasz Ruiz (1,200 tickets a day, fifteen minutes) are the working position until confirmed.",
+      "risk_if_wrong": "Sizing and SLA would be wrong if the earlier figures (400 a day, five minutes) are the real need."
+    },
+    {
+      "id": "A-2",
+      "statement": "Sync is one way, from ServiceNow to Jira.",
+      "risk_if_wrong": "Two-way sync would add scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which ServiceNow categories and fields go to Jira, and will category mapping be manual or automatic?",
+      "why_it_matters": "Only 'a subset' was defined and the mapping approach is undecided.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "Is daily volume about 400 or about 1,200 tickets, and how many of those go to Jira?",
+      "why_it_matters": "The two participants disagreed and only a subset is synced.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "Is the required sync time five minutes or fifteen minutes?",
+      "why_it_matters": "The two participants disagreed.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "How should failed syncs be retried and who is alerted?",
+      "why_it_matters": "Error handling was not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "What does the security review require beyond 12-month audit log retention?",
+      "why_it_matters": "A security review is expected but its requirements were not given.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "Is the budget $18k or $9k, and does it cover the pilot only or implementation plus the annual platform fee?",
+      "why_it_matters": "The two participants disagreed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "Is production targeted for March or for Q2?",
+      "why_it_matters": "The two participants disagreed.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-8",
+      "question": "What measurable outcome defines a successful pilot?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "ServiceNow to Jira."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Only a subset; categories and fields undefined."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "400 versus 1,200 tickets a day disputed."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Five versus fifteen minutes disputed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "SSO, OAuth 2.0, scoped service accounts, no shared passwords."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "12-month audit log retention; security review requirements unknown."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "$18k versus $9k disputed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Pilot January 15; production March versus Q2 disputed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Daily ticket volume: about 400 versus about 1,200 once store support is included.",
+      "sources": [
+        {
+          "quote": "I'd say about 400 tickets a day, and near real-time.",
+          "speaker": "Mateo Quinlan",
+          "timestamp": "00:01:34",
+          "call_number": 1
+        },
+        {
+          "quote": "Sorry, I think it's closer to 1,200 once store support is included.",
+          "speaker": "Tomasz Ruiz",
+          "timestamp": "00:01:52",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Sync SLA: five minutes versus fifteen minutes.",
+      "sources": [
+        {
+          "quote": "Five-minute SLA would be ideal.",
+          "speaker": "Mateo Quinlan",
+          "timestamp": "00:01:34",
+          "call_number": 1
+        },
+        {
+          "quote": "And fifteen minutes is probably fine.",
+          "speaker": "Tomasz Ruiz",
+          "timestamp": "00:01:52",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Budget: $18k for implementation plus annual platform versus a smaller pilot budget of about $9k.",
+      "sources": [
+        {
+          "quote": "Budget maybe $18k for implementation plus annual platform.",
+          "speaker": "Mateo Quinlan",
+          "timestamp": "00:04:20",
+          "call_number": 1
+        },
+        {
+          "quote": "Hmm, I thought we talked about a smaller pilot budget, maybe $9k, and production later in Q2.",
+          "speaker": "Tomasz Ruiz",
+          "timestamp": "00:04:41",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Production date: by March versus later in Q2.",
+      "sources": [
+        {
+          "quote": "We'd like a pilot by January 15 and production by March.",
+          "speaker": "Mateo Quinlan",
+          "timestamp": "00:04:20",
+          "call_number": 1
+        },
+        {
+          "quote": "Hmm, I thought we talked about a smaller pilot budget, maybe $9k, and production later in Q2.",
+          "speaker": "Tomasz Ruiz",
+          "timestamp": "00:04:41",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

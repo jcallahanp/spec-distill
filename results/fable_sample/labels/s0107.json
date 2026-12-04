@@ -1,0 +1,777 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Marrowby Home Goods",
+    "date": "2026-09-17",
+    "participants": [
+      {
+        "name": "Hannah Quinlan",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Lucia Varga",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Ferris",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Marrowby Home Goods syncs SAP S/4HANA and Salesforce with CSV jobs and API calls left by a departed middleware owner; order status and invoice sync is unreliable and failures surface only at month-end close. They want a phased integration with near-real-time orders, deduplicated customer data, alerts, and SOX, PCI DSS and GDPR controls. Phase one must be live by January 19, 2027.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send web orders captured in Salesforce to SAP S/4HANA for fulfillment and billing.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a DTC order placed in Salesforce, then it exists in SAP S/4HANA."
+      ],
+      "source": {
+        "quote": "come in through Salesforce, then go to SAP for fulfillment and billing",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync order status and invoices from SAP back to Salesforce reliably.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order status change or invoice in SAP, then Salesforce shows it."
+      ],
+      "source": {
+        "quote": "The sync back of order status and invoices is unreliable.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall cover customer master, product master, sales orders, invoices and credit memos in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given phase one go-live, then all five objects sync between SAP and Salesforce."
+      ],
+      "source": {
+        "quote": "Phase one is customer master, product master, sales orders, invoices, and credit memos.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not cover returns, inventory availability and ATP, or store fulfillment in phase one; these are phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one go-live, then it works without returns, ATP or store fulfillment."
+      ],
+      "source": {
+        "quote": "Phase two is returns, inventory availability and ATP, and store fulfillment.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall apply a dedupe and match rule to customer records so duplicates are not created in Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer that already exists, when it syncs, then no second account is created.",
+        "Given phase one, then duplicate customer creation is down by at least 80%."
+      ],
+      "source": {
+        "quote": "We need a dedupe and match rule.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 85,000 sales orders a month, peaking near 120,000 in November and December.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 120,000 orders in a month, then all sync within the latency targets."
+      ],
+      "source": {
+        "quote": "About 85,000 sales orders a month, peaking near 120,000 in November and December.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle roughly 1.8 million order lines a year.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 1.8 million order lines in a year, then all are synced."
+      ],
+      "source": {
+        "quote": "Roughly 1.8 million order lines a year.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle 11,500 active SKUs, 42,000 customer accounts and around 300 new or changed customer records a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 11,500 SKUs, 42,000 accounts and 300 customer changes a day, then all are synced on schedule."
+      ],
+      "source": {
+        "quote": "We have 11,500 active SKUs and 42,000 customer accounts.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not put HR records in Salesforce; at most a store associate ID where service cases need it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Salesforce data, then it holds no HR record other than a store associate ID."
+      ],
+      "source": {
+        "quote": "And for employee data, we do not want HR records in Salesforce.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:03:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is placed in Salesforce, the system shall deliver it to SAP within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given orders placed in Salesforce, then 99% are in SAP within five minutes."
+      ],
+      "source": {
+        "quote": "If an order is placed in Salesforce, SAP should have it within five minutes.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync customer and product master hourly.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer or product master change, then it is synced within an hour."
+      ],
+      "source": {
+        "quote": "Customer and product master can be hourly.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync invoices and credit memos about every 15 minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a new invoice or credit memo, then it is synced within about 15 minutes."
+      ],
+      "source": {
+        "quote": "Invoices and credit memos—maybe every 15 minutes.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-4",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall be available 99.5% of the time and hold no order message older than 10 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month of operation, then availability is at least 99.5%.",
+        "Given the message queue at any time, then no order message is older than 10 minutes."
+      ],
+      "source": {
+        "quote": "We want an SLA of 99.5% availability and no order message older than 10 minutes.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When the integration changes price master or a credit memo approval, the system shall log who, what, when and the before and after values for SOX.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change to price master or a credit memo approval, then the log shows who, what, when and before/after values."
+      ],
+      "source": {
+        "quote": "Because of SOX, we need an audit trail for any change to price master and credit memo approval.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:05:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall pass no card numbers to Salesforce, only a payment token and the last four digits, for PCI DSS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order in Salesforce, then it holds a payment token and last four digits and no full card number."
+      ],
+      "source": {
+        "quote": "PCI DSS: no card numbers in Salesforce.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep EU customer data in the EU and not send EU personal data to US-based middleware or support without controls.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given EU customer data, then it is processed and stored only in the EU region."
+      ],
+      "source": {
+        "quote": "And GDPR: EU customer data has to stay in the EU.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:05:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When a customer makes a GDPR deletion or access request, the system shall propagate it so data is deleted or anonymized in Salesforce and SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a deletion request, then the customer's data is deleted or anonymized in both Salesforce and SAP."
+      ],
+      "source": {
+        "quote": "For customer data, GDPR means deletion and access requests must propagate.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:06:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync customer fields: account ID, name, billing and shipping address, tax ID, credit limit, payment terms and status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer record, then all listed fields are present and equal in both systems."
+      ],
+      "source": {
+        "quote": "Customer: account ID, name, billing and shipping address, tax ID, credit limit, payment terms, and status.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:06:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync product fields: SKU, description, category, price and active flag.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a product record, then all listed fields are present and equal in both systems."
+      ],
+      "source": {
+        "quote": "Product: SKU, description, category, price, and active flag.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:06:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync order fields: order number, line items, quantities, price, ship-to and status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order, then all listed fields are present and equal in both systems."
+      ],
+      "source": {
+        "quote": "Order: order number, line items, quantities, price, ship-to, and status.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:06:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync invoice fields: invoice number, amount, tax and due date, and possibly a PDF link.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invoice, then invoice number, amount, tax and due date are present in Salesforce."
+      ],
+      "source": {
+        "quote": "Invoice: invoice number, amount, tax, due date, and PDF link maybe.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:06:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-8",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync customer consent flags and source (DTC, wholesale, outlet) and keep consent separate by source.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer with consent recorded for one source, then that consent is not applied to another source."
+      ],
+      "source": {
+        "quote": "For customer, we also need the consent flags and source.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:07:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-9",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall validate customer data such as addresses and tax IDs before load.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record with an invalid address or tax ID, then it is stopped before load and reported."
+      ],
+      "source": {
+        "quote": "We need validation before load.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:08:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to post in SAP, the system shall show a status in Salesforce and raise a ticket to a person.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order that fails to post in SAP, then Salesforce shows a failure status and a ticket exists."
+      ],
+      "source": {
+        "quote": "If an order fails to post in SAP, Salesforce should show a status and someone should get a ticket.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:08:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide monitoring, retries and a dead-letter queue.",
+      "priority": "should",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "So we need monitoring, retries, and a dead-letter queue.",
+        "speaker": "Dana Ferris",
+        "timestamp": "00:08:55",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall give the Controller team a daily report of failed messages and totals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each day, then the Controller team receives a report listing failed messages and totals."
+      ],
+      "source": {
+        "quote": "needs a daily report of failed messages and totals",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:09:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-6",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall enforce segregation of duties so the person who approves a credit memo cannot change the integration mapping.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user who approves credit memos, when they try to change the integration mapping, then it is refused."
+      ],
+      "source": {
+        "quote": "the person who approves a credit memo should not be the one who changes the integration mapping",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:09:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Salesforce support user, then they see only the fields their role allows."
+      ],
+      "source": {
+        "quote": "And we need role-based access.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:09:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-10",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync bank details; they stay in SAP only.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given the Salesforce data, then it holds no bank details."
+      ],
+      "source": {
+        "quote": "Bank details are not in scope.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:09:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall remove manual CSV handling and cut month-end reconciliation from three days to one day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given phase one, then no manual CSV job runs and month-end reconciliation takes one day."
+      ],
+      "source": {
+        "quote": "Orders in SAP within five minutes 99% of the time, no manual CSV, month-end reconciliation down from three days to one day, and duplicate customer creation down by at least 80%.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:11:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-7",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep PII out of logs and mask email and phone in error messages.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any log or error message, then email and phone are masked and no other PII appears."
+      ],
+      "source": {
+        "quote": "We need masking for email and phone in error messages.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:12:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Phase one live by January 19, 2027.",
+      "source": {
+        "quote": "We want phase one live by January 19, 2027.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase two targeted for June 2027, less fixed.",
+      "source": {
+        "quote": "Phase two we’re targeting June 2027, but that’s less fixed.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:02:20",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Design sign-off by October 30; build and unit test through November; UAT in December.",
+      "source": {
+        "quote": "We need design sign-off by October 30.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:10:32",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Production freeze from December 20 to January 3 for retail peak.",
+      "source": {
+        "quote": "But we have a freeze from December 20 to January 3 for retail peak, so no production changes then.",
+        "speaker": "Hannah Quinlan",
+        "timestamp": "00:10:32",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "Phase one cannot depend on returns.",
+      "source": {
+        "quote": "And the phased scope means phase one cannot depend on returns.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:10:57",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "organizational",
+      "statement": "Invoices and credit memos must be in phase one because finance closes monthly.",
+      "source": {
+        "quote": "But invoices and credit memos must be phase one because finance closes monthly.",
+        "speaker": "Lucia Varga",
+        "timestamp": "00:10:57",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Processing runs in an EU region with payloads redacted, as the vendor proposed.",
+      "risk_if_wrong": "GDPR residency would be breached."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Are BOPIS store pickup orders in phase one or phase two?",
+      "why_it_matters": "Lucia thought phase one; Hannah put store fulfillment in phase two.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should the integration authenticate to SAP and Salesforce, and should Salesforce support users see credit limit?",
+      "why_it_matters": "Only role-based access was stated; Lucia was unsure about credit limit.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "Are retries and a dead-letter queue wanted, with what retry count and timing?",
+      "why_it_matters": "The vendor proposed them; the customer did not confirm.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "Is the legacy nightly MDS job replaced by this integration?",
+      "why_it_matters": "It syncs a subset with no error handling; its fate was not stated.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "SAP S/4HANA and Salesforce, both EU."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7",
+        "R-DAT-8",
+        "R-DAT-9",
+        "R-DAT-10"
+      ],
+      "note": "Phase one objects and fields listed; BOPIS phase open."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "85,000 orders a month, 120,000 at peak, 1.8 million lines a year, 11,500 SKUs, 42,000 accounts."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3",
+        "R-SLA-4"
+      ],
+      "note": "Orders five minutes, master hourly, invoices 15 minutes, 99.5% availability."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Role-based access only; no authentication method."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Status and ticket on failure; retries and dead-letter queue unconfirmed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5",
+        "R-CMP-6",
+        "R-CMP-7"
+      ],
+      "note": "SOX, PCI DSS, GDPR, no HR data, no PII in logs."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Design sign-off October 30, go-live January 19, 2027, freeze December 20 to January 3."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-3",
+        "R-SLA-1",
+        "R-CMP-2",
+        "R-OTH-1"
+      ],
+      "note": "99% of orders in five minutes, no manual CSV, reconciliation in one day, 80% fewer duplicates, SOX audit log."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "BOPIS scope: Lucia thinks store pickup orders are in phase one; Hannah places store fulfillment in phase two.",
+      "sources": [
+        {
+          "quote": "Those are in scope for phase one?",
+          "speaker": "Lucia Varga",
+          "timestamp": "00:01:36",
+          "call_number": 1
+        },
+        {
+          "quote": "Phase two is returns, inventory availability and ATP, and store fulfillment.",
+          "speaker": "Hannah Quinlan",
+          "timestamp": "00:02:20",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

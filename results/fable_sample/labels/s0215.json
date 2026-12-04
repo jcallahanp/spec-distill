@@ -1,0 +1,499 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ostlund Trading",
+    "date": "2026-09-13",
+    "participants": [
+      {
+        "name": "Aisha Sandoval",
+        "role": "Security Architect",
+        "side": "customer"
+      },
+      {
+        "name": "Yuki Ng",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Nair",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ostlund Trading is launching a B2B ordering portal in Adobe Commerce and still keys some orders into SAP Business One by hand. They want orders, pricing, inventory allocation and order status synced with HIPAA-grade audit trails and no PHI in the integration layer. Go-live is wanted by January 15, 2027, ahead of the spring contract season.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When an order is placed in Adobe Commerce, the system shall create it in SAP Business One with correct pricing and inventory allocation and return order status to the storefront.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a portal order, then it exists in SAP Business One with matching price and allocated inventory, and its status shows in Adobe Commerce."
+      ],
+      "source": {
+        "quote": "Orders need to land in SAP Business One with correct pricing, inventory allocation, and order status back to the storefront.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for every order event and shall store no protected health information in the integration layer.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any order event, then an audit entry exists.",
+        "Given the integration layer's storage, then it holds no PHI."
+      ],
+      "source": {
+        "quote": "We need audit trails for every order event and no protected health information stored in the integration layer.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:00:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall filter out free-text order notes and attachments so they do not pass through the integration platform.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order with a note and an attachment, then neither is present in the payload sent to SAP."
+      ],
+      "source": {
+        "quote": "We won’t allow free-text order notes or attachments to flow through the integration platform.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an order has a note, the system shall send only a flag to SAP Business One and leave the note in Adobe Commerce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order with a note, then SAP receives a flag and no note text."
+      ],
+      "source": {
+        "quote": "If a note is needed, it stays in Adobe Commerce and only a flag goes to SAP.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP Business One rejects an order, the system shall keep the order in Adobe Commerce with an SAP hold status and create a task for the order desk.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order rejected for a credit hold, then it shows SAP hold in Adobe Commerce and an order desk task exists."
+      ],
+      "source": {
+        "quote": "The order should stay in Adobe Commerce with a clear “SAP hold” status and create a task for our order desk.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails for an invalid item, the system shall show the item code and message to the customer service user in the admin screen.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invalid item rejection, then the admin screen shows the item code and the error message."
+      ],
+      "source": {
+        "quote": "For invalid items, we need the item code and message surfaced to the customer service user within the admin screen.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a call times out, the system shall retry three times over fifteen minutes and then route the order to an exception queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a timeout, then three retries occur within fifteen minutes and the order then appears in the exception queue."
+      ],
+      "source": {
+        "quote": "Yes, three retries over fifteen minutes for timeouts, then route to an exception queue.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:02:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall prevent duplicate orders in SAP Business One.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order retried or rekeyed after a failure, then only one order exists in SAP Business One."
+      ],
+      "source": {
+        "quote": "Duplicate prevention is important because our team will rekey if they can’t see what happened.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:02:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When a retry or exception occurs, the system shall log it with user, timestamp and source system.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a retry or exception, then the log entry has user, timestamp and source system."
+      ],
+      "source": {
+        "quote": "And every retry and exception must be logged with user, timestamp, and source system for HIPAA audit review.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for six years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, then it is retrievable six years later."
+      ],
+      "source": {
+        "quote": "We retain those logs for six years.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall deliver 98% of new orders to SAP Business One without manual intervention in the first month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first month's orders, then at least 98% reached SAP Business One with no manual step."
+      ],
+      "source": {
+        "quote": "Success is 98% of new orders reaching SAP Business One without manual intervention in the first month",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When order status changes in SAP Business One, the system shall sync it to Adobe Commerce within 60 seconds for 95% of updates.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given status updates, then 95% appear in Adobe Commerce within 60 seconds."
+      ],
+      "source": {
+        "quote": "order status syncing back to Adobe Commerce within 60 seconds for 95% of updates",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall keep storefront inventory availability no more than two minutes stale.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a stock change at time T, then the storefront shows it by T + 2 minutes."
+      ],
+      "source": {
+        "quote": "Inventory availability can be up to two minutes stale, but order status must be 60 seconds.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP Business One is down, the system shall have the storefront show a maintenance message instead of stale availability.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given SAP Business One unreachable, then the storefront shows a maintenance message."
+      ],
+      "source": {
+        "quote": "If SAP is down, show a maintenance message rather than stale promises.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give the order desk and customer service exception queues.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order, then order desk and customer service users can see it in their queue."
+      ],
+      "source": {
+        "quote": "Order desk and customer service need exception queues.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:04:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall give supply chain a daily reconciliation view.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day, then supply chain can see orders reconciled between Adobe Commerce and SAP Business One."
+      ],
+      "source": {
+        "quote": "Supply chain needs a daily reconciliation view.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:04:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall limit configuration, mapping edits and audit access to IT admin.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a business user, then they cannot edit mappings.",
+        "Given an IT admin, then they can change configuration and read audit logs."
+      ],
+      "source": {
+        "quote": "IT admin needs configuration and audit access, but we don’t want business users editing mappings.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:04:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Go-live by January 15, 2027.",
+      "source": {
+        "quote": "We want to go live by January 15, 2027, ahead of the spring contract season.",
+        "speaker": "Yuki Ng",
+        "timestamp": "00:03:11",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Up to $45,000 for platform and implementation this fiscal year.",
+      "source": {
+        "quote": "we have approved up to $45,000 for the integration platform and implementation this fiscal year",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Budget changes need the security architect's sign-off; the budget must cover audit-log retention setup.",
+      "source": {
+        "quote": "Any change to that needs my sign-off, and it must include the audit-log retention setup.",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "compliance",
+      "statement": "No PHI or clinical free text may exist in the middleware.",
+      "source": {
+        "quote": "no PHI or clinical free text in middleware",
+        "speaker": "Aisha Sandoval",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Order payloads carry only product and shipping data once notes and attachments are filtered.",
+      "risk_if_wrong": "PHI could enter the integration layer."
+    },
+    {
+      "id": "A-2",
+      "statement": "The September 22 discovery workshop goes ahead; the customer did not answer the proposal on the call.",
+      "risk_if_wrong": "Design work would start late."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which order, pricing and inventory fields map to the SAP order object?",
+      "why_it_matters": "Field mapping was left for the workshop.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many orders a day and at peak, and how many SKUs?",
+      "why_it_matters": "No volume was given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How does the platform authenticate to Adobe Commerce and SAP Business One?",
+      "why_it_matters": "Only roles were discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is storefront inventory held to 60 seconds or two minutes?",
+      "why_it_matters": "The customer answered both to the 60-second question, then said two minutes.",
+      "topic": "latency_sla"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Adobe Commerce to SAP Business One with status back."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Notes and attachments filtered; field mapping open."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Order status 60 seconds for 95%; inventory figure needs confirming."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Role limits only; authentication not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "SAP hold status, order desk task, three retries, exception queue, duplicate prevention."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "HIPAA-adjacent: audit trail, no PHI, six-year logs."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Up to $45,000."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Go-live January 15, 2027."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "98% of orders with no manual step in month one; status in 60 seconds for 95%."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Asked whether the 60-second SLA also covers storefront inventory, the customer said both, then said inventory can be up to two minutes stale. Two minutes is used for inventory.",
+      "sources": [
+        {
+          "quote": "Is the 60-second SLA for status updates only, or also for inventory availability shown on the storefront?",
+          "speaker": "Chloe Nair",
+          "timestamp": "00:03:35",
+          "call_number": 1
+        },
+        {
+          "quote": "Inventory availability can be up to two minutes stale, but order status must be 60 seconds.",
+          "speaker": "Yuki Ng",
+          "timestamp": "00:03:52",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

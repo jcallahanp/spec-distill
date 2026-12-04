@@ -1,0 +1,689 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Stillwater Ridge Hospitality Group",
+    "date": "2026-04-04",
+    "participants": [
+      {
+        "name": "Sam Moreau",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Holloway",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Larsen",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Ng",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Tanaka",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Stillwater Ridge Hospitality Group wants Oracle OPERA PMS data from its 120 properties landed in Snowflake as a clean daily feed for commercial reporting, finance and guest analytics. The feed must respect PCI DSS, GDPR and SOX rules and the group's SSO and role-based access model. Inconsistent guest IDs across properties are a big pain today; no go-live date or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall extract data from Oracle OPERA PMS and load it into Snowflake as a daily feed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a daily run, OPERA PMS data for the group's properties is present in Snowflake after the run completes."
+      ],
+      "source": {
+        "quote": "The source is Oracle OPERA PMS, and the target is Snowflake.",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall extract reservations, folios, guest profiles, rate codes and property reference data from OPERA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All five domains (reservations, folios, guest profiles, rate codes, property reference data) are loaded in each daily extract."
+      ],
+      "source": {
+        "quote": "The core set is reservations, folios, guest profiles, rate codes, and property reference data.",
+        "speaker": "Dana Ng",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process about 80,000 reservation transactions and 120,000 folio lines per day across the group.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A daily run with 80,000 reservation transactions and 120,000 folio lines completes successfully."
+      ],
+      "source": {
+        "quote": "roughly eighty thousand reservation transactions and one hundred twenty thousand folio lines per day",
+        "speaker": "Dana Ng",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load eighteen months of history in the first load.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "After the first load, Snowflake holds 18 months of historical data."
+      ],
+      "source": {
+        "quote": "We need eighteen months of history for the first load.",
+        "speaker": "Dana Ng",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver revenue, ADR, RevPAR and GL mapping data to finance every morning.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Revenue, ADR, RevPAR and GL mapping are available in Snowflake each morning."
+      ],
+      "source": {
+        "quote": "we need revenue, ADR, RevPAR, and GL mapping every morning",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall make every transformation traceable end to end for SOX audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "For any curated value, an auditor can trace each transformation back to the OPERA source record."
+      ],
+      "source": {
+        "quote": "every transformation must be traceable end to end for audit",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall deliver data in daily batches; near real-time delivery is not required.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data is delivered by daily batch; no streaming component is required."
+      ],
+      "source": {
+        "quote": "Daily is acceptable for e-commerce.",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:02:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall deliver the latest guest consent flag by the morning run.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "After the morning run, each guest's consent flag in Snowflake equals the latest value in OPERA."
+      ],
+      "source": {
+        "quote": "For guest consent, we need the latest flag by the morning run.",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:02:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support row-level access so that property general managers see only their own property.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A GM role querying Snowflake sees rows for only its own property code."
+      ],
+      "source": {
+        "quote": "should see only their property, and we need quarterly access reviews",
+        "speaker": "Elena Larsen",
+        "timestamp": "00:02:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall pass the property code on loaded data and shall not bypass the customer's Snowflake RBAC model.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every loaded row carries a property code.",
+        "The integration creates no access path outside the SSO-group-managed roles."
+      ],
+      "source": {
+        "quote": "We need the integration platform to pass the property code and not bypass our RBAC",
+        "speaker": "Elena Larsen",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use TLS 1.2, OAuth 2 for API calls, IP allowlisting and a dedicated service account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Connections use TLS 1.2.",
+        "API calls authenticate with OAuth 2.",
+        "Traffic originates from allowlisted IPs using a dedicated service account."
+      ],
+      "source": {
+        "quote": "we require TLS one point two, OAuth two for API calls, IP allowlisting, and a dedicated service account",
+        "speaker": "Dana Ng",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall support an agent or secure file drop for older properties whose OPERA instance is on-prem.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Data from an on-prem property reaches Snowflake through an agent or a secure file drop."
+      ],
+      "source": {
+        "quote": "so we may need an agent or secure file drop for those",
+        "speaker": "Dana Ng",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not land cardholder data in Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No cardholder data is present in any Snowflake layer; payment references arrive only as OPERA tokens."
+      ],
+      "source": {
+        "quote": "PCI DSS means no cardholder data can land in Snowflake",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep EU guest data in the EU region.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data for the Ireland properties is stored and processed only in an EU region."
+      ],
+      "source": {
+        "quote": "GDPR means EU guest data must stay in the EU region",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "When a guest erasure request is received, the system shall propagate the erasure within thirty days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An erasure request is reflected in Snowflake within 30 days."
+      ],
+      "source": {
+        "quote": "erasure requests must propagate within thirty days",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain financial extracts for seven years with immutable audit logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Financial extracts are retrievable for 7 years.",
+        "Audit logs cannot be altered or deleted."
+      ],
+      "source": {
+        "quote": "SOX means seven-year retention for financial extracts with immutable audit logs",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall expose masked email and phone to analysts and full PII only to a small authorized team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An analyst role sees masked email and phone values.",
+        "Only the authorized PII team sees unmasked values."
+      ],
+      "source": {
+        "quote": "Analysts can see masked email and phone, but only a small team can see full PII.",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:05:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall preserve guest consent status exactly as held in OPERA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Consent status values in Snowflake match OPERA exactly for every guest profile."
+      ],
+      "source": {
+        "quote": "We also need consent status preserved exactly for GDPR.",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:05:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load data into raw, staging and curated layers in Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Raw, staging and curated layers exist in Snowflake and are populated by each run."
+      ],
+      "source": {
+        "quote": "Data model will be raw, staging, and curated layers in Snowflake.",
+        "speaker": "Dana Ng",
+        "timestamp": "00:05:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall handle schema drift for rate codes and property codes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "When a rate code or one of the 120 property codes changes, the load completes without manual rework."
+      ],
+      "source": {
+        "quote": "We need schema drift handling for rate codes and property codes",
+        "speaker": "Dana Ng",
+        "timestamp": "00:05:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall run two batch runs per day, at 4 a.m. and at noon.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Batch runs start at 4 a.m. and at noon each day."
+      ],
+      "source": {
+        "quote": "we need two batch runs: four a.m. and noon",
+        "speaker": "Dana Ng",
+        "timestamp": "00:05:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall reconcile row counts and revenue totals by property and by day and mark a load complete only when variance is below 0.5 percent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A load with variance of 0.5 percent or more is not marked complete.",
+        "Reconciliation results exist per property per day."
+      ],
+      "source": {
+        "quote": "Variance must be below zero point five percent before the load is marked complete.",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:06:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When reconciliation fails, the system shall alert finance and record the exception in the audit trail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed reconciliation produces an alert to finance and an exception entry in the audit trail."
+      ],
+      "source": {
+        "quote": "If it fails, finance needs an alert and the audit trail must show the exception.",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:06:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall run on a platform with SOC 2 Type 2, encryption at rest and in transit, MFA for admin access, and private connectivity to Snowflake where possible.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The vendor provides a SOC 2 Type 2 report.",
+        "Data is encrypted at rest and in transit.",
+        "Admin access requires MFA."
+      ],
+      "source": {
+        "quote": "We expect SOC two Type two, encryption at rest and in transit, MFA for admin access, and private connectivity to Snowflake if possible.",
+        "speaker": "Dana Ng",
+        "timestamp": "00:07:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall retain logs for ninety days for security investigations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Logs from any day in the last 90 days are retrievable."
+      ],
+      "source": {
+        "quote": "We also need logs retained for ninety days for security investigations.",
+        "speaker": "Dana Ng",
+        "timestamp": "00:07:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide quarterly recertification reports showing who accessed guest PII and which property roles they hold.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each quarter a report lists users who accessed guest PII and their property roles."
+      ],
+      "source": {
+        "quote": "we need quarterly recertification reports showing who accessed guest PII and which property roles they hold",
+        "speaker": "Elena Larsen",
+        "timestamp": "00:07:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall provide consistent guest IDs across properties.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The same guest at two properties resolves to one guest ID in the curated layer."
+      ],
+      "source": {
+        "quote": "but we do need consistent guest IDs across properties",
+        "speaker": "Sam Moreau",
+        "timestamp": "00:07:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Snowflake access roles are managed by the customer through SSO groups, outside the data integration.",
+      "source": {
+        "quote": "Snowflake access roles will be managed through SSO groups",
+        "speaker": "Elena Larsen",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "technology",
+      "statement": "Some older properties run OPERA on-prem.",
+      "source": {
+        "quote": "but some older properties still sit on-prem",
+        "speaker": "Dana Ng",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "compliance",
+      "statement": "PCI scope exclusion and GDPR residency for the Ireland properties are non-negotiable.",
+      "source": {
+        "quote": "PCI scope exclusion is non-negotiable, and GDPR residency for the Ireland properties is a hard legal rule.",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:08:34",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "other",
+      "statement": "SOX finance lineage may be phased after the first production load if controls are documented.",
+      "source": {
+        "quote": "we can phase the finance lineage after the first production load if controls are documented",
+        "speaker": "Pavel Holloway",
+        "timestamp": "00:08:34",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The 4 a.m. run is the 'morning run' that finance and consent data depend on.",
+      "risk_if_wrong": "Morning reports and consent flags could be late or stale."
+    },
+    {
+      "id": "A-2",
+      "statement": "Payment references are already tokenized in OPERA before extraction.",
+      "risk_if_wrong": "Cardholder data could reach Snowflake and bring it into PCI scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What budget is approved for this integration?",
+      "why_it_matters": "No budget was mentioned.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the target go-live date and are there phases beyond the finance lineage?",
+      "why_it_matters": "No timeline was given beyond next-week samples.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-3",
+      "question": "What measurable outcomes define success for the feed?",
+      "why_it_matters": "Only the reconciliation variance was quantified.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-4",
+      "question": "What should happen when an extract or load fails for reasons other than reconciliation (retries, partial property failures)?",
+      "why_it_matters": "Only reconciliation failure handling was described.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "How many properties are on-prem, and which pattern (agent or secure file drop) is acceptable for them?",
+      "why_it_matters": "Determines connectivity design.",
+      "topic": "systems"
+    },
+    {
+      "id": "Q-6",
+      "question": "By what time each morning must finance data be available?",
+      "why_it_matters": "'Every morning' has no clock time.",
+      "topic": "latency_sla"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "OPERA PMS to Snowflake; on-prem properties may need agent or file drop."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7"
+      ],
+      "note": "Domains, history, layers, consent, guest IDs."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "80,000 reservation transactions and 120,000 folio lines per day."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Daily batch, two runs at 4 a.m. and noon."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6"
+      ],
+      "note": "TLS 1.2, OAuth 2, IP allowlist, service account, RBAC, masking, SOC 2."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Reconciliation failure handling only."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5"
+      ],
+      "note": "PCI DSS, GDPR, SOX."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No go-live date."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No explicit success measures."
+    }
+  },
+  "conflicts": []
+}

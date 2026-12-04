@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kinsella Venues (fictional regional hotel group). Date: 2026-06-26. Call 1.
+# Participants: Dana Kowalski (Registrar, Kinsella Venues), Bruno Kowalski (Sales Engineer, vendor)
+
+[00:00:09] Bruno Kowalski: Hi Dana, thanks for making time. I’m Bruno with the integration platform team. Today I’d like to confirm your current systems, data flow, volumes, compliance needs, and timeline, then agree on next steps. Does that work?
+[00:00:24] Dana Kowalski: Yes, that works. I’m Dana Kowalski, registrar for Kinsella Venues. I own guest registration data standards and compliance for our fourteen properties, and I’ll be the business lead for this integration.
+[00:00:46] Bruno Kowalski: Great. To start, which systems are involved today, and where does the data need to land?
+[00:01:04] Dana Kowalski: Our property management system is Oracle OPERA PMS at all fourteen hotels. We’re standing up Snowflake as our central reporting warehouse. ShipStation handles shipping for our online retail shop, but that’s a separate area.
+[00:01:27] Bruno Kowalski: Understood. Can you walk me through the current users’ workflow and how data moves from OPERA to reporting today?
+[00:01:50] Dana Kowalski: Today OPERA produces a nightly CSV extract that lands on a shared drive. My analyst loads it manually into our RDM — that’s our regional data mart — and publishes reports by seven a.m. It works, but it’s fragile and very manual.
+[00:02:15] Bruno Kowalski: Who consumes those reports, and how fresh does the Snowflake data need to be?
+[00:02:37] Dana Kowalski: We have thirty-eight corporate users and about one hundred ten property managers. Reservations and folio transactions need to refresh every thirty minutes; guest profiles can refresh daily.
+[00:03:01] Bruno Kowalski: One option is our native OPERA PMS connector with change data capture and webhooks, so you don’t have to rely on the nightly export. It can reduce load and shorten latency.
+[00:03:25] Dana Kowalski: Maybe. Let’s see how the pilot behaves before we commit to webhooks. I’m not against it, but I want to prove stability with our property codes and folio corrections first.
+[00:03:47] Bruno Kowalski: Fair enough. What volumes should we size for, including initial history?
+[00:04:11] Dana Kowalski: We do about four hundred twenty thousand reservations a year and two point one million folio lines. Guest profiles are around one hundred eighty thousand. We have fourteen properties and twenty-eight hundred rooms, and we’d want three years of history initially.
+[00:04:34] Bruno Kowalski: What data elements are required, and are there any sensitive fields we should mask?
+[00:04:58] Dana Kowalski: We need reservation ID, property code, arrival and departure dates, rate code, guest profile ID, folio charges, and cancellation flags. Guest name, email, and phone can be masked for most users. Payment card data is not part of this flow.
+[00:05:22] Bruno Kowalski: So no card data in Snowflake. What compliance requirements should the design respect?
+[00:05:46] Dana Kowalski: We’re in PCI DSS scope for payments, but we won’t send PAN or CVV to Snowflake. We also handle GDPR requests for European guests, so we need a DSAR — data subject access request — process. Folio financial records are retained seven years; guest profiles twenty-four months. Snowflake is in US East.
+[00:06:10] Bruno Kowalski: Thanks. Where does ShipStation fit, if at all?
+[00:06:33] Dana Kowalski: I’ll be direct: ShipStation is not in scope for phase one. We won’t include it in this integration. The retail team has its own roadmap, and we don’t want to expand scope before the OPERA-to-Snowflake flow is stable.
+[00:06:56] Bruno Kowalski: Clear. For loading, what history and incremental pattern do you expect?
+[00:07:20] Dana Kowalski: Three years of history for reservations and folios. After that, incremental loads every thirty minutes for reservations and folios, daily for profiles. Normal days are about thirteen hundred reservations, but peak can reach two thousand.
+[00:07:43] Bruno Kowalski: How should we handle errors and reconciliation with the properties?
+[00:08:07] Dana Kowalski: We need alerts if a feed is late or fails, and a daily reconciliation of reservation counts and folio totals by property. We also track TAT — turn-around time — for folio corrections, and anything over four hours needs escalation.
+[00:08:30] Bruno Kowalski: What’s your target timeline?
+[00:08:54] Dana Kowalski: Kickoff July twentieth. Pilot September fourteenth with three properties. Full production October fifteenth for all fourteen. Those dates are fixed for our fall reporting cycle.
+[00:09:18] Bruno Kowalski: And what budget range should we design to?
+[00:09:41] Dana Kowalski: Year one is seventy thousand dollars including implementation. We can handle a monthly platform fee under three thousand dollars, but we cannot exceed that without another approval.
+[00:10:05] Bruno Kowalski: I can sketch a phased approach: pilot with three properties, then expand. We can also include monitoring and reconciliation dashboards in the platform so your team sees failures early.
+[00:10:29] Dana Kowalski: That sounds useful. Send the data dictionary template and a draft phased plan. I’ll review with IT and security, but I’m not committing to extra dashboards yet.
+[00:10:53] Bruno Kowalski: Will do. To summarize: OPERA PMS to Snowflake, thirty-minute reservation and folio refreshes, daily profiles, three years of history, masking and PCI exclusions, ShipStation out of scope, pilot September fourteenth, production October fifteenth, and a seventy-thousand-dollar year-one cap.
+[00:11:17] Dana Kowalski: That matches my understanding. Please include the DSAR and retention requirements in the draft, and I’ll bring our security lead to the next call.
+[00:11:41] Bruno Kowalski: Perfect. I’ll send the data dictionary, phased plan, and a short list of questions for IT by Monday. Thanks, Dana.

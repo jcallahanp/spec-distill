@@ -1,0 +1,48 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Mossbank Credit Union (fictional insurance brokerage). Date: 2026-06-04. Call 1.
+# Participants: Hiro Yilmaz (CIO, Mossbank Credit Union), Noor Holloway (Data Engineer, Mossbank Credit Union), Arjun Varga (Security Architect, Mossbank Credit Union), Callum Novak (Solutions Architect, vendor)
+
+[00:00:08] Callum Novak: Thanks everyone for making time. I’m Callum, solutions architect on our platform, and I mostly want to understand how HubSpot and QuickBooks Online fit into your day-to-day before we talk about any design.
+[00:00:17] Hiro Yilmaz: Great, thanks. Hiro here, CIO. We’re a brokerage, so—well, credit union name aside, the insurance side is where the deal flow lives. Noor owns the data plumbing, Arjun owns security.
+[00:00:29] Callum Novak: Perfect. So maybe start with the workflow: who touches a deal in HubSpot, and what has to land in QuickBooks?
+[00:00:41] Noor Holloway: Right now a producer creates a deal in HubSpot when a commercial policy opportunity gets qualified. Finance then—well, they get a report, and someone rekeys a customer and an invoice into QuickBooks. It’s, um, not great.
+[00:00:55] Hiro Yilmaz: And by “not great,” she means finance is doing that for renewals too, and month-end becomes a—
+[00:01:06] Noor Holloway: —a bit of a scramble, yeah. Sorry, go ahead.
+[00:01:12] Callum Novak: No, that’s helpful. So HubSpot deal to QuickBooks invoice, and probably contact or company to customer record. Is the rekeying always manual today?
+[00:01:24] Noor Holloway: Always manual, except a CSV export that one analyst runs on Tuesdays and Thursdays. It’s, hmm, kind of fragile.
+[00:01:36] Callum Novak: Got it. And rough volume—how many deals or invoices are we talking?
+[00:01:45] Hiro Yilmaz: Let me give you the real numbers. We do about two thousand five hundred new opportunities a year, and maybe six hundred invoices a month. Contact records are around twelve thousand.
+[00:01:58] Noor Holloway: That’s active contacts. Total records is closer to eighteen thousand, including old members and lapsed policies.
+[00:02:10] Callum Novak: Okay, so two thousand five hundred annually on the opportunity side, six hundred invoices monthly, twelve to eighteen thousand contacts. Any spikes?
+[00:02:22] Noor Holloway: Month-end is the spike. Probably four hundred invoices in the last two business days. Renewals also cluster in January and, um, July.
+[00:02:35] Callum Novak: That’s good. What data has to move? I’m assuming customer name, billing address, tax ID, invoice amount—
+[00:02:47] Noor Holloway: Customer name, billing address, tax ID sometimes, deal amount, policy number, effective date, line of business, commission percentage, billing contact. Also the producer owner, for reporting.
+[00:03:00] Arjun Varga: And we need to be careful about tax ID and bank details. Those are sensitive. I’d rather not have bank details in HubSpot at all.
+[00:03:11] Callum Novak: Understood. So tax ID may be present, bank details should stay out or be masked. Is there a field-level security requirement we should plan for?
+[00:03:23] Arjun Varga: Yes. Encryption in transit, encryption at rest, audit logs, and role-based access. We’re on SOC two, and our vendor reviews are pretty strict.
+[00:03:35] Hiro Yilmaz: Strict is one word. Arjun once made a photocopier vendor fill out a twelve-page security questionnaire. True story. Anyway—sorry, back to data.
+[00:03:47] Callum Novak: No worries. And budget—do you have a range in mind for the integration work and ongoing platform cost?
+[00:03:58] Hiro Yilmaz: We’ve set aside twenty-five thousand dollars for implementation this year, and maybe eight hundred dollars a month for ongoing. That’s not unlimited, but it’s real.
+[00:04:10] Noor Holloway: And if it avoids hiring another finance analyst, the ongoing number is—yeah, it’s defensible.
+[00:04:20] Callum Novak: That helps. What would success look like for you? If we’re sitting here six months from now, what has to be true?
+[00:04:31] Hiro Yilmaz: Finance stops rekeying invoices. That’s the big one. A deal closes in HubSpot, and within—what do we say, Noor—five minutes, there’s a draft invoice in QuickBooks.
+[00:04:44] Noor Holloway: Five minutes, yes, for standard deals. And ninety-nine percent sync success. No duplicate customer records. Month-end reconciliation by the second business day.
+[00:04:57] Callum Novak: Great. Who are the users on each side? Producers, finance, maybe customer service?
+[00:05:07] Noor Holloway: Producers are in HubSpot all day. Finance lives in QuickBooks. Customer service uses HubSpot for member inquiries, but they shouldn’t see invoice status unless—hmm, maybe read-only.
+[00:05:20] Hiro Yilmaz: And we have about forty producers, six finance people, and maybe fifteen service reps. So sixty-ish users total, but not all need the same access.
+[00:05:33] Arjun Varga: Sixty-one, actually. Sorry. And before we go too far—quick tangent—my neighbor runs a bakery and tried to sync his point-of-sale to QuickBooks with a spreadsheet macro. It broke every Friday. He told me this long story about croissant inventory. The lesson was: don’t let sync failures pile up silently.
+[00:05:52] Callum Novak: That’s a good lesson. So we need alerting and a retry queue, not just a nightly batch. Back to the workflow—what triggers the sync?
+[00:06:04] Noor Holloway: A deal stage change. When it hits “closed won,” or maybe “approved for billing,” we need to create the invoice. Renewals might use a different stage.
+[00:06:16] Hiro Yilmaz: And we need to—sorry, I’m jumping—can we update an existing invoice if the deal amount changes before billing? Or is that—
+[00:06:27] Callum Novak: That’s a good question. We can support create and update, but we need a stable key. What unique identifier can we rely on?
+[00:06:38] Noor Holloway: Policy number is best. It’s unique per policy term, but not always present at first. Deal ID is always there. We could store the QuickBooks invoice ID back on the HubSpot deal.
+[00:06:51] Arjun Varga: And data retention—audit records need to be kept for seven years. Sync logs should not contain full tax IDs.
+[00:07:03] Callum Novak: Noted. Seven-year retention for business records, redacted sync logs. Any other constraints on the QuickBooks side, like class or location tracking?
+[00:07:15] Noor Holloway: Yes, we use classes by line of business and locations by office. Those need to map from HubSpot picklists. That mapping is, um, messy.
+[00:07:27] Callum Novak: Okay. I think I have enough for a first design. Next step from me is a mapping draft and a security questionnaire response, then we can do a sandbox demo.
+[00:07:39] Hiro Yilmaz: That works. Can you include the retry and alerting story in the demo? Finance will ask about failed invoices.
+[00:07:50] Arjun Varga: And send the SOC two report and data-flow diagram before the demo. I’ll need to review the encryption and access model.
+[00:08:01] Noor Holloway: Also, can we get a sandbox QuickBooks company and a HubSpot sandbox? I’d like to test with, say, two hundred deals before we go live.
+[00:08:12] Callum Novak: Yes, we’ll scope sandbox setup. To recap: HubSpot closed-won deals create QuickBooks invoices in under five minutes, customer records sync without duplicates, retries and alerts for failures, and finance gets month-end reconciliation by the second business day.
+[00:08:26] Hiro Yilmaz: That’s the goal. Send the draft by, uh, next Wednesday and we’ll review internally.
+[00:08:36] Callum Novak: Will do. Thanks everyone—I’ll follow up with the mapping template and next steps.

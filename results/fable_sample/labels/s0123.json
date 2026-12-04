@@ -1,0 +1,425 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Fenmarrow Clinics",
+    "date": "2026-05-02",
+    "participants": [
+      {
+        "name": "Femi Ng",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Haddad",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Sofia Yilmaz",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Rosa Okafor",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Kowalski",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Fenmarrow Clinics, a dental group with eighteen clinics, moves worker data from Workday to ADP through a manual, brittle export and stitches reports together by hand. They want an automated worker sync with effective-dated pay rates, reporting by clinic and department, and fifteen-minute latency in payroll week. They aim for a pilot by the first of September and go-live by the fifteenth of October, within an approved budget.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall move worker data from Workday to ADP without manual clean-up.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker change in Workday, then ADP receives it without payroll staff editing a file."
+      ],
+      "source": {
+        "quote": "Right now we export from Workday, someone in payroll cleans it up, and ADP gets a file.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:00:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync worker ID, legal name, location, department, cost center, pay rate, hire date and termination date.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker, then all eight fields in ADP equal Workday."
+      ],
+      "source": {
+        "quote": "Worker ID, legal name, location, department, cost center, pay rate, hire date, and termination date.",
+        "speaker": "Femi Ng",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send pay rates as effective-dated so ADP applies the right rate to the right pay period.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a mid-cycle pay rate change, then ADP applies the new rate from its effective date."
+      ],
+      "source": {
+        "quote": "the pay rate has to be effective-dated",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall reduce manual payroll rekeying to one manual check per pay cycle and deliver standard finance reports by the second business day after payroll close.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given ninety days after go-live, then payroll needs one manual check per pay cycle and finance reports arrive by the second business day after payroll close."
+      ],
+      "source": {
+        "quote": "getting the standard finance reports by the second business day after payroll close",
+        "speaker": "Femi Ng",
+        "timestamp": "00:02:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily active-worker-by-location report by seven in the morning and a monthly department cost view.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each day, then the active-worker-by-location report is ready by seven in the morning.",
+        "Given each month, then a department cost view is available."
+      ],
+      "source": {
+        "quote": "For reporting, I need a daily active-worker-by-location report by seven in the morning, plus a monthly department cost view.",
+        "speaker": "Rosa Okafor",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a joined view of ADP payroll results and Workday org structure with location and department drill-downs.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the joined view, then a user can drill down by location and by department."
+      ],
+      "source": {
+        "quote": "I’d prefer a joined view in your platform if it’s stable.",
+        "speaker": "Rosa Okafor",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall read a Workday custom report as CSV and write the flat file ADP requires.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Workday CSV report, then an ADP flat file is produced with no manual column renaming."
+      ],
+      "source": {
+        "quote": "On data format, Workday will give us a custom report as a CSV, and ADP wants a flat file.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:03:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall keep the field mapping versioned and testable.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a mapping change, then it has a version and can be tested before use."
+      ],
+      "source": {
+        "quote": "The mapping needs to be versioned and testable.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:03:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a change is made in Workday during payroll week, the system shall reflect it in ADP within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Workday change in payroll week, then ADP reflects it within fifteen minutes."
+      ],
+      "source": {
+        "quote": "During payroll week, we need changes reflected within fifteen minutes.",
+        "speaker": "Femi Ng",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a change is made in Workday outside payroll week, the system shall reflect it in ADP within one hour.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Workday change outside payroll week, then ADP reflects it within one hour."
+      ],
+      "source": {
+        "quote": "Outside payroll week, within one hour is fine.",
+        "speaker": "Femi Ng",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support a pilot limited to two clinics and a limited payroll group.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the pilot, then only two clinics and the chosen payroll group are synced."
+      ],
+      "source": {
+        "quote": "The pilot would be two clinics and a limited payroll group.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:05:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall support three pay groups that use different earning codes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the three pay groups, then its earning codes map correctly to ADP."
+      ],
+      "source": {
+        "quote": "We have three pay groups and they don’t all use the same earning codes.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:06:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "One hundred twenty thousand dollars approved for implementation and up to twenty thousand dollars a year for the platform.",
+      "source": {
+        "quote": "We have approved one hundred twenty thousand dollars for implementation and up to twenty thousand dollars annually for the platform, so I need us to stay in that lane.",
+        "speaker": "Sofia Yilmaz",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "The cost of event-based sync for the fifteen-minute target must be shown against the implementation budget.",
+      "source": {
+        "quote": "I can’t approve a surprise.",
+        "speaker": "Sofia Yilmaz",
+        "timestamp": "00:04:49",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Pilot by the first of September and go-live by the fifteenth of October.",
+      "source": {
+        "quote": "Timeline-wise, we want a pilot by the first of September and go-live by the fifteenth of October.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:05:24",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "Rosa can help with report definitions in June and is out the first week of July.",
+      "source": {
+        "quote": "I can help with the report definitions in June, but I’m out the first week of July.",
+        "speaker": "Rosa Okafor",
+        "timestamp": "00:06:00",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "A mapping workshop with payroll and ADP is needed before the timeline is locked.",
+      "source": {
+        "quote": "I need a mapping workshop with payroll and ADP before we lock the timeline.",
+        "speaker": "Hannah Haddad",
+        "timestamp": "00:06:36",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "budget",
+      "statement": "If the third phase (tighter latency) exceeds the approved amount, work pauses for re-planning.",
+      "source": {
+        "quote": "If the third phase pushes us past the approved amount, we pause and re-plan.",
+        "speaker": "Sofia Yilmaz",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Delivery is phased as the vendor proposed: core worker sync, then reporting, then the tighter latency window.",
+      "risk_if_wrong": "The estimate and schedule would not match what the customer expects."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is ADP's file layout for the three pay groups and their earning codes?",
+      "why_it_matters": "Hannah called it the biggest unknown.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many workers and how many changes per pay cycle are expected?",
+      "why_it_matters": "Only eighteen clinics was stated.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How should the integration authenticate to Workday and ADP, and how is payroll data protected?",
+      "why_it_matters": "Not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "What should happen when a record fails to load into ADP?",
+      "why_it_matters": "Not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "Which compliance rules apply to the payroll and worker data?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "Is a pilot by the first of September achievable while the Workday custom report is still being built?",
+      "why_it_matters": "Femi questioned it and Hannah wants a workshop before locking the timeline.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Workday to ADP."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Fields and formats named; ADP file layout and earning codes unknown."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No worker or change counts."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen minutes in payroll week, one hour otherwise."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$120,000 implementation, up to $20,000 a year for the platform."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Pilot first of September and go-live fifteenth of October wanted, not locked."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "One manual check per pay cycle; finance reports by second business day after close."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,585 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Calderwick Wholesale",
+  "date": "2026-03-23",
+  "participants": [
+   {
+    "name": "Callum Abernathy",
+    "role": "E-commerce Manager",
+    "side": "customer"
+   },
+   {
+    "name": "Theo Brennan",
+    "role": "Solutions Engineer",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Calderwick Wholesale receives EDI 850 purchase orders and sends 856 ASNs through a managed EDI service, and getting them into SAP S/4HANA takes heavy manual keying and checking. They want phase one to automate 850 inbound and 856 outbound for their top five trading partners, with exception handling, audit trail and partner reporting. The manual handoff is getting painful and about $60,000 is approved for phase one this year.",
+ "requirements": [
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall process the monthly EDI order volume of about four to five thousand documents.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a month of 5,000 inbound 850s, when they are processed, then none are dropped or left unprocessed.",
+    "Exact monthly count is confirmed by the customer before sizing is final."
+   ],
+   "source": {
+    "quote": "We’re probably processing a few thousand a month",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:01:02",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "When an EDI 850 purchase order is received from a trading partner, the system shall create a sales order in SAP S/4HANA.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a valid 850 from an in-scope partner, when it is received, then a matching sales order exists in S/4HANA."
+   ],
+   "source": {
+    "quote": "850 inbound creates the sales order.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:01:36",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-2",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "When a shipment is completed, the system shall send an outbound EDI 856 ASN to the trading partner.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a shipped order for an in-scope partner, when shipment is posted, then an 856 ASN is sent to that partner."
+   ],
+   "source": {
+    "quote": "856 outbound is the ASN after shipment.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:01:36",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-3",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall support the 850 and 856 documents for the top five trading partners in phase one.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given phase one go-live, then 850 and 856 flows run for exactly the five agreed partners.",
+    "810 invoices, 855 acknowledgments and the remaining partners are not in phase one."
+   ],
+   "source": {
+    "quote": "Phase one would be those two documents with our top five partners",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:01:36",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When an 850 is received, the system shall create the sales order in S/4HANA in under one hour.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given an 850 received at time T, then the sales order exists in S/4HANA before T + 60 minutes."
+   ],
+   "source": {
+    "quote": "under an hour would be nice, but I haven’t measured what the business actually needs.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:02:44",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "When an 850 has no price mismatch, item setup issue or missing ship-to data, the system shall process it without manual handling; otherwise it shall place it in the exception queue worked by the EDI team.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a clean 850, then the sales order is created with no user action.",
+    "Given an 850 with a price mismatch, item setup issue or missing ship-to data, then it appears in the exception queue."
+   ],
+   "source": {
+    "quote": "If it’s clean, it should just flow.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:03:20",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-1",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce a daily failure and exception report by trading partner.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a day with failed or excepted documents, then a report lists them grouped by partner for that day."
+   ],
+   "source": {
+    "quote": "Daily, I’d want a failure and exception report by partner.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:03:56",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-2",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce a weekly report of volume and cycle time.",
+   "priority": "could",
+   "acceptance_criteria": [
+    "Given a completed week, then a report shows document volume and cycle time for that week."
+   ],
+   "source": {
+    "quote": "Weekly, maybe volume and cycle time.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:03:56",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-RPT-3",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce a monthly scorecard for the top partners showing orders received, ASNs sent and error rate.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a completed month, then a scorecard shows orders received, ASNs sent and error rate for each top partner."
+   ],
+   "source": {
+    "quote": "Monthly, a scorecard for the top partners",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:03:56",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep an audit trail for every document recording who changed what, when, and what payload was sent.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any processed document, then its audit record shows the user or process, the change, the time and the payload sent."
+   ],
+   "source": {
+    "quote": "We need an audit trail for every document: who changed what, when, and what payload was sent.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:04:30",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain EDI records for seven years.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an EDI record created on date D, then it is retrievable until D + 7 years."
+   ],
+   "source": {
+    "quote": "Retention is seven years for EDI records.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:04:30",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-3",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "When an order fails, the system shall record the retries and the manual resolution in the audit trail.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed order that was retried and manually resolved, then the audit trail shows each retry and the resolution."
+   ],
+   "source": {
+    "quote": "we need to show the retry and the manual resolution.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:04:30",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall authenticate internal users through SAML SSO with role-based access and MFA enforced at the identity provider.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an internal user, then sign-in is only possible via SAML SSO.",
+    "Given two users with different roles, then each sees only what their role allows."
+   ],
+   "source": {
+    "quote": "SSO with SAML for our internal users, role-based access, MFA at the identity provider.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall use encrypted transfer, IP allowlisting where the partner supports it, and managed secrets that are not stored in a config file.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any partner connection, then data in transit is encrypted.",
+    "Given the deployed integration, then no secret is present in a configuration file."
+   ],
+   "source": {
+    "quote": "we’d want encrypted transfer, IP allowlisting where the partner supports it, and secrets managed",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When an 850 fails validation, the system shall retry automatically up to three attempts, then move it to an exception queue and alert the EDI team.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an 850 that fails validation three times, then it is in the exception queue and the EDI team has been alerted."
+   ],
+   "source": {
+    "quote": "then go to an exception queue and alert the EDI team.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-2",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When an 850 is processed, the system shall return a 997 or acknowledgment to the trading partner.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a received 850, then a 997 or acknowledgment is sent back to the sending partner."
+   ],
+   "source": {
+    "quote": "We need a 997 or acknowledgment back to the partner.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-3",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When an order is in the exception queue, the system shall let a user fix and reprocess it without rekeying the whole order.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an excepted order, when a user corrects the failing field and reprocesses, then the sales order is created without re-entering the rest of the order."
+   ],
+   "source": {
+    "quote": "someone needs to be able to fix and reprocess without rekeying the whole order.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-1",
+   "type": "non_functional",
+   "topic": "other",
+   "statement": "The system shall create sales orders from at least 95 percent of 850s without manual touch, with exceptions resolved within four business hours.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a month of phase-one 850s, then at least 95 percent created sales orders with no manual touch.",
+    "Order entry time is cut by half against the current baseline.",
+    "Exceptions are resolved within four business hours."
+   ],
+   "source": {
+    "quote": "If we can get 95 percent of 850s to create sales orders without manual touch",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:06:18",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-2",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a shipment is completed, the system shall send the 856 on the same day as the shipment.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a shipment on day D, then the 856 is sent on day D."
+   ],
+   "source": {
+    "quote": "I’d also like the 856 to go out same day as shipment, but that depends on shipping.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:06:18",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-2",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall provide an exception dashboard with auto-retry and partner-level alerts for the EDI team.",
+   "priority": "could",
+   "acceptance_criteria": [
+    "Given the EDI team opens the dashboard, then open exceptions and alerts are shown per partner."
+   ],
+   "source": {
+    "quote": "One thing we could add is an exception dashboard with auto-retry and partner-level alerts",
+    "speaker": "Theo Brennan",
+    "timestamp": "00:07:19",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-SYS-4",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall deliver inbound 850 data to S/4HANA using IDocs unless the SAP team agrees to use APIs.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given an inbound 850, then the sales order is posted through the interface type agreed with the SAP team (IDoc by default)."
+   ],
+   "source": {
+    "quote": "Our SAP team prefers IDocs for 850 inbound, but they’re open to APIs if there’s a good reason.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:08:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "compliance",
+   "statement": "No card data is in these flows; pricing and customer data are.",
+   "source": {
+    "quote": "No card data in these flows, but there is pricing and customer data.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:04:30",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "organizational",
+   "statement": "A customer security review takes place before go-live.",
+   "source": {
+    "quote": "We’ll have security review before go-live.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:05:08",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "budget",
+   "statement": "About $60,000 is approved for phase one this year.",
+   "source": {
+    "quote": "We’ve got about $60,000 approved for phase one this year.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:06:56",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "budget",
+   "statement": "Phase two would be another $25,000 to $30,000, subject to a business case.",
+   "source": {
+    "quote": "Phase two would be another $25,000 to $30,000, but that’s subject to a business case.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:06:56",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-5",
+   "category": "technology",
+   "statement": "SAP is S/4HANA 2023 with mostly standard SD.",
+   "source": {
+    "quote": "We’re on S/4HANA 2023, mostly standard SD.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:08:08",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-6",
+   "category": "technology",
+   "statement": "The managed EDI service with VAN (X12 translation, partner onboarding) stays in the flow for phase one.",
+   "source": {
+    "quote": "We’d keep them in the flow for now; I don’t want to rip that out in phase one.",
+    "speaker": "Callum Abernathy",
+    "timestamp": "00:08:41",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "The managed EDI service continues to do X12 translation, so the integration exchanges documents with that service rather than directly with partners.",
+   "risk_if_wrong": "Scope and cost grow if direct partner connectivity or translation is needed."
+  },
+  {
+   "id": "A-2",
+   "statement": "The top five partners are ranked jointly, mostly by volume with messy partners favoured.",
+   "risk_if_wrong": "Phase one may target partners that give less benefit."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "What is the exact monthly count of 850s and 856s, and the peak?",
+   "why_it_matters": "Customer gave only an estimate of four to five thousand a month.",
+   "topic": "volume"
+  },
+  {
+   "id": "Q-2",
+   "question": "What latency does the business need for 850 to sales order, per partner?",
+   "why_it_matters": "Under an hour was a wish, not a measured need; partners send both overnight batches and daytime documents.",
+   "topic": "latency_sla"
+  },
+  {
+   "id": "Q-3",
+   "question": "Which fields and validation rules (price, item setup, ship-to) apply to the 850 and 856 mappings?",
+   "why_it_matters": "No field-level mapping was discussed.",
+   "topic": "data"
+  },
+  {
+   "id": "Q-4",
+   "question": "What go-live date does Calderwick want for phase one?",
+   "why_it_matters": "Only the vendor mentioned a six to eight week estimate; the customer gave no date.",
+   "topic": "timeline"
+  },
+  {
+   "id": "Q-5",
+   "question": "Which five trading partners are in phase one, and will inbound use IDocs or APIs?",
+   "why_it_matters": "Both were left for a later ranking and technical session.",
+   "topic": "systems"
+  },
+  {
+   "id": "Q-6",
+   "question": "Is three the confirmed number of automatic retries?",
+   "why_it_matters": "The customer said 'maybe three attempts'.",
+   "topic": "error_handling"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1",
+    "R-SYS-2",
+    "R-SYS-3",
+    "R-SYS-4"
+   ],
+   "note": "850 inbound and 856 outbound between a managed EDI service/VAN and S/4HANA 2023; partner list and IDoc vs API open."
+  },
+  "data": {
+   "status": "partial",
+   "requirement_ids": [],
+   "note": "Documents and exception types named; no field mappings."
+  },
+  "volume": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-VOL-1"
+   ],
+   "note": "A few thousand a month, maybe four to five thousand; exact count to be pulled."
+  },
+  "latency_sla": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-SLA-2"
+   ],
+   "note": "Under an hour would be nice, nothing contractual; 856 same day as shipment."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2"
+   ],
+   "note": "SAML SSO, RBAC, MFA, encrypted transfer, IP allowlisting, managed secrets."
+  },
+  "error_handling": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-ERR-1",
+    "R-ERR-2",
+    "R-ERR-3"
+   ],
+   "note": "Retry, exception queue, alert, 997, fix and reprocess."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2",
+    "R-CMP-3"
+   ],
+   "note": "Audit trail and seven-year retention; no card data."
+  },
+  "budget": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "About $60,000 for phase one; $25,000 to $30,000 for phase two subject to a business case."
+  },
+  "timeline": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Customer gave no date; vendor estimated six to eight weeks from kickoff."
+  },
+  "success_criteria": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-OTH-1",
+    "R-SLA-2"
+   ],
+   "note": "95 percent touchless, order entry time halved, exceptions within four business hours."
+  }
+ },
+ "conflicts": []
+}

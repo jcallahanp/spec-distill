@@ -1,0 +1,22 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Corvane Outfitters (fictional outdoor gear). Date: 2026-11-18. Call 1.
+# Participants: Mateo Quinlan (Operations Manager, Corvane Outfitters), Tomasz Ruiz (Clinical Systems Analyst, Corvane Outfitters), Isabel Strand (Account Executive, vendor)
+
+[00:00:15] Isabel Strand: Hi Mateo, Tomasz. Thanks for making the time. How's the week going up there?
+[00:00:24] Mateo Quinlan: Busy, but good. We're heading into winter gear season, so support volume is creeping up.
+[00:00:39] Mateo Quinlan: Main thing is we want ServiceNow incidents and requests to flow into Jira for product and engineering follow-up. Right now it's a lot of manual copy-paste.
+[00:00:56] Tomasz Ruiz: Right, and some teams still sit in spreadsheets. We need a reliable sync, though security review will definitely be involved.
+[00:01:13] Isabel Strand: Makes sense. What kind of volume and latency are you expecting?
+[00:01:34] Mateo Quinlan: I'd say about 400 tickets a day, and near real-time. Five-minute SLA would be ideal. Only gear product defects and some IT-adjacent requests should go to Jira.
+[00:01:52] Tomasz Ruiz: Sorry, I think it's closer to 1,200 once store support is included. And fifteen minutes is probably fine. But yes, only a subset.
+[00:02:11] Isabel Strand: Okay, noted. We'll need to pin down volume and SLA. On users and workflow, who touches these records?
+[00:02:35] Mateo Quinlan: Ops coordinators triage in ServiceNow, then product ops and maybe two engineers in Jira. Around 35 users total, but only 12 regular.
+[00:02:54] Tomasz Ruiz: Sorry, one sec—the warehouse team just pinged me. Okay. On auth, we require SSO, OAuth 2.0, and scoped service accounts. No shared passwords. Audit logs retained 12 months.
+[00:03:17] Isabel Strand: Good. We support OAuth and role-based mapping. We could also use prebuilt field mapping templates and auto-create Jira issues from ServiceNow categories.
+[00:03:35] Mateo Quinlan: Maybe. Let's see how the mapping looks. We might keep category mapping manual at first.
+[00:03:57] Isabel Strand: Fine. What about budget and timeline?
+[00:04:20] Mateo Quinlan: We'd like a pilot by January 15 and production by March. Budget maybe $18k for implementation plus annual platform.
+[00:04:41] Tomasz Ruiz: Hmm, I thought we talked about a smaller pilot budget, maybe $9k, and production later in Q2. Not sure.
+[00:05:02] Isabel Strand: We can refine scope and come back with options. Next steps: I'll send a requirements template and security questionnaire, then we can schedule a technical session with your Jira admin.
+[00:05:19] Mateo Quinlan: Sounds good. Tomasz, can you pull the ServiceNow export?
+[00:05:36] Tomasz Ruiz: Yep, I'll send what I have. Thanks, Isabel.

@@ -1,0 +1,697 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Calderwick Leasing",
+  "date": "2026-06-20",
+  "participants": [
+   {
+    "name": "Sofia Mbeki",
+    "role": "Security Architect",
+    "side": "customer"
+   },
+   {
+    "name": "Chloe Calloway",
+    "role": "Director of IT",
+    "side": "customer"
+   },
+   {
+    "name": "Theo Lindgren",
+    "role": "Operations Manager",
+    "side": "customer"
+   },
+   {
+    "name": "Lucia Yilmaz",
+    "role": "Integration Lead",
+    "side": "customer"
+   },
+   {
+    "name": "Ingrid Nair",
+    "role": "Solutions Engineer",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Calderwick Leasing moves policy and commission data between Salesforce, NetSuite and an on-prem FTP server with scripts and manual CSVs, which causes delays and failed files. They want an automated, secure sync with record-level error handling, daily reconciliation and an audit trail. The handoff is too manual and the FTP server is their riskiest touchpoint.",
+ "requirements": [
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall sync policy and commission data between Salesforce, NetSuite and the on-prem FTP server in place of the current scripts and manual CSV process.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a policy update in Salesforce, then it reaches NetSuite without a manual CSV step.",
+    "Commission files are exchanged with the FTP server automatically."
+   ],
+   "source": {
+    "quote": "I own the current scripts and the manual CSV process between Salesforce, NetSuite, and the FTP server.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:01:41",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle three thousand two hundred policy and commission records per day.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 3,200 records in a day, then all are processed within the latency targets."
+   ],
+   "source": {
+    "quote": "So please design for three thousand two hundred.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:07:53",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall sync account and policy identifiers, effective dates, premium amounts, commission rates, billing schedules and broker-of-record details.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a synced policy, then all six field groups match between Salesforce and NetSuite."
+   ],
+   "source": {
+    "quote": "Account and policy identifiers, effective dates, premium amounts, commission rates, billing schedules, and broker-of-record details.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:03:01",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-2",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall sync status flags for cancellations and endorsements.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a cancelled or endorsed policy, then its status flag is set in NetSuite."
+   ],
+   "source": {
+    "quote": "We also need status flags for cancellations and endorsements.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:03:01",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-3",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall maintain a stable cross-reference table between Salesforce policy line custom objects and NetSuite invoice and commission records.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a Salesforce policy line, then the cross-reference table returns its NetSuite record."
+   ],
+   "source": {
+    "quote": "We need a stable cross-reference table.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:03:41",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall authenticate to Salesforce with OAuth and to NetSuite with token-based authentication tied to a dedicated integration role, and never store credentials in plain text.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the Salesforce connection, then it uses OAuth.",
+    "Given the NetSuite connection, then it uses token-based authentication on a dedicated integration role."
+   ],
+   "source": {
+    "quote": "For NetSuite we use token-based authentication tied to a dedicated integration role.",
+    "speaker": "Ingrid Nair",
+    "timestamp": "00:04:27",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall provide SAML single sign-on for the platform console, multi-factor authentication for administrators, an IP allowlist and secrets managed in the customer's vault.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a console user, then sign-in is through SAML SSO.",
+    "Given an administrator, then MFA is required.",
+    "Secrets are read from the customer's vault."
+   ],
+   "source": {
+    "quote": "We need SAML single sign-on for the platform console, multi-factor authentication for administrators, an IP allowlist, and secrets managed in our vault.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:04:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-3",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall connect to the FTP server with SFTP only, PGP encryption and a dedicated least-privilege service account.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a file transfer, then it uses SFTP and the file is PGP encrypted.",
+    "The service account has only the permissions needed."
+   ],
+   "source": {
+    "quote": "The FTP server must use SFTP only, PGP encryption, and a dedicated service account with least privilege.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:04:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-4",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall use separate NetSuite roles for sandbox and production, with production limited to the finance subsidiaries Calderwick uses and no global administrator.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the production role, then it can only touch the named finance subsidiaries.",
+    "No integration role is a global administrator."
+   ],
+   "source": {
+    "quote": "separate roles for sandbox and production, and production should only touch the finance subsidiaries that Calderwick uses.",
+    "speaker": "Chloe Calloway",
+    "timestamp": "00:05:36",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "The system shall sync standard policy updates from Salesforce to NetSuite every fifteen minutes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a standard update at time T, then it is in NetSuite before T + 15 minutes."
+   ],
+   "source": {
+    "quote": "For standard updates, fifteen minutes is acceptable.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:07:06",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-2",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a policy is cancelled, the system shall sync the cancellation within two minutes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a cancellation at time T, then it is in NetSuite before T + 2 minutes."
+   ],
+   "source": {
+    "quote": "Within two minutes for cancellations, because a cancellation can stop a renewal notice.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:07:06",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-1",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce a daily reconciliation report showing Salesforce opportunities, NetSuite invoices and FTP commission files.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a day, then one report covers Salesforce opportunities, NetSuite invoices and FTP commission files."
+   ],
+   "source": {
+    "quote": "We need a daily reconciliation report showing Salesforce opportunities, NetSuite invoices, and FTP commission files.",
+    "speaker": "Chloe Calloway",
+    "timestamp": "00:08:41",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-2",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall flag unmatched records and show totals by carrier and by subsidiary in the reconciliation report.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an unmatched record, then it is flagged in the report.",
+    "Totals are shown by carrier and by subsidiary."
+   ],
+   "source": {
+    "quote": "It should flag unmatched records and totals by carrier and by subsidiary.",
+    "speaker": "Chloe Calloway",
+    "timestamp": "00:08:41",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep an audit trail of who or what changed a mapping, when, and the source payload hash.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a mapping change, then the audit trail shows the actor, the time and the source payload hash."
+   ],
+   "source": {
+    "quote": "The report also needs an audit trail: who or what changed a mapping, when, and the source payload hash.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:09:06",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain audit logs for seven years.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an audit log entry created on date D, then it is retrievable until D + 7 years."
+   ],
+   "source": {
+    "quote": "We retain audit logs for seven years.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:09:06",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When one record fails, the system shall continue processing the rest of the batch.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a batch with one failing policy, then all other records are processed."
+   ],
+   "source": {
+    "quote": "We want record-level error handling, not whole-batch failure.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:09:54",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-2",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record fails, the system shall put it in an error queue with the original payload, error code and timestamp.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed record, then the queue entry holds the original payload, an error code and a timestamp."
+   ],
+   "source": {
+    "quote": "Errors should go to a queue with the original payload, error code, and timestamp.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:09:54",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-3",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a file is missing or a batch exceeds the fifteen-minute window, the system shall alert operations.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a missing file, then operations is alerted.",
+    "Given a batch running longer than 15 minutes, then operations is alerted."
+   ],
+   "source": {
+    "quote": "operations needs an alert if a file is missing or a batch exceeds the fifteen-minute window.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:10:18",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-4",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record fails, the system shall retry three times over fifteen minutes and then route it to manual review.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a record that keeps failing, then it is retried three times within 15 minutes and then appears in manual review."
+   ],
+   "source": {
+    "quote": "Yes, three retries over fifteen minutes, then route to manual review.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:11:02",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-5",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record is replayed manually, the system shall process it idempotently so no invoice is duplicated.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the same record replayed twice, then exactly one invoice exists in NetSuite."
+   ],
+   "source": {
+    "quote": "Manual replay must be idempotent so we don’t duplicate invoices.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:11:02",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-5",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "When authentication fails five times, the system shall lock the integration account and alert the security team.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given five failed authentication attempts, then the integration account is locked and the security team is alerted."
+   ],
+   "source": {
+    "quote": "failed authentication attempts should lock the integration account after five attempts and alert our security team.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:11:23",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall give operations analysts a dashboard of failed records and missing FTP files.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed record or a missing FTP file, then it is shown on the operations dashboard."
+   ],
+   "source": {
+    "quote": "Operations analysts need a dashboard for failed records and missing FTP files.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:12:09",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-2",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall give IT admin controls and logs.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an IT administrator, then admin controls and logs are available."
+   ],
+   "source": {
+    "quote": "IT needs admin controls and logs.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:12:09",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-2",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall support about forty operations users and eight finance users.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 40 operations users and 8 finance users, then all can use their dashboards and reports."
+   ],
+   "source": {
+    "quote": "We have about forty operations users and eight finance users.",
+    "speaker": "Theo Lindgren",
+    "timestamp": "00:12:09",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-3",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "When a failed commission file is replayed in production, the system shall require approval from a second person.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a replay request for a production commission file, then it runs only after a second user approves."
+   ],
+   "source": {
+    "quote": "I need a simple approval workflow for replaying failed commission files.",
+    "speaker": "Chloe Calloway",
+    "timestamp": "00:12:32",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-6",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall reach the on-prem FTP server through a secure outbound connection from documented egress addresses that the customer allowlists.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the vendor's documented egress addresses, then connections to the FTP server come only from those addresses."
+   ],
+   "source": {
+    "quote": "the integration needs a secure outbound connection from your platform.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:13:17",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "technology",
+   "statement": "Salesforce uses custom objects for policy lines while NetSuite uses native invoice and commission records.",
+   "source": {
+    "quote": "Salesforce has custom objects for policy lines, while NetSuite uses native invoice and commission records.",
+    "speaker": "Lucia Yilmaz",
+    "timestamp": "00:03:41",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "technology",
+   "statement": "The FTP server is on-prem behind the customer's firewall.",
+   "source": {
+    "quote": "The FTP server sits behind our firewall",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:13:17",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "organizational",
+   "statement": "Vendor egress addresses must be documented before the customer allowlists them.",
+   "source": {
+    "quote": "We can allowlist your egress addresses, but we need them documented.",
+    "speaker": "Sofia Mbeki",
+    "timestamp": "00:13:17",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "organizational",
+   "statement": "The requirements summary is due Wednesday afternoon for security review before the Thursday session.",
+   "source": {
+    "quote": "Please send the summary by Wednesday afternoon so Sofia and I can review the security section.",
+    "speaker": "Chloe Calloway",
+    "timestamp": "00:14:04",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Automatic retries use exponential backoff as the vendor proposed.",
+   "risk_if_wrong": "A different retry pattern may be expected within the fifteen-minute window."
+  },
+  {
+   "id": "A-2",
+   "statement": "Data flows from Salesforce to NetSuite, with commission files exchanged through the FTP server.",
+   "risk_if_wrong": "A two-way sync would change the design."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "What budget is available?",
+   "why_it_matters": "Not discussed.",
+   "topic": "budget"
+  },
+  {
+   "id": "Q-2",
+   "question": "What are the target pilot and go-live dates?",
+   "why_it_matters": "Only the review meeting was scheduled.",
+   "topic": "timeline"
+  },
+  {
+   "id": "Q-3",
+   "question": "What measurable outcomes define success?",
+   "why_it_matters": "Not discussed.",
+   "topic": "success_criteria"
+  },
+  {
+   "id": "Q-4",
+   "question": "Which regulations or standards drive the seven-year retention and audit needs?",
+   "why_it_matters": "No framework was named.",
+   "topic": "compliance"
+  },
+  {
+   "id": "Q-5",
+   "question": "Which direction do commission files move through the FTP server, and in what format?",
+   "why_it_matters": "The FTP role was described only in general terms.",
+   "topic": "systems"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1"
+   ],
+   "note": "Salesforce, NetSuite and on-prem FTP server; file direction to confirm."
+  },
+  "data": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-DAT-1",
+    "R-DAT-2",
+    "R-DAT-3"
+   ],
+   "note": "Field groups, status flags and cross-reference table."
+  },
+  "volume": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-VOL-1",
+    "R-VOL-2"
+   ],
+   "note": "3,200 records a day at peak; 40 operations and 8 finance users."
+  },
+  "latency_sla": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-SLA-2"
+   ],
+   "note": "Fifteen minutes standard, two minutes for cancellations."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2",
+    "R-SEC-3",
+    "R-SEC-4",
+    "R-SEC-5",
+    "R-SEC-6"
+   ],
+   "note": "OAuth, token auth, SAML SSO, MFA, IP allowlist, vault, SFTP and PGP, scoped roles, lockout."
+  },
+  "error_handling": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-ERR-1",
+    "R-ERR-2",
+    "R-ERR-3",
+    "R-ERR-4",
+    "R-ERR-5"
+   ],
+   "note": "Record-level handling, error queue, alerts, three retries, idempotent replay."
+  },
+  "compliance": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2"
+   ],
+   "note": "Audit trail and seven-year retention; no named regulation."
+  },
+  "budget": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  },
+  "timeline": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  },
+  "success_criteria": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  }
+ },
+ "conflicts": [
+  {
+   "description": "Daily volume: first stated as two thousand five hundred records per day, later corrected to three thousand two hundred at peak (two thousand two hundred on a quiet day). Final: design for three thousand two hundred.",
+   "sources": [
+    {
+     "quote": "We’re seeing about two thousand five hundred policy and commission records per day.",
+     "speaker": "Theo Lindgren",
+     "timestamp": "00:02:22",
+     "call_number": 1
+    },
+    {
+     "quote": "we’re closer to three thousand two hundred records per day at peak",
+     "speaker": "Theo Lindgren",
+     "timestamp": "00:07:53",
+     "call_number": 1
+    }
+   ]
+  },
+  {
+   "description": "Sync interval for policy updates: a ten-minute sync was considered, then fifteen minutes was chosen for standard updates.",
+   "sources": [
+    {
+     "quote": "We were thinking a ten-minute sync for policy updates",
+     "speaker": "Theo Lindgren",
+     "timestamp": "00:06:22",
+     "call_number": 1
+    },
+    {
+     "quote": "Let’s say every fifteen minutes for standard updates",
+     "speaker": "Theo Lindgren",
+     "timestamp": "00:06:22",
+     "call_number": 1
+    }
+   ]
+  }
+ ]
+}

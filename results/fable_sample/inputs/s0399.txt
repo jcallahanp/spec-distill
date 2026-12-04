@@ -1,0 +1,23 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kinsella Labs (fictional HR tech vendor). Date: 2026-10-06. Call 1.
+# Participants: Hiro Strand (Operations Manager, Kinsella Labs), Theo Ishikawa (Compliance Officer, Kinsella Labs), Mei Ng (Sales Engineer, vendor)
+
+[00:00:02] Mei Ng: Hi Hiro, hi Theo—thanks for making the time. I want to make sure I understand the Stripe to NetSuite flow and where the legacy SQL Server fits, if at all.
+[00:00:17] Hiro Strand: Sure, happy to. Quick note, we may get a little choppy because I’m jumping between this and a support queue, but we’ll get through it.
+[00:00:31] Theo Ishikawa: I’m mostly here to understand the data fields and reporting impact, so I’ll listen first and jump in if something looks off.
+[00:00:45] Mei Ng: Perfect. Can you walk me through the current workflow—who touches what between Stripe and NetSuite?
+[00:00:57] Hiro Strand: Ops watches Stripe for failed payments and plan changes, then finance manually creates invoices and journal entries in NetSuite. It’s about two people doing daily reconciliation, and honestly it’s a lot of copy-paste.
+[00:01:14] Mei Ng: And roughly what volume are we talking about on the Stripe side?
+[00:01:27] Hiro Strand: Around 1,200 to 1,500 payments a month normally, spiking to maybe 2,000 in renewal months. Mostly card, some ACH.
+[00:01:45] Mei Ng: Got it. Which NetSuite areas are in play—just financials, or are there other modules?
+[00:01:59] Hiro Strand: NetSuite financials, multi-subsidiary. And we have that legacy SQL Server with old customer IDs that we still reference internally, but it’s messy.
+[00:02:17] Theo Ishikawa: On the data side, I’d want the customer ID and subscription status mapping to be very clear, because finance and ops use different identifiers today.
+[00:02:29] Mei Ng: That’s exactly where our platform’s mapping templates can help—we have prebuilt Stripe and NetSuite connectors, and you can layer custom field transforms on top.
+[00:02:44] Hiro Strand: Maybe—let’s see how the templates handle our custom fields before we commit to that. We’ve been burned by “prebuilt” before.
+[00:02:57] Mei Ng: Fair enough. What reporting do you need out of NetSuite once this is flowing?
+[00:03:12] Hiro Strand: Monthly revenue by product and region, plus a daily summary of payments and fees. Finance wants gross versus net visible without exporting to spreadsheets.
+[00:03:28] Theo Ishikawa: Sorry, just to jump in—the gross versus net of fees is important, and we need the fee amount stored separately, not just netted into the total.
+[00:03:42] Hiro Strand: Yes, exactly. And on budget, we’ve set aside roughly $18k to $25k for implementation, with annual platform cost under $15k. Also, we’re not going to include the legacy SQL Server in phase one—that one’s out of scope.
+[00:04:03] Mei Ng: Understood—legacy SQL is out for phase one. So the core is Stripe payments and subscriptions into NetSuite financials, with fee-level detail and product/region reporting.
+[00:04:16] Hiro Strand: Right. Send over the mapping questions and the custom field list, and Theo can scan the field definitions with me.
+[00:04:35] Mei Ng: Will do—I’ll share a draft flow diagram and a short mapping questionnaire, and we can pick it up from there. Thanks both.

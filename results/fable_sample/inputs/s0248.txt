@@ -1,0 +1,33 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Insurance Partners (fictional equipment leasing). Date: 2026-09-24. Call 1.
+# Participants: Dev Achebe (Controller, Embervale Insurance Partners), Jonah Osei (E-commerce Manager, Embervale Insurance Partners), Grace Ng (Integration Lead, Embervale Insurance Partners), Arjun Moreau (Sales Engineer, vendor)
+
+[00:00:08] Arjun Moreau: Hi everyone, Arjun Moreau here, sales engineer on our platform side. Thanks for making the time — how's the week treating you all?
+
+[00:00:19] Dev Achebe: Not bad, honestly. Month-end just wrapped so it's about as calm as it gets. Dev Achebe, controller.
+
+[00:00:31] Grace Ng: Grace Ng, integration lead — I'll probably cover most of the technical detail. So, quick background: partners push CSV files to our SFTP server, one per lease batch, and we pull them with a scheduled script into Oracle EBS through a custom concurrent program. It runs hourly, and there's quite a bit of manual retry when a file fails validation.
+
+[00:00:55] Arjun Moreau: Got it. And roughly how many files are we talking about on a typical day?
+
+[00:01:03] Grace Ng: 60 to 80 on a normal day, higher around quarter-end.
+
+[00:01:12] Jonah Osei: I'd say more like 30 to 40, at least from what I see coming through on the e-commerce side.
+
+[00:01:20] Grace Ng: That's just your slice, though — the total across all partners is higher.
+
+[00:01:29] Arjun Moreau: Okay, no problem, we can reconcile that with a file count later. What about timing — is there a window when the data has to be in EBS?
+
+[00:01:45] Dev Achebe: Yes — the previous day's leases need to be posted by 6 a.m. ET. So I'd say files should land within 15 minutes of hitting the SFTP.
+
+[00:02:01] Jonah Osei: Sorry, before we move on — reporting's the bigger pain for me, honestly. Right now a file fails and nobody knows until a partner calls us. I want a dashboard showing received, validated, loaded, with error reasons, plus a daily summary email to the leasing ops team.
+
+[00:02:22] Grace Ng: And just quickly on the pickup side — if we switch from the hourly job to event-based pickup, which would help that reporting, the partner contracts need updating. That's a separate conversation.
+
+[00:02:34] Arjun Moreau: Understood, we can dig into that on the technical call.
+
+[00:02:48] Dev Achebe: Actually, Arjun, let me correct myself on the timings. 15 minutes is too loose for the morning window. Between 4 and 6 a.m. we'd want under 5 minutes. Outside that window, 15 is fine.
+
+[00:03:10] Arjun Moreau: Under 5 in the morning window, 15 otherwise — got it. For next steps I'd like a couple of sample CSVs, your EBS interface spec if you have it, and 30 days of file counts so we can settle the volume question. Then we'd do a technical deep dive with Grace's team.
+
+[00:03:22] Dev Achebe: That works. Grace will send those over this week.

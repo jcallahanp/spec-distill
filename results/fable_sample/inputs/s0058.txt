@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kinsella College (fictional community college). Date: 2026-01-13. Call 1.
+# Participants: Zara Lindgren (Compliance Officer, Kinsella College), Sofia Moreau (Finance Lead, Kinsella College), Rosa Yilmaz (Account Executive, vendor)
+
+[00:00:13] Rosa Yilmaz: Thanks for making time, both of you. How’s the start of the semester going over there?
+[00:00:26] Zara Lindgren: Busy, as usual. We’re still chasing a few room scheduling changes, but nothing too dramatic.
+[00:00:41] Sofia Moreau: And Finance is knee-deep in spring billing, so this is a nice break, honestly.
+[00:00:59] Rosa Yilmaz: I’ll take it. I wanted to understand how Banner and Canvas are talking today, and where you’d like our platform to fit.
+[00:01:17] Zara Lindgren: Today the registrar’s office runs a couple of exports out of Banner, then IT loads them into Canvas. It’s pretty manual.
+[00:01:35] Sofia Moreau: Sorry—just to jump in—we also pull some section data from that older SQL Server database for advisor flags, so it’s not only Banner.
+[00:01:50] Rosa Yilmaz: No, that’s helpful. So Banner is the main source, but there’s a legacy SQL Server piece too. What data actually needs to move?
+[00:02:08] Zara Lindgren: Mainly student ID, section ID, term, enrollment status, and rosters going into Canvas. We’d also like final grades to come back to Banner.
+[00:02:27] Rosa Yilmaz: Got it. So roster and enrollment downstream to Canvas, grades upstream to Banner. Is that the primary flow?
+[00:02:49] Sofia Moreau: Yes, for now. There are also some noncredit sections and dual-enrollment students, and those get messy because they’re coded a little differently.
+[00:03:07] Rosa Yilmaz: Okay. And who touches this workflow day to day?
+[00:03:27] Zara Lindgren: Registrar’s office kicks off the term setup, IT handles failed jobs, and about 120 faculty and staff use the Canvas rosters. A smaller group of about 15 people handle grade submission.
+[00:03:48] Rosa Yilmaz: That helps. On volume, how much change are we talking about on a normal day?
+[00:04:10] Sofia Moreau: Honestly, it varies. A few thousand roster and section changes a day, and at term start maybe quite a bit more. I don’t have an exact count in front of me.
+[00:04:29] Rosa Yilmaz: That’s fine. And when something fails today, how do people find out?
+[00:04:47] Sofia Moreau: Someone checks the export log, usually after faculty say a student is missing. Sometimes a late add just sits there until we notice.
+[00:05:06] Rosa Yilmaz: So if we’re designing error handling, what should happen when a record fails?
+[00:05:28] Zara Lindgren: Retry maybe three times, then write it to an exception table and email the registrar group. We don’t want silent failures. If it’s a bad student ID, flag it with the term and section so someone can fix it.
+[00:05:47] Rosa Yilmaz: That makes sense. What about latency? How quickly do changes need to show up in Canvas?
+[00:06:09] Sofia Moreau: Enrollment changes should appear within 15 minutes during business hours. Overnight batches should be done by 6 a.m. so faculty see the right rosters before class.
+[00:06:28] Rosa Yilmaz: Good. And reporting—what do you need to see from the integration?
+[00:06:50] Zara Lindgren: A weekly report with sync counts, exceptions, and retry stats by term. Maybe a simple dashboard for the registrar. Nothing fancy, but we need to know what failed and why.
+[00:07:07] Rosa Yilmaz: Understood. What would success look like six months in?
+[00:07:29] Sofia Moreau: Cutting manual rekeying by around 70%, reducing grade entry errors by half, and getting the registrar under five hours a week on sync issues. That would be a win.
+[00:07:47] Rosa Yilmaz: And from a budget standpoint, is there a range you’ve set aside for this?
+[00:08:10] Sofia Moreau: We’ve got room between $60,000 and $80,000 for first-year platform and services. I’d need to keep it in that range.
+[00:08:29] Rosa Yilmaz: That’s helpful. What about the legacy SQL Server database—what data comes from there?
+[00:08:52] Zara Lindgren: Advisor flags, a few hold codes, and maybe 12 fields total. It’s not the core integration, but we’d like it included if it’s not a huge lift.
+[00:09:10] Rosa Yilmaz: Great. I’ll send over a scoping document, a data mapping template, and a short questionnaire about exception routing and reporting. Then we can compare notes with your registrar and IT folks.
+[00:09:30] Sofia Moreau: Perfect. We’ll review it with them and get back to you with any corrections.
+[00:09:52] Rosa Yilmaz: Sounds good. Thanks again—this gives me a solid starting point.
+[00:10:14] Zara Lindgren: Thanks, Rosa. Talk soon.

@@ -1,0 +1,507 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Embervale Trading",
+    "date": "2026-11-08",
+    "participants": [
+      {
+        "name": "Darnell Moreau",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Kwame Ng",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Embervale Trading moves orders, prices and inventory between Adobe Commerce and SAP Business One through manual CSV exports on an old on-prem FTP server that is being retired next year. It wants orders, inventory and product data automated over APIs, with reconciliation and exception reporting and no duplicate sales orders. A pilot is wanted by January 15, 2027 and go-live by February 2, 2027.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall create SAP Business One sales orders from Adobe Commerce web orders automatically.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a web order in Adobe Commerce, then a matching sales order exists in SAP B1 without manual import."
+      ],
+      "source": {
+        "quote": "We run Adobe Commerce for the web storefront and SAP Business One for inventory, purchasing, and accounting.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:00:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 450 web orders and 1,100 order lines a day, with peaks of 900 orders and 2,300 lines.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 900 orders with 2,300 lines in one day, then all become SAP B1 sales orders."
+      ],
+      "source": {
+        "quote": "Peak can hit 900 orders a day, maybe 2,300 lines.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle 2,800 active SKUs, varying with seasonal items.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the full catalog of 2,800 SKUs, then every SKU is mapped."
+      ],
+      "source": {
+        "quote": "We have 2,800 active SKUs, though the catalog goes up and down with seasonal items.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry order number, customer code, SKU, quantity, unit price, tax code, shipping method and ship-to address for orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced order, then all eight fields are present in SAP B1."
+      ],
+      "source": {
+        "quote": "For orders: order number, customer code, SKU, quantity, unit price, tax code, shipping method, and ship-to address.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry SKU, warehouse, quantity on hand and next available date for inventory.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inventory update, then all four fields reach Adobe Commerce."
+      ],
+      "source": {
+        "quote": "For inventory: SKU, warehouse, quantity on hand, and next available date.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:02:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall access Adobe Commerce with an integration user whose role is limited to sales orders and customer reads.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration user, then it cannot read or write outside sales orders and customer reads."
+      ],
+      "source": {
+        "quote": "We have an integration user with a role limited to sales orders and customer reads.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:02:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall access SAP B1 with a service account through the Service Layer, IP-restricted to the customer's internal range.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a call from outside the allowed range, then SAP B1 access is refused."
+      ],
+      "source": {
+        "quote": "It's IP-restricted to our internal range.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not rely on the shared FTP service account.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the new integration, then no flow authenticates with the shared FTP account."
+      ],
+      "source": {
+        "quote": "The FTP server uses a shared service account, which I'd like to move away from.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide an event queue with automatic retry and an alert dashboard for failed order creation.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "I don't want to commit to a dashboard before we know what breaks.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:04:07",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation report of orders received in Adobe Commerce versus sales orders created in SAP B1, with order number and reason for each mismatch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a mismatched order, then the daily report shows its order number and the reason."
+      ],
+      "source": {
+        "quote": "I need a daily reconciliation report: orders received in Adobe Commerce versus sales orders created in SAP B1.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:04:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP B1 rejects an order, the system shall retry three times over fifteen minutes, then stop, email the integration inbox and show the order in the exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order rejected 3 times within 15 minutes, then retries stop, an email reaches the integration inbox and the order is in the exception report."
+      ],
+      "source": {
+        "quote": "Three attempts over fifteen minutes is plenty.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:05:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall never create duplicate sales orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a retried order, then exactly one sales order exists in SAP B1."
+      ],
+      "source": {
+        "quote": "We can't have duplicate sales orders.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:05:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a customer is on credit hold, the system shall route the order to a review queue instead of retrying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order for a credit-hold customer, then it is in the review queue and is not retried."
+      ],
+      "source": {
+        "quote": "If a customer is on credit hold, that needs to route to a queue for review instead of retrying forever.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:05:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall match customers on the SAP B1 customer code held as a custom customer attribute in Adobe Commerce, and send unmatched web accounts to a review queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order whose web account has no SAP customer, then it is placed in the review queue."
+      ],
+      "source": {
+        "quote": "Customer code in SAP B1 is the key.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:06:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map case-pack SKUs to their different SAP item numbers using a customer-supplied cross-reference table of about 40 SKUs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a case-pack SKU in the table, then the order line uses the mapped SAP item number."
+      ],
+      "source": {
+        "quote": "We have a few case-pack SKUs that map to a different SAP item number.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:07:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall take the tax code from the customer record, leave tax amount calculation to SAP B1, and map shipping method to a standard SAP code.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced order, then no tax amount is sent from Adobe Commerce and the shipping method is a valid SAP code."
+      ],
+      "source": {
+        "quote": "Tax code comes from the customer record, but tax amount should be calculated in SAP B1.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:07:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use APIs for orders and inventory and use the FTP server only as a temporary price file fallback.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the order and inventory flows, then neither touches the FTP server."
+      ],
+      "source": {
+        "quote": "So I don't want the new integration to depend on it.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:07:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send product data (SKU descriptions and active status) from SAP B1 to Adobe Commerce nightly.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a changed SKU description or active status in SAP B1, then Adobe Commerce shows it after the nightly run."
+      ],
+      "source": {
+        "quote": "And we also need product data—SKU descriptions and active status—flowing from SAP B1 to Adobe Commerce nightly.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:08:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall run the pilot on a subset of about 200 SKUs and 50 orders a day, with mapping built for the full catalog.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the pilot, then about 200 SKUs and 50 orders a day flow, and the mapping accepts all 2,800 SKUs."
+      ],
+      "source": {
+        "quote": "A subset is fine for pilot—maybe 200 SKUs and 50 orders a day.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:08:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly failed-record summary by error type.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week of failures, then a summary grouped by error type is available for the Monday huddle."
+      ],
+      "source": {
+        "quote": "Yes, by error type.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:09:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot by January 15, 2027 and go-live by February 2, 2027.",
+      "source": {
+        "quote": "We'd like a pilot by January 15, 2027, and go-live by February 2, 2027.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:06:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "technology",
+      "statement": "The on-prem FTP server is only reachable over VPN and is being retired next year.",
+      "source": {
+        "quote": "The FTP server is only available over VPN, and it's being retired next year.",
+        "speaker": "Darnell Moreau",
+        "timestamp": "00:07:58",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Prices and inventory keep flowing from SAP B1 to Adobe Commerce as today, inventory over APIs and prices possibly by temporary file.",
+      "risk_if_wrong": "Price sync design changes if a price API is required from day one."
+    },
+    {
+      "id": "A-2",
+      "statement": "The customer will supply the SKU cross-reference table and the shipping method mapping sheet.",
+      "risk_if_wrong": "Mapping is delayed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How quickly must a web order reach SAP B1, and how often must inventory and prices update?",
+      "why_it_matters": "Only the nightly product data cadence was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "Do any regulatory or retention rules apply, given the medical supply business?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What measurable result defines a successful pilot and go-live?",
+      "why_it_matters": "No success measure was stated beyond reconciliation.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the FTP server decommission date, and what does the SAP Service Layer expose?",
+      "why_it_matters": "The vendor is sending these questions to IT.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Adobe Commerce, SAP Business One, legacy FTP being retired; Service Layer details open."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Order and inventory fields, customer and SKU matching, tax and shipping rules."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Normal and peak orders, lines and SKU count."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Nightly product data only; order and inventory latency not stated."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "Integration user, IP-restricted service account, move away from shared FTP account."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Retry window, alerts, no duplicates, review queues."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot January 15, 2027; go-live February 2, 2027."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

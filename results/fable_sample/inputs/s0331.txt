@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Halvorn Labs (fictional martech startup). Date: 2026-07-12. Call 1.
+# Participants: Lucia Novak (Director of IT, Halvorn Labs), Omar Nair (Finance Lead, Halvorn Labs), Elena Moreau (Solutions Engineer, vendor)
+
+[00:00:14] Elena Moreau: Hi Lucia, hi Omar—thanks for making time. I know calendars are tight right now.
+[00:00:27] Lucia Novak: Morning Elena. We're, yes, busy quarter but good to get this moving.
+[00:00:39] Omar Nair: Hi Elena. I've got about thirty minutes before a board prep thing, so hopefully we can cover the finance side.
+[00:00:52] Elena Moreau: Absolutely. I'd like to map current systems, data flow, security, and a few operational constraints, then talk budget and next steps. Sound okay?
+[00:01:05] Lucia Novak: Yes. Quick context: Halvorn Labs is a martech startup—campaign analytics and audience tooling. We bill mostly through Stripe subscriptions, and finance lives in NetSuite.
+[00:01:22] Elena Moreau: Got it. And I saw a note about a legacy SQL Server database—where does that fit?
+[00:01:35] Omar Nair: That's where product usage and some campaign delivery stats live. Finance pulls a monthly CSV from it for revenue add-ons. It's... not ideal.
+[00:01:47] Lucia Novak: And it's read-only for us in IT, mostly. The product team owns the schema, so any integration touching it needs to be very careful.
+[00:02:03] Elena Moreau: Understood. So source of truth for billing is Stripe, target NetSuite, plus SQL Server as reference data. What objects need to move? Customers, invoices, payments, subscriptions?
+[00:02:21] Omar Nair: All of those. We need Stripe invoices and payments to create or update NetSuite invoice and cash receipt records. And subscriptions—well, NetSuite needs revenue recognition schedules.
+[00:02:38] Lucia Novak: Also customer records. We have duplicates in NetSuite from manual entry, so matching by Stripe customer ID is important.
+[00:02:55] Elena Moreau: Good. Do you want the legacy SQL Server to enrich the NetSuite records, or just stay separate?
+[00:03:10] Lucia Novak: Hmm. Omar, you probably have a stronger opinion.
+[00:03:22] Omar Nair: I'd like usage metrics attached to invoice lines eventually, but phase one maybe just the Stripe-to-NetSuite core. Let's not overcomplicate.
+[00:03:39] Elena Moreau: That makes sense. On volume—how many Stripe events or invoices are we talking about per month?
+[00:03:52] Omar Nair: Roughly twelve thousand charges a month, maybe a bit more at quarter close.
+[00:04:07] Lucia Novak: Wait—twelve? No, we're processing closer to forty thousand payment events a month when you include retries and subscription updates. Omar's looking at settled charges only.
+[00:04:23] Omar Nair: I'm looking at finance-relevant charges. Retries aren't invoices. But okay, the event stream is larger.
+[00:04:40] Elena Moreau: Okay, we'll need to clarify event scope later. For error handling, what should happen when a NetSuite write fails—say a missing GL account or duplicate invoice?
+[00:04:58] Lucia Novak: It can't silently fail. We need a retry queue, and after, say, three attempts, an alert to IT and finance with the payload. And a reconciliation report.
+[00:05:16] Omar Nair: Yes, and I need to see unmatched payments daily. If Stripe says paid but NetSuite doesn't have it, that's a problem.
+[00:05:34] Elena Moreau: Our platform can do dead-letter queues and replay. We also have a reconciliation dashboard pattern; you could replay failed records after correcting the master data. Would that help?
+[00:05:52] Lucia Novak: Maybe. Let's see—I'd want to understand how much configuration that takes before committing.
+[00:06:10] Elena Moreau: Fair. On auth and security—Stripe access via restricted API key, NetSuite via token-based auth. Do you have secrets management requirements?
+[00:06:29] Lucia Novak: Yes. No keys in spreadsheets. We use a secrets vault, and the integration should rotate credentials. Also PCI—card data must never land in our logs or SQL Server.
+[00:06:47] Omar Nair: Right, PCI DSS scope is a big deal. We don't want card numbers anywhere near the integration.
+[00:07:04] Elena Moreau: Agreed. We'd use Stripe tokens and only pass payment metadata. Any data residency concerns for customer records?
+[00:07:21] Lucia Novak: EU customer data stays in EU regions for the analytics product, but finance records in NetSuite are US. We'll need to be careful with field-level mapping.
+[00:07:39] Elena Moreau: Okay. Budget-wise, is there an approved range for this integration work?
+[00:07:56] Omar Nair: We've penciled in about twenty-five thousand for year one, including implementation. That's the finance view.
+[00:08:14] Lucia Novak: Hmm, I thought we had up to fifty for the right security and reconciliation setup. But we can circle back.
+[00:08:31] Elena Moreau: Got it—sounds like we should validate both scope and budget internally. Next step from me: I'll send a system-mapping questionnaire and a draft sequence for Stripe-to-NetSuite plus the SQL reference data, and we can schedule a follow-up with your NetSuite admin. Thanks both.

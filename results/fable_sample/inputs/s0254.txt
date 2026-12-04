@@ -1,0 +1,23 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Duskfern Transport (fictional fulfilment centre). Date: 2026-08-28. Call 1.
+# Participants: Rafael Delacroix (Operations Manager, Duskfern Transport), Pavel Okafor (Clinical Systems Analyst, Duskfern Transport), Bruno Quinlan (Solutions Architect, vendor)
+
+[00:00:06] Bruno Quinlan: Morning, Rafael, Pavel. Bruno Quinlan from the integration platform—thanks for making the time. How’s the fulfilment centre holding up this week?
+[00:00:24] Rafael Delacroix: Morning, Bruno. Busy, as usual—peak season prep is already starting. We’re good, though. Pavel’s joining from the systems side.
+[00:00:44] Pavel Okafor: Hi, Bruno. Sorry, I was on another call—can you hear me okay?
+[00:01:03] Bruno Quinlan: Yes, loud and clear. I thought we’d spend this first call mapping the Workday-to-ADP flow and the Box piece, then I can recap next steps. Sound okay?
+[00:01:25] Rafael Delacroix: That works. So, short version: phase one is Workday into ADP for worker data—new hires, terminations, job changes, pay rate changes. We want that automated first.
+[00:01:48] Pavel Okafor: Sorry, Rafael—just to jump in—phase one should also include the ADP employee ID write-back into Workday, otherwise our ops team keeps checking two records.
+[00:02:08] Bruno Quinlan: Got it. So phase one: outbound worker changes from Workday to ADP, plus the ADP ID coming back to Workday. And phase two?
+[00:02:30] Rafael Delacroix: Phase two is Box. We keep employee documents in Box—contracts, certifications, right-to-work scans—and we’d want those linked to the Workday worker record. But we’re deliberately not scoping that yet.
+[00:02:53] Pavel Okafor: Right, phase two later. On auth, Workday is OAuth 2.0 with an integration system user and IP allowlisting. ADP is OAuth 2.0 client credentials. Can your platform handle both without us storing secrets on a server?
+[00:03:17] Bruno Quinlan: Yes. We’d keep credentials in the platform vault, rotate them on a schedule—90 days is typical—and use separate connections per environment. For Box, phase two, we’d use a JWT app with scoped access.
+[00:03:38] Rafael Delacroix: Good. Reporting matters to us. We need a weekly reconciliation report showing what synced, what didn’t, and which worker records need attention. Can that come out as a CSV?
+[00:04:00] Bruno Quinlan: We can do a scheduled CSV and a dashboard view. On errors, we’d put failed records in a retry queue, send alerts to your ops mailbox, and let someone reprocess after correcting the source data. Is that close to what you need?
+[00:04:23] Pavel Okafor: Yes. And for success criteria, I’d say 95 percent of routine new hire and job change records should flow without manual touch, with the exception report available by 8 a.m. each business day.
+[00:04:47] Rafael Delacroix: Timeline-wise, we’d like phase one live in eight weeks. Phase two can follow after we stabilise phase one—probably next quarter, but we’ll confirm.
+[00:05:07] Bruno Quinlan: That’s helpful. I’d suggest a phased plan: discovery and connection setup first, then phase one build and test, then cutover. Phase two stays as a separate design once phase one is stable.
+[00:05:31] Pavel Okafor: One more on ADP auth—does the connector support ADP’s sandbox and production tenants separately? We don’t want test data touching production.
+[00:05:53] Bruno Quinlan: It does. We’ll configure separate tenants and credentials, and I’ll note the ADP ID write-back and Box phase two as explicit scope items. Next step from me is a short requirements recap and a proposed phase one plan.
+[00:06:12] Rafael Delacroix: Perfect. Send that over, and we’ll review internally. Pavel can pull the Workday integration user details and ADP tenant info.
+[00:06:33] Bruno Quinlan: Great—I’ll get the recap out today. Thanks, both. Talk soon.

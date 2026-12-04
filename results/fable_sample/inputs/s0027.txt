@@ -1,0 +1,30 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Thistlewood Clinics (fictional outpatient clinics). Date: 2026-01-23. Call 1.
+# Participants: Sofia Brennan (Finance Lead, Thistlewood Clinics), Beatriz Yilmaz (Registrar, Thistlewood Clinics), Ingrid Yilmaz (Account Executive, vendor)
+
+[00:00:02] Ingrid Yilmaz: Hi Sofia and Beatriz, thanks for making time. I’m Ingrid with the integration platform team. I’d like to confirm today’s focus is connecting Workday to ADP for Thistlewood Clinics, and then capture requirements, constraints, and next steps.
+[00:00:20] Sofia Brennan: Thanks, Ingrid. Yes, I’m Sofia, Finance Lead. We’re evaluating an integration between Workday HCM and ADP Workforce Now so payroll gets cleaner employee data without our current spreadsheet handoff.
+[00:00:39] Beatriz Yilmaz: I’m Beatriz, one of the registrars. I handle a lot of the new-hire and job-change entries in Workday before payroll, so I can speak to the day-to-day process.
+[00:00:57] Ingrid Yilmaz: Great. Can you confirm which Workday modules and which ADP product are in scope today?
+[00:01:13] Sofia Brennan: Workday HCM is the source for worker records. ADP Workforce Now is the target for payroll and tax filing. We are not including any other HR systems in this first call.
+[00:01:31] Ingrid Yilmaz: Understood. How are you moving data between them now?
+[00:01:45] Sofia Brennan: Today Beatriz and the registrar team export a CSV from Workday every Monday and upload it to ADP. Payroll then fixes exceptions before the biweekly run. It works, but it’s manual and error-prone.
+[00:02:08] Beatriz Yilmaz: I usually pull active employees, new hires, and job changes. I check employee IDs and pay rates by hand. During busy hiring weeks it can take most of a day.
+[00:02:28] Ingrid Yilmaz: That’s helpful. What volume are we talking about?
+[00:02:43] Sofia Brennan: We have about 1,850 employees across 42 outpatient clinics. On average we see 60 to 75 new hires a month, 150 to 200 job or pay changes, and around 30 terminations. Payroll runs biweekly.
+[00:03:08] Beatriz Yilmaz: And some months are heavier because we open new clinic locations or cover seasonal demand. The file can be a few hundred rows even outside open enrollment.
+[00:03:30] Ingrid Yilmaz: What are the main pain points you want the integration to solve?
+[00:03:45] Sofia Brennan: We want to remove the manual CSV step, reduce duplicate entry, and catch errors before payroll closes. The finance team also needs a reliable audit trail of what changed and when.
+[00:04:08] Beatriz Yilmaz: From my side, I’d like registrars to get a clear exception notice instead of finding out after payroll has already processed a bad record.
+[00:04:27] Ingrid Yilmaz: I’m hearing error prevention and visibility. Are there compliance constraints we need to design around?
+[00:04:44] Sofia Brennan: Yes, HIPAA is the big one. Even though this is payroll data, some Workday fields can touch leave or medical information. We will only send the minimum necessary employee data, and no diagnosis, medical leave reason, or clinical notes should ever go to ADP through this integration.
+[00:05:08] Ingrid Yilmaz: That makes sense. So we should explicitly exclude medical leave detail and keep the payload to payroll-relevant fields. Would SSNs be included?
+[00:05:27] Sofia Brennan: SSNs are needed for payroll and tax, but they must be encrypted in transit and at rest, and masked in logs. Access should be role-based, and we need audit logs retained for six years to support HIPAA documentation.
+[00:05:52] Beatriz Yilmaz: Also, please don’t put SSNs in any notification emails. Registrars just need the employee ID and the field that failed.
+[00:06:08] Ingrid Yilmaz: Agreed. Our platform can mask sensitive fields in logs and route only non-sensitive exception details. I want to be clear on scope: are benefits enrollment or payroll history part of this phase?
+[00:06:29] Sofia Brennan: No, I want to rule that out explicitly. We are not going to include benefits enrollment, 401(k) deductions, or historical payroll data in this phase. Those stay with our benefits vendor and ADP’s existing records. This phase is active worker data and current changes only.
+[00:06:54] Ingrid Yilmaz: Thank you, that’s a clean boundary. What budget range has been approved for the first year?
+[00:07:12] Sofia Brennan: We have about 45,000 dollars approved for year one, including implementation and subscription. If the scope grows beyond that, I’d need to go back to the finance committee.
+[00:07:33] Ingrid Yilmaz: Understood. And what timeline are you targeting?
+[00:07:47] Sofia Brennan: We’d like to go live by March 16, 2026, before the next payroll cycle after Q1 close. Next steps on our side are a security questionnaire, a BAA review, and a technical call with Beatriz and our payroll manager.
+[00:08:12] Ingrid Yilmaz: Perfect. I’ll send a follow-up with the security questionnaire, draft BAA, pricing assumptions, and a proposed technical call for next week. Thanks, Sofia and Beatriz.

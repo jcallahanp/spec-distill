@@ -1,0 +1,30 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Harrowgate Freight (fictional regional logistics company). Date: 2026-06-09. Call 1.
+# Participants: Lucinda Okonkwo-Hale (Dispatch Systems Manager, Harrowgate Freight), Bertrand Sille (Finance Analyst, Harrowgate Freight), Milan Dragovic (Solutions Engineer, vendor)
+
+[00:00:06] Milan Dragovic: Thanks for joining. I understand you want shipment status from your dispatch system showing up in Salesforce for the customer service team. Is that right?
+[00:00:27] Lucinda Okonkwo-Hale: That's right. Our dispatch system is homegrown, it sits on SQL Server, and the service reps live in Salesforce. Every shipment status change in dispatch needs to update the matching shipment record in Salesforce.
+[00:00:53] Milan Dragovic: What kind of volume are we looking at?
+[00:01:03] Lucinda Okonkwo-Hale: About five thousand shipments a day.
+[00:01:13] Milan Dragovic: And each shipment has several status changes?
+[00:01:24] Lucinda Okonkwo-Hale: Four on average: booked, picked up, out for delivery, delivered.
+[00:01:36] Lucinda Okonkwo-Hale: Actually, wait, scratch the five thousand. I was reading last year's slide. It's eight thousand shipments a day now.
+[00:01:53] Bertrand Sille: I'm not sure that's right either. Billing invoiced an average of six thousand five hundred shipments a day last quarter.
+[00:02:10] Lucinda Okonkwo-Hale: Billing excludes the subcontracted loads, Bertrand.
+[00:02:21] Bertrand Sille: Fair, but eight thousand still sounds high to me.
+[00:02:32] Milan Dragovic: We can come back to the number. How fresh does the status need to be in Salesforce?
+[00:02:46] Lucinda Okonkwo-Hale: The status must be in Salesforce within fifteen minutes of the change in dispatch. Reps get calls the moment a truck is late.
+[00:03:04] Milan Dragovic: How should we connect to Salesforce?
+[00:03:14] Lucinda Okonkwo-Hale: It has to be OAuth with a dedicated integration user, our Salesforce admin insists on it. No personal logins.
+[00:03:30] Milan Dragovic: And if an update fails?
+[00:03:39] Bertrand Sille: Failed updates have to go to a queue that we can replay. And I'd like a daily email with the count of failures.
+[00:03:56] Milan Dragovic: Any compliance requirements on the data?
+[00:04:06] Lucinda Okonkwo-Hale: Not that I know of. It's shipment data, no payment details. I'd want to confirm with our legal counsel though.
+[00:04:23] Milan Dragovic: Timeline and budget?
+[00:04:31] Bertrand Sille: Budget is capped at forty thousand dollars for this fiscal year.
+[00:04:43] Lucinda Okonkwo-Hale: And it has to be live before peak season, so by October fifteenth.
+[00:04:56] Lucinda Okonkwo-Hale: Hang on, I've just pulled the live report from dispatch while we were talking. It's seven thousand two hundred shipments a day, averaged over the last ninety days. Use that number and ignore what I said earlier.
+[00:05:22] Bertrand Sille: That I can believe. Seven thousand two hundred, agreed.
+[00:05:34] Milan Dragovic: Great, I'll size for that. What does success look like?
+[00:05:46] Lucinda Okonkwo-Hale: Reps stop calling dispatch to ask where a truck is. Today that's about three hundred calls a day, and I want it under fifty.
+[00:06:04] Milan Dragovic: Clear. I'll send the summary.

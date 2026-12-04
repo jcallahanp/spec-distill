@@ -1,0 +1,37 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Tolliver Supply Co. (fictional home goods retail). Date: 2026-01-24. Call 1.
+# Participants: Marcus Achebe (Registrar, Tolliver Supply Co.), Sam Achebe (Supply Chain Manager, Tolliver Supply Co.), Jonah Calloway (Sales Engineer, vendor)
+
+[00:00:15] Jonah Calloway: Hi Marcus, hi Sam—Jonah Calloway from the integration platform. Thanks for making time. How's the weather out your way?
+[00:00:21] Marcus Achebe: Morning, Jonah. Cold but clear. We're in the middle of inventory count week, so I may be a little distracted.
+[00:00:28] Sam Achebe: Same here. I'm joining from the warehouse office, so if you hear a forklift, that's normal.
+[00:00:36] Jonah Calloway: Understood. I'll keep us moving. Today I'd like to understand your Workday-to-ADP flow, the reporting around it, compliance constraints, users, timeline, and what success looks like. Sound good?
+[00:00:47] Marcus Achebe: Yes. Right now we export a worker file from Workday and load it into ADP for payroll. It's mostly manual, with a couple of checks in between.
+[00:01:03] Sam Achebe: Sorry to cut in—Marcus owns the file, but my team feels the pain when new store hires don't land in payroll on time.
+[00:01:14] Jonah Calloway: That's helpful. What data elements are you moving today, and which ones are most error-prone?
+[00:01:29] Marcus Achebe: Worker demographics, job code, location, compensation, tax withholding, direct deposit, and some deduction codes. The bank and tax fields are the risky ones.
+[00:01:44] Sam Achebe: And seasonal hires add a few hundred records, sometimes more around the holidays, so the volume spikes.
+[00:01:59] Jonah Calloway: Got it. Roughly how many active employees, and how often does payroll run?
+[00:02:17] Marcus Achebe: About 3,200 active employees across 58 stores. We were thinking a nightly batch at 11 p.m. to stage changes before payroll review.
+[00:02:31] Sam Achebe: Seasonal is fuzzy—maybe a few hundred extra, but it changes by store. Weekly payroll is the main cycle.
+[00:02:48] Jonah Calloway: So weekly payroll, with change staging nightly. What about new hires, terminations, and pay changes—do they need to be reflected immediately?
+[00:03:05] Marcus Achebe: New hires need to be in ADP before the Monday cutoff. Terminations should stop pay same day if possible. Pay changes can wait for the weekly file, but they need an approval record.
+[00:03:21] Jonah Calloway: And reporting—I see Power BI in the mix. What are you reporting on today?
+[00:03:38] Sam Achebe: We have a Power BI dashboard for overtime by store and a payroll exceptions list. It's fed from ADP exports and some manual Workday extracts. It's not reliable.
+[00:03:52] Jonah Calloway: What would success look like for this integration?
+[00:04:10] Marcus Achebe: Payroll file errors under 1%, no manual rekeying of bank details, and a clean audit trail for every change. We also want the Power BI dashboard refreshed daily.
+[00:04:28] Jonah Calloway: Timeline-wise, what are you targeting?
+[00:04:43] Sam Achebe: Pretty fast—end of Q1 if we can. But we'd rather get compliance right than rush a bad cutover.
+[00:05:02] Jonah Calloway: Compliance is important here. What regulations or internal controls drive the requirements?
+[00:05:20] Marcus Achebe: GDPR for our Ireland and Germany store employees. Their worker data can't leave the EU region, and we need field-level encryption for bank and tax IDs.
+[00:05:40] Jonah Calloway: That's a key constraint. What about financial controls—SOX or payroll audit requirements?
+[00:05:55] Marcus Achebe: Yes, SOX. We need an audit trail showing who changed direct deposit or tax withholding, and segregation of duties so the person who creates a change can't approve it.
+[00:06:12] Sam Achebe: Sorry, one sec—the warehouse team is waving at me. Okay, I'm back. Where were we?
+[00:06:31] Jonah Calloway: No problem. We were on audit and retention. How long do you need to keep those audit logs?
+[00:06:49] Marcus Achebe: Seven years for payroll audit records. And we need the logs exportable to Power BI or a SIEM for quarterly reviews.
+[00:07:06] Jonah Calloway: Who are the users, and what does their workflow look like day to day?
+[00:07:27] Marcus Achebe: Payroll ops has five or six users, HR ops has maybe three, and finance has two approvers. They review exceptions, approve changes, and release the file to ADP.
+[00:07:44] Jonah Calloway: That's helpful. Anything else on the workflow that we should capture before we talk next steps?
+[00:08:03] Marcus Achebe: Actually, I need to correct the timing I mentioned earlier—not 11 p.m. nightly. Payroll ops starts at 6, so make it 5 a.m. daily, plus an extra Monday noon run.
+[00:08:20] Sam Achebe: And for next steps, can you send a requirements draft and a security questionnaire? We'll need our ADP admin and legal to review the GDPR pieces.
+[00:08:36] Jonah Calloway: Absolutely. I'll send the draft flow, data-field list, compliance questions, and a proposed timeline. We'll set up a follow-up with your ADP admin and legal, and I'll include the Power BI refresh requirement. Thanks, both.

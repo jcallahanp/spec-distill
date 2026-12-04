@@ -1,0 +1,400 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Juniperra Financial",
+    "date": "2026-10-15",
+    "participants": [
+      {
+        "name": "Maren Ruiz",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Mei Delacroix",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Ken Tanaka",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Juniperra Financial receives CSV files from carrier and partner systems over SFTP and loads them into Oracle EBS by hand. It wants each partner file mapped and posted to Oracle EBS payables and commissions automatically, with strict security, no partial batches, and a seven-year audit trail for examiners. Go-live is December 1, after the partner change freeze.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load CSV files dropped by several partners over SFTP into Oracle EBS, mostly payables and commissions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a valid partner CSV on SFTP, then its records are posted to Oracle EBS without manual loading."
+      ],
+      "source": {
+        "quote": "Target is Oracle EBS—mostly payables and commissions.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map each partner's CSV layout separately, sharing a format only in the staging layer.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given two partners with different layouts, then each has its own mapping."
+      ],
+      "source": {
+        "quote": "We need each partner file mapped separately; no smashing them into one format unless it’s just the staging layer.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to SFTP with SSH keys and keep files PGP-encrypted at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SFTP connection, then it authenticates with an SSH key; given a stored file, then it is PGP-encrypted."
+      ],
+      "source": {
+        "quote": "SFTP must use SSH keys, and files should be PGP-encrypted at rest.",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use no shared passwords.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given all integration credentials, then none is a shared password."
+      ],
+      "source": {
+        "quote": "No shared passwords.",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall hold Oracle EBS credentials in the platform vault, never in a CSV or email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the EBS credentials, then they exist only in the vault."
+      ],
+      "source": {
+        "quote": "For Oracle EBS, credentials go in your vault—we’re not putting them in a CSV or email.",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep all partner inbound traffic on SFTP only, with no direct partner access to Oracle.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a partner connection, then it reaches SFTP only and never Oracle EBS."
+      ],
+      "source": {
+        "quote": "And no, we won’t open Oracle directly to the partner; all inbound stays SFTP only.",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a file fails validation, the system shall put it in an exception queue and not post a partial batch to EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file with one invalid record, then zero records from it are posted to EBS and the file is in the exception queue."
+      ],
+      "source": {
+        "quote": "On error handling, if a file fails validation, put it in an exception queue and don’t post a partial batch to EBS.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall support retry of failed files.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed file, then it can be retried."
+      ],
+      "source": {
+        "quote": "We need retry, and a daily reconciliation report with counts and error reasons sent to ops.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall send ops a daily reconciliation report with counts and error reasons.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day of file loads, then ops receives one report with record counts and error reasons."
+      ],
+      "source": {
+        "quote": "a daily reconciliation report with counts and error reasons sent to ops",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of every file, record status and change, showing who touched what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any file or record, then the audit trail shows its status history with user and time."
+      ],
+      "source": {
+        "quote": "Every file, record status, and change needs an audit trail.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a log entry, then it is retrievable 7 years later."
+      ],
+      "source": {
+        "quote": "Retain logs seven years.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall show rejected records by partner in the report, not only a total.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given rejected records from two partners, then the report shows a count per partner."
+      ],
+      "source": {
+        "quote": "compliance also wants the report to show rejected records by partner, not just a total",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:02:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Go-live is December 1; the partner change freeze runs through November.",
+      "source": {
+        "quote": "partner change freeze runs through November, so December 1 is more realistic",
+        "speaker": "Mei Delacroix",
+        "timestamp": "00:02:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Budget for phase one is fifty-five thousand, including the audit reporting.",
+      "source": {
+        "quote": "Actually, let’s call it fifty-five thousand if we include the audit reporting.",
+        "speaker": "Maren Ruiz",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Retry means re-processing a corrected or re-sent file as a whole batch.",
+      "risk_if_wrong": "Record-level retry would conflict with the no-partial-batch rule."
+    },
+    {
+      "id": "A-2",
+      "statement": "Budget figures are in dollars; no currency was stated.",
+      "risk_if_wrong": "Estimate is compared against the wrong amount."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which fields does each partner CSV contain and how many partner layouts exist?",
+      "why_it_matters": "Layouts differ per partner and none was described.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many partners, files and records per day or month?",
+      "why_it_matters": "No volumes were given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How soon after a file lands must it be posted to Oracle EBS?",
+      "why_it_matters": "No timing was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What measurable result defines success for phase one?",
+      "why_it_matters": "Not stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Partner SFTP CSV drops into Oracle EBS payables and commissions."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Per-partner mapping required; fields not described."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "SSH keys, PGP at rest, vault, no shared passwords, SFTP only."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Exception queue, no partial batch, retry."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Audit trail and seven-year log retention."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Fifty-five thousand for phase one with audit reporting."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "December 1 go-live."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Go-live date changed from November 15 to December 1 because of the partner change freeze; December 1 is final.",
+      "sources": [
+        {
+          "quote": "Let’s target November 15 for go-live.",
+          "speaker": "Maren Ruiz",
+          "timestamp": "00:01:56",
+          "call_number": 1
+        },
+        {
+          "quote": "partner change freeze runs through November, so December 1 is more realistic",
+          "speaker": "Mei Delacroix",
+          "timestamp": "00:02:52",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Phase one budget changed from about forty-five thousand to fifty-five thousand once audit reporting was included; fifty-five thousand is final.",
+      "sources": [
+        {
+          "quote": "Budget-wise, we’ve set aside about forty-five thousand for phase one.",
+          "speaker": "Maren Ruiz",
+          "timestamp": "00:02:35",
+          "call_number": 1
+        },
+        {
+          "quote": "Actually, let’s call it fifty-five thousand if we include the audit reporting.",
+          "speaker": "Maren Ruiz",
+          "timestamp": "00:03:30",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

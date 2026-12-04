@@ -1,0 +1,480 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Pellbrook Insurance Partners",
+    "date": "2026-02-22",
+    "participants": [
+      {
+        "name": "Ingrid Kowalski",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Yuki Duarte",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Femi Ferris",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Lucia Tanaka",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Pellbrook Insurance Partners receives CSV files from 12 trading partners over SFTP and loads them manually into Oracle EBS R12, with about 2% of files failing. They want a clean, validated handoff into EBS with automated error handling and exception reporting that stands up to audit. No timeline or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall hand off partner CSV files received over SFTP into Oracle EBS without manual intervention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A valid partner file is loaded into EBS with no manual step."
+      ],
+      "source": {
+        "quote": "we need a clean handoff from partner files into EBS, not a manual chase every week",
+        "speaker": "Ingrid Kowalski",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support 12 trading partners sending CSV files over SFTP (nine weekly, two daily, one monthly).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Files from all 12 partners are processed on their weekly, daily or monthly cadence."
+      ],
+      "source": {
+        "quote": "We have 12 trading partners sending CSV drops over SFTP.",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:00:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process about 180 files per month averaging 45,000 rows per file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A month of 180 files averaging 45,000 rows is processed."
+      ],
+      "source": {
+        "quote": "Monthly it is about 180 files, average 45,000 rows per file.",
+        "speaker": "Ingrid Kowalski",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall process the 120,000-row monthly commission file and quarter-end volumes that double, with files up to 200 MB.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A 120,000-row file is processed.",
+        "A 200 MB file is processed at quarter-end."
+      ],
+      "source": {
+        "quote": "At quarter-end it doubles, and the files can be 200 MB each.",
+        "speaker": "Ingrid Kowalski",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report exceptions by partner and by file type.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Exception counts can be viewed per partner and per file type."
+      ],
+      "source": {
+        "quote": "we need to see exceptions by partner and by file type, not just a generic failure count",
+        "speaker": "Femi Ferris",
+        "timestamp": "00:01:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall validate files automatically, quarantine bad rows and send an alert within 15 minutes, with no partial load into EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A bad file raises an alert within 15 minutes.",
+        "Bad rows are quarantined.",
+        "No partial load reaches EBS."
+      ],
+      "source": {
+        "quote": "We need automated validation, quarantine of bad rows, and an alert within 15 minutes; no partial load into EBS.",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:02:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a file has errors, the system shall write an error file to a separate /errors folder and email the partner contact and the ops queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An error file appears in the /errors folder.",
+        "The partner contact and the ops queue each receive an email."
+      ],
+      "source": {
+        "quote": "Error file back to a separate /errors folder, plus email to the partner contact and our ops queue.",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall accept files named partner_code_YYYYMMDD.csv.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A file named partner_code_YYYYMMDD.csv is recognised and attributed to the partner."
+      ],
+      "source": {
+        "quote": "File naming is partner_code_YYYYMMDD.csv",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall have files received by the 6 p.m. ET cutoff ready for the 7 p.m. EBS load.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Files received by 6 p.m. ET are included in the 7 p.m. EBS load."
+      ],
+      "source": {
+        "quote": "cutoff is 6 p.m. ET, and EBS load runs at 7 p.m.",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:03:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily exception report at 8 a.m. and a weekly partner scorecard.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An exception report is available at 8 a.m. each day.",
+        "A partner scorecard is produced each week."
+      ],
+      "source": {
+        "quote": "I need a daily exception report at 8 a.m., a weekly partner scorecard",
+        "speaker": "Femi Ferris",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep audit history for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit history is retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "audit history for seven years",
+        "speaker": "Femi Ferris",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall show file count, row count, pass rate and top three error types on the partner scorecard.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The scorecard shows file count, row count, pass rate and the top three error types per partner."
+      ],
+      "source": {
+        "quote": "The scorecard should show file count, row count, pass rate, and top three error types.",
+        "speaker": "Femi Ferris",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall never deliver Broker of Record commission data to the wrong partner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Error files and emails for a BOR file reach only the partner that sent it."
+      ],
+      "source": {
+        "quote": "We cannot send it to the wrong partner.",
+        "speaker": "Ingrid Kowalski",
+        "timestamp": "00:04:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load into the existing Oracle EBS staging tables in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Phase one loads use the existing staging tables."
+      ],
+      "source": {
+        "quote": "Use existing staging tables for phase one.",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall be delivered with mapping documentation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Mapping documentation from partner CSV to EBS staging tables is delivered."
+      ],
+      "source": {
+        "quote": "But we need mapping documentation and a rollback plan",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall prevent duplicate entries in EBS and provide a rollback plan for loads.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Reloading the same file creates no duplicate entries in EBS.",
+        "A documented rollback plan exists."
+      ],
+      "source": {
+        "quote": "finance will not accept duplicate entries in EBS",
+        "speaker": "Yuki Duarte",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report from the integration layer that each file was received, validated and loaded, with timestamps.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "For any file, the integration layer shows received, validated and loaded timestamps."
+      ],
+      "source": {
+        "quote": "We need to prove a file was received, validated, and loaded, with timestamps.",
+        "speaker": "Femi Ferris",
+        "timestamp": "00:05:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Validation covers the failures seen today: malformed headers, duplicate policy IDs and date-format issues.",
+      "risk_if_wrong": "Other failure types would still need manual fixes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "When some rows fail, is the whole batch rejected or do good rows proceed while bad rows are quarantined?",
+      "why_it_matters": "Yuki and Ingrid gave different positions.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which fields does each partner file contain and how do they map to the staging tables?",
+      "why_it_matters": "Mapping spreadsheet is still to be sent.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How quickly after arrival must a file be validated, outside the 6 p.m. cutoff and 7 p.m. load?",
+      "why_it_matters": "Only the alert time and load schedule were given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "How does the platform authenticate to SFTP and EBS, and what protection does the sensitive BOR file need?",
+      "why_it_matters": "No authentication or encryption requirements were stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "Which regulation or policy drives the seven-year audit history?",
+      "why_it_matters": "Only the retention period was given.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "What is the target date for phase one?",
+      "why_it_matters": "Not discussed.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-8",
+      "question": "What measurable result means 'done' (e.g. failure rate below today's 2%)?",
+      "why_it_matters": "The vendor asked but no measure was given.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Partner SFTP CSV to Oracle EBS R12 via existing staging tables."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "File naming and mapping documentation; fields not described."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "Partners, files per month, rows, peak, quarter-end."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "15-minute alert, 6 p.m. cutoff, 7 p.m. load."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Only BOR misdelivery concern."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Validation, quarantine, error file; partial-load rule unresolved."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Seven-year audit history, no regulation named."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not quantified."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Bad-row handling is undecided: IT asked for no partial load into EBS, while supply chain suggested good rows might proceed with bad rows quarantined and asked for the rule to be made clear.",
+      "sources": [
+        {
+          "quote": "no partial load into EBS",
+          "speaker": "Yuki Duarte",
+          "timestamp": "00:02:28",
+          "call_number": 1
+        },
+        {
+          "quote": "Actually, maybe bad rows go to quarantine and good rows proceed, but we need the rule clear.",
+          "speaker": "Ingrid Kowalski",
+          "timestamp": "00:02:49",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

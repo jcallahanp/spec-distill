@@ -1,0 +1,577 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Fenmarrow Supply",
+    "date": "2026-09-27",
+    "participants": [
+      {
+        "name": "Aisha Abernathy",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Ingrid Brennan",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Mensah",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Petrov",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Theo Kowalski",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Fenmarrow Supply re-keys supplier master data from Coupa into S/4HANA and moves purchase orders with an unlogged flat-file job that fails weekly, blocking goods receipts and invoices. They want automated, traceable Coupa to S/4HANA flows plus supplier documents in Box, meeting SOX audit needs. An auditor finding and the March 31 fiscal year-end drive the dates.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a supplier is created in Coupa, the system shall create it in S/4HANA without manual re-keying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new Coupa supplier, it exists in S/4HANA with no manual entry."
+      ],
+      "source": {
+        "quote": "It gets created in Coupa, and then somebody re-keys it into S/4HANA.",
+        "speaker": "Ingrid Brennan",
+        "timestamp": "00:01:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 850 active suppliers and 35 to 50 new suppliers a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "50 new suppliers in a month are synced with no backlog."
+      ],
+      "source": {
+        "quote": "We have about 850 active suppliers, and we're onboarding 35 to 50 new ones a month since the acquisition closed.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:02:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a purchase order is created in Coupa, the system shall send it to S/4HANA, replacing the scheduled flat-file job.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Coupa PO, it exists in S/4HANA.",
+        "The flat-file job is no longer used."
+      ],
+      "source": {
+        "quote": "Coupa creates the PO, and then an old scheduled job pushes flat files over to SAP.",
+        "speaker": "Pavel Mensah",
+        "timestamp": "00:03:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall make purchase orders available in S/4HANA so branch clerks can post goods receipts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Coupa PO, a clerk at any of the nine branches can post the goods receipt against it."
+      ],
+      "source": {
+        "quote": "The clerks at our nine branches can't do the goods receipt because the PO isn't there, so the invoice blocks downstream.",
+        "speaker": "Pavel Mensah",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle roughly 1,200 POs, 4,800 invoice lines and about 1,500 goods receipts a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A month with 1,200 POs, 4,800 invoice lines and 1,500 goods receipts is processed."
+      ],
+      "source": {
+        "quote": "Roughly 1,200 POs a month, 4,800 invoice lines, and about 1,500 goods receipts across the branches.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 60 contracts a quarter.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "60 contracts in a quarter are processed."
+      ],
+      "source": {
+        "quote": "Contracts are low — 60 a quarter.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall include supplier documents held in Box (signed contracts, W-9s, certificates of insurance) in the integration.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Supplier documents in Box can be found from the supplier they belong to."
+      ],
+      "source": {
+        "quote": "Signed supplier contracts, W-9s, certificates of insurance.",
+        "speaker": "Ingrid Brennan",
+        "timestamp": "00:05:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall make every message in the PO-to-invoice-to-payment flow traceable for SOX ITGC audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every message can be traced end to end.",
+        "The number of failed records in a period can be reported."
+      ],
+      "source": {
+        "quote": "The PO-to-invoice-to-payment flow is directly in our ITGC audit scope, so every message has to be traceable.",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep for seven years the full payload, approver identity, timestamps and proof that no record was edited afterwards.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each message log holds full payload, approver identity and timestamps.",
+        "Logs are tamper-evident.",
+        "Logs are kept 7 years."
+      ],
+      "source": {
+        "quote": "Full payload, approver identity, timestamps, and proof that nobody edited it after the fact.",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:05:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate integrations with OAuth 2.0 client credentials, with no shared passwords and no personal API keys.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every connection uses OAuth 2.0 client credentials.",
+        "No shared password or personal API key is configured."
+      ],
+      "source": {
+        "quote": "OAuth 2.0 client credentials, no shared passwords, no personal API keys.",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:06:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use named service accounts, each with an assigned human owner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every service account has a name and a recorded human owner."
+      ],
+      "source": {
+        "quote": "Every service account is named and has a human owner assigned to it.",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:06:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall read secrets from the customer's vault, with rotation every 90 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Secrets are read from the customer vault.",
+        "Secrets rotate every 90 days."
+      ],
+      "source": {
+        "quote": "Secrets live in our vault and rotate every 90 days.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Box with a JWT app scoped to a service account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Box connection uses a JWT app with access limited to one service account."
+      ],
+      "source": {
+        "quote": "Box is a JWT app scoped to a service account, nothing broader.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:07:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Coupa from allowlisted IP addresses.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The vendor's egress ranges are provided and allowlisted in Coupa."
+      ],
+      "source": {
+        "quote": "Coupa we'll do with IP allowlisting, so we'd need your egress ranges.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:07:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not process data outside North America.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All processing runs in North America."
+      ],
+      "source": {
+        "quote": "no processing outside North America",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:07:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use mTLS on the S/4HANA connection.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "To be decided offline with the vendor architect."
+      ],
+      "source": {
+        "quote": "let's take that offline with your architect",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:08:01",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall serve the procurement, AP and branch receiving users in the approval path.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "About 45 people in the approval path can work without manual re-keying."
+      ],
+      "source": {
+        "quote": "Call it 45 people in the approval path.",
+        "speaker": "Ingrid Brennan",
+        "timestamp": "00:08:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall not rely on email alerts as a fallback for failures.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Failure handling does not depend on email alerts."
+      ],
+      "source": {
+        "quote": "we're not going to run this on email alerts as a fallback",
+        "speaker": "Ingrid Brennan",
+        "timestamp": "00:08:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall place it in a retry queue and show it on a dashboard.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed message is in the retry queue.",
+        "The failure is visible on a dashboard."
+      ],
+      "source": {
+        "quote": "We want a retry queue and a dashboard, not a mailbox.",
+        "speaker": "Ingrid Brennan",
+        "timestamp": "00:08:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not sync requisitions into S/4HANA.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No requisition data flows to S/4HANA."
+      ],
+      "source": {
+        "quote": "We're not syncing requisitions into S/4HANA",
+        "speaker": "Pavel Mensah",
+        "timestamp": "00:09:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "The platform must be able to read secrets from the customer's vault.",
+      "source": {
+        "quote": "If your platform can't read from the vault, that's a problem for us.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:06:58",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Fiscal year-end is March 31.",
+      "source": {
+        "quote": "Fiscal year-end is March 31.",
+        "speaker": "Aisha Abernathy",
+        "timestamp": "00:09:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Supplier master is due by December 12.",
+      "source": {
+        "quote": "Supplier master by December 12.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:09:49",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "PO and goods receipt are due by February 6.",
+      "source": {
+        "quote": "PO and goods receipt by February 6.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:09:49",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "timeline",
+      "statement": "Box documents are planned for March.",
+      "source": {
+        "quote": "Box documents in March, if we're being realistic.",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:09:49",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "S/4HANA is reached through its OData endpoint behind the customer's gateway.",
+      "risk_if_wrong": "Connectivity design changes if another interface is needed."
+    },
+    {
+      "id": "A-2",
+      "statement": "Goods receipts and invoices are part of the PO flow to be integrated between Coupa and S/4HANA.",
+      "risk_if_wrong": "Scope and sizing would be wrong if those stay manual."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which supplier, PO, goods receipt and invoice fields must sync, and in which direction does each object flow?",
+      "why_it_matters": "No field-level detail or direction for receipts and invoices was given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How quickly must a supplier or PO created in Coupa appear in S/4HANA?",
+      "why_it_matters": "No latency target was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many retries, who works the retry queue, and how are users told of a failure if not by email?",
+      "why_it_matters": "Only a retry queue and dashboard were named.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "What target replaces the forty-day average on three-way match exceptions?",
+      "why_it_matters": "The pain was quantified but no target was set.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "Is mTLS required on the S/4HANA side?",
+      "why_it_matters": "Deferred to a session with the vendor architect.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-7",
+      "question": "What should the Box integration do with supplier documents (link, file, index)?",
+      "why_it_matters": "Only the document types and a March date were given.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4"
+      ],
+      "note": "Coupa, S/4HANA and Box; requisitions out of scope."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Objects named; no field-level detail."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "Suppliers, POs, invoice lines, receipts and contracts sized."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No latency target stated."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6"
+      ],
+      "note": "OAuth 2.0, vault, named accounts, JWT, IP allowlisting; mTLS open."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Retry queue and dashboard, no email fallback; details open."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "SOX traceability, seven-year logs, North America processing."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "December 12, February 6, March; fiscal year-end March 31."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Forty-day three-way match pain stated, no target."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,606 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Elderbrook Components",
+    "date": "2026-10-26",
+    "participants": [
+      {
+        "name": "Sam Tanaka",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Felix Ferris",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Darnell Nair",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Ferris",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Elderbrook Components needs procurement data to flow from Coupa to SAP S/4HANA, with Twilio alerting people when POs or invoices fail. As a public company it needs SOX-grade audit trails, controlled changes and careful handling of banking and EU supplier data. Production go-live is wanted in Q1 2027, ideally the first week of March.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Coupa as the source with SAP S/4HANA as the target for finance and inventory.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record created in Coupa, then it is delivered to SAP S/4HANA."
+      ],
+      "source": {
+        "quote": "Source is Coupa for procurement—requisitions, purchase orders, supplier master, invoices.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use managed service accounts and API credentials without changing the existing authentication of Coupa or SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration, then it runs on dedicated service accounts and no change is made to Coupa SSO or the SAP directory."
+      ],
+      "source": {
+        "quote": "the integration still needs service accounts and API credentials managed properly",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:01:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send failure notifications through Twilio by SMS and voice callback.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a critical failure, then a Twilio SMS or voice callback is sent."
+      ],
+      "source": {
+        "quote": "Twilio sits on the notification side—mostly SMS and some voice callbacks for critical alerts.",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:02:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync supplier master, purchase orders, goods receipts, invoices and payment status in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the five object types, then a record of that type flows between Coupa and SAP."
+      ],
+      "source": {
+        "quote": "phase one should be supplier master, purchase orders, goods receipts, invoices, and payment status",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map cost center, GL account, tax code, currency and vendor banking details.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invoice, then cost center, GL account, tax code and currency arrive in SAP with the Coupa values."
+      ],
+      "source": {
+        "quote": "We need cost center, GL account, tax code, currency, and vendor banking details mapped cleanly.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply extra controls to vendor banking data.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given vendor banking details, then access to them is restricted beyond other fields."
+      ],
+      "source": {
+        "quote": "Banking data is sensitive, so it may need extra controls.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use OAuth or SAML where applicable, IP allowlisting, secrets rotation every ninety days and no shared user accounts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's secrets, then each is rotated at least every 90 days.",
+        "Given a connection from a non-allowlisted IP, then it is refused."
+      ],
+      "source": {
+        "quote": "we’ll need OAuth or SAML where applicable, IP allowlisting, secrets rotation every ninety days, and no shared user accounts",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:02:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "When an administrator accesses the integration, the system shall tie the access to a named individual and log it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an admin action, then the log names the individual who did it."
+      ],
+      "source": {
+        "quote": "Also, any admin access to the integration needs to be tied to named individuals and logged.",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:02:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an immutable audit trail of mapping changes, message reprocessing and production deployment approvals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a mapping change, a reprocessed message or a production deployment, then an unalterable entry shows who did or approved it and when."
+      ],
+      "source": {
+        "quote": "We need an immutable audit trail of who changed what mapping, when a message was reprocessed, and who approved a production deployment.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 4,200 purchase orders, 9,600 invoice lines and 1,800 supplier master changes a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month with those volumes, then all records are processed without manual intervention."
+      ],
+      "source": {
+        "quote": "About 4,200 purchase orders a month, 9,600 invoice lines, and maybe 1,800 supplier master changes during a busy month.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:04:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle quarter-end invoice spikes of about three times normal volume.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given about 28,800 invoice lines in a quarter-end month, then all are processed without manual babysitting."
+      ],
+      "source": {
+        "quote": "During quarter-end we can spike to roughly three times normal for invoices",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:04:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support up to 2,000 Twilio notifications a day at peak.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given 2,000 notifications in a day, then all are sent."
+      ],
+      "source": {
+        "quote": "I’d plan for 2,000 a day at peak",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall receive Twilio delivery status callbacks.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a sent notification, then its delivery status is recorded from the Twilio callback."
+      ],
+      "source": {
+        "quote": "We use short codes and a couple of long codes, and we need delivery status callbacks.",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message affecting suppliers or payments has failed two retries, the system shall page the on-call person through Twilio.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given two failed retries, then the on-call person is paged once."
+      ],
+      "source": {
+        "quote": "Twilio should page the on-call person after two failed retries, but we don’t want a text storm.",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:06:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall group failure alerts by error type and include a link to the failed record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given ten failures of one error type, then they are sent as a grouped alert with a link to the failed record, not ten texts."
+      ],
+      "source": {
+        "quote": "Group by error type and include a link to the failed record.",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:06:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall place it in a reconciliation queue with the source payload, error code, timestamp and retry count.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed message, then the queue entry holds all four items and nothing is dropped silently."
+      ],
+      "source": {
+        "quote": "And every failed message needs to land in a reconciliation queue with the source payload, error code, timestamp, and retry count.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:06:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message is retried, the system shall not create a duplicate invoice or payment.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an invoice retried twice, then exactly one invoice exists in SAP."
+      ],
+      "source": {
+        "quote": "We also need idempotency so a retry doesn’t create a duplicate invoice or payment.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:06:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall process EU supplier data in the EU where possible and document the processing for the audit file.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an EU supplier record, then it is processed by an EU-region runtime and the data flow is documented."
+      ],
+      "source": {
+        "quote": "legal wants EU supplier data processed in the EU where possible",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:07:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit-relevant records for seven years, searchable in the first year and afterwards retrievable from archive within 48 hours.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record under one year old, then it can be searched directly.",
+        "Given an archived record, then it is retrieved within 48 hours."
+      ],
+      "source": {
+        "quote": "Seven years for audit-relevant records, with the first year readily searchable.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When retry logic or a mapping is changed, the system shall require a change ticket and approval before the change reaches production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a mapping change without an approved ticket, then it cannot be deployed to production."
+      ],
+      "source": {
+        "quote": "And any changes to retry logic or mappings need a change ticket and approval before production.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall send only a reference ID and a secure link in Twilio messages, with no invoice details, PII or banking data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any SMS alert, then its body has a reference ID and link and no invoice, personal or banking detail."
+      ],
+      "source": {
+        "quote": "I’d rather send a reference ID and a secure link.",
+        "speaker": "Darnell Nair",
+        "timestamp": "00:08:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When personal data such as phone numbers or contact names flows through, the system shall support purpose limitation and deletion on request.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a deletion request for a contact, then their personal data is removed from the integration."
+      ],
+      "source": {
+        "quote": "we need GDPR-style handling: purpose limitation, deletion on request, and a data processing addendum",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:09:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce segregation of duties so the approver of a mapping change cannot also deploy it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user who approved a mapping change, then the platform blocks that user from deploying it."
+      ],
+      "source": {
+        "quote": "the person who approves a mapping change shouldn’t be the same person who deploys it",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:09:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "SAP carries custom GL coding and cost-center logic the integration must respect.",
+      "source": {
+        "quote": "Coupa is fairly standard; SAP has some custom GL coding and cost-center logic we’ve built over the years.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "About $70,000 for implementation and up to $28,000 a year for the subscription.",
+      "source": {
+        "quote": "We’ve penciled in around $70,000 for implementation and up to $28,000 a year for the platform subscription.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:05:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "organizational",
+      "statement": "Security review (questionnaire, penetration test summary, data-flow diagram) must finish before procurement signs; it adds two or three weeks.",
+      "source": {
+        "quote": "We’ll need a completed questionnaire, penetration test summary, and data-flow diagram before procurement signs.",
+        "speaker": "Felix Ferris",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Production go-live in Q1 2027, ideally the first week of March.",
+      "source": {
+        "quote": "We want a production go-live in Q1 2027—ideally the first week of March.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:07:10",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "timeline",
+      "statement": "UAT starts by February 1; contract signature in late November.",
+      "source": {
+        "quote": "UAT needs to start by February 1, and we’d like contract signature in late November so we’re not cramming over the holidays.",
+        "speaker": "Sam Tanaka",
+        "timestamp": "00:07:10",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The platform runtime can be deployed in an EU region with data at rest there, as the vendor said.",
+      "risk_if_wrong": "EU supplier data would be processed outside the EU."
+    },
+    {
+      "id": "A-2",
+      "statement": "OAuth client credentials are used for API-to-API calls.",
+      "risk_if_wrong": "The security review could reject the connection method."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How quickly must POs, invoices and payment status move between Coupa and SAP, and what does immediate alerting mean in minutes?",
+      "why_it_matters": "No sync latency was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "What measurable result defines success after go-live?",
+      "why_it_matters": "No success measure was given.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-3",
+      "question": "Will SAP be reached by OData or IDoc, and which SAP and Coupa endpoints are in scope for EU processing?",
+      "why_it_matters": "The vendor raised both and neither was settled; audit needs it documented.",
+      "topic": "systems"
+    },
+    {
+      "id": "Q-4",
+      "question": "What extra controls does vendor banking data need?",
+      "why_it_matters": "The customer said it may need extra controls without naming them.",
+      "topic": "auth_security"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Coupa source, SAP S/4HANA target, Twilio alerts."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Phase one objects and key fields listed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "4,200 POs, 9,600 invoice lines, 1,800 supplier changes a month; three times at quarter-end."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only immediate alerting was mentioned."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6"
+      ],
+      "note": "OAuth or SAML, allowlisting, ninety-day rotation, named admins, segregation of duties."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Page after two failed retries, grouped alerts, reconciliation queue, idempotency."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5"
+      ],
+      "note": "SOX 404 audit trail, seven-year retention, EU processing, change control."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "About $70,000 implementation and up to $28,000 a year."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Go-live first week of March 2027, UAT by February 1."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,406 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kinsella College",
+    "date": "2026-01-13",
+    "participants": [
+      {
+        "name": "Zara Lindgren",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Sofia Moreau",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Rosa Yilmaz",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kinsella College moves roster and enrollment data from Banner to Canvas through manual exports, with failures found only when faculty report missing students. They want an automated sync of rosters to Canvas and final grades back to Banner, with retries, an exception table and reporting. No deadline was given; the budget is $60,000 to $80,000 for the first year.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall replace the manual Banner exports and Canvas loads with an automated Banner-to-Canvas integration.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a roster change in Banner, then it reaches Canvas without a manual export or load."
+      ],
+      "source": {
+        "quote": "Today the registrar’s office runs a couple of exports out of Banner, then IT loads them into Canvas.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:01:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall read advisor flag data from the legacy SQL Server database.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given advisor flags and hold codes in the SQL Server database, then they are included in the sync."
+      ],
+      "source": {
+        "quote": "we also pull some section data from that older SQL Server database for advisor flags, so it’s not only Banner",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:01:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send student ID, section ID, term, enrollment status and rosters from Banner to Canvas.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an enrollment in Banner, then Canvas shows the student ID, section ID, term and enrollment status on the roster."
+      ],
+      "source": {
+        "quote": "Mainly student ID, section ID, term, enrollment status, and rosters going into Canvas.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send final grades from Canvas back to Banner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a final grade submitted in Canvas, then it is recorded in Banner without re-entry."
+      ],
+      "source": {
+        "quote": "We’d also like final grades to come back to Banner.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support the registrar's office starting term setup, IT handling failed jobs, and about 120 faculty and staff using the Canvas rosters.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the roles named, then each can do its part: registrar starts term setup, IT sees failed jobs, about 120 faculty and staff see rosters in Canvas."
+      ],
+      "source": {
+        "quote": "Registrar’s office kicks off the term setup, IT handles failed jobs, and about 120 faculty and staff use the Canvas rosters.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support about 15 people handling grade submission.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the grade submission group of about 15 people, then each can submit grades that flow to Banner."
+      ],
+      "source": {
+        "quote": "A smaller group of about 15 people handle grade submission.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand roster and section changes a day, with more at term start.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a few thousand roster and section changes in a day, then all are synced within the latency targets."
+      ],
+      "source": {
+        "quote": "A few thousand roster and section changes a day, and at term start maybe quite a bit more.",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:04:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry three times, then write it to an exception table and email the registrar group.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails three retries, then it is in the exception table and the registrar group has received an email."
+      ],
+      "source": {
+        "quote": "Retry maybe three times, then write it to an exception table and email the registrar group.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:05:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails because of a bad student ID, the system shall flag it with the term and section.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record with a bad student ID, then the exception entry shows the term and section."
+      ],
+      "source": {
+        "quote": "If it’s a bad student ID, flag it with the term and section so someone can fix it.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:05:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an enrollment changes during business hours, the system shall show it in Canvas within 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an enrollment change in Banner during business hours, then Canvas shows it within 15 minutes."
+      ],
+      "source": {
+        "quote": "Enrollment changes should appear within 15 minutes during business hours.",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:06:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall complete overnight batches by 6 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the overnight batch, then it has finished by 6 a.m."
+      ],
+      "source": {
+        "quote": "Overnight batches should be done by 6 a.m. so faculty see the right rosters before class.",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:06:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly report of sync counts, exceptions and retry statistics by term.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week of activity, then a report shows sync counts, exceptions with reasons, and retry statistics by term."
+      ],
+      "source": {
+        "quote": "A weekly report with sync counts, exceptions, and retry stats by term.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:06:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a simple dashboard for the registrar.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Maybe a simple dashboard for the registrar.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:06:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall cut manual rekeying by around 70%, halve grade entry errors, and bring the registrar's time on sync issues under five hours a week within six months.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given six months of use, then manual rekeying is down about 70%, grade entry errors are down by half, and the registrar spends under five hours a week on sync issues."
+      ],
+      "source": {
+        "quote": "Cutting manual rekeying by around 70%, reducing grade entry errors by half, and getting the registrar under five hours a week on sync issues.",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:07:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync advisor flags and a few hold codes, about 12 fields in total, from the legacy SQL Server database.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the SQL Server source, then the roughly 12 agreed fields are synced."
+      ],
+      "source": {
+        "quote": "Advisor flags, a few hold codes, and maybe 12 fields total.",
+        "speaker": "Zara Lindgren",
+        "timestamp": "00:08:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "First-year platform and services must stay between $60,000 and $80,000.",
+      "source": {
+        "quote": "We’ve got room between $60,000 and $80,000 for first-year platform and services.",
+        "speaker": "Sofia Moreau",
+        "timestamp": "00:08:10",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Business hours for the 15-minute target follow the college's normal office hours.",
+      "risk_if_wrong": "The latency target could apply to the wrong window."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How should noncredit sections and dual-enrollment students, which are coded differently, be handled?",
+      "why_it_matters": "They break the standard mapping today.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What are the exact daily and term-start change volumes?",
+      "why_it_matters": "Sofia had no exact count; sizing depends on it.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How should the integration authenticate to Banner, Canvas and SQL Server, and what security controls are required?",
+      "why_it_matters": "Not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which compliance rules apply to the student data (for example retention or audit needs)?",
+      "why_it_matters": "Not discussed, though a compliance officer attended.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What are the target pilot and go-live dates?",
+      "why_it_matters": "No timeline was given.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Banner, Canvas, legacy SQL Server."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Core fields named; noncredit and dual-enrollment coding and the 12 SQL Server fields are unclear."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand changes a day, no exact count or term-start peak."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "15 minutes in business hours; overnight batch by 6 a.m."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Three retries, exception table, email to registrar group."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$60,000 to $80,000 first year."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No dates given."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "70% less rekeying, half the grade errors, under five hours a week on sync issues."
+    }
+  },
+  "conflicts": []
+}

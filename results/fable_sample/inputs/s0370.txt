@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Mossbank Medical Group (fictional outpatient clinics). Date: 2026-03-01. Call 1.
+# Participants: Jonah Whitfield (Controller, Mossbank Medical Group), Grace Tanaka (Account Executive, vendor)
+
+[00:00:04] Grace Tanaka: Thanks for making time, Jonah. How's the weather out your way? I heard it was forty-two degrees this morning.
+[00:00:12] Jonah Whitfield: Morning, Grace. Cold but clear. My commute was only twenty-five minutes, so I can't complain. Did you catch the game last night? Three to two in overtime.
+[00:00:27] Grace Tanaka: I did, wild finish. Okay, so I want to make sure I understand your setup. What is Salesforce doing for you today on the clinic side?
+[00:00:41] Jonah Whitfield: Salesforce is where our referral coordinators and front desk teams manage new referrals, patient intake, and insurance verification. NetSuite is our financial system for billing accounts and invoices.
+[00:01:03] Grace Tanaka: Got it. So the integration would take new and updated referral or patient intake records from Salesforce and create or update customers and billing accounts in NetSuite. Is that the main flow?
+[00:01:20] Jonah Whitfield: Mostly, yes. Customer records and billing account setup, with some referral-to-invoice activity. We are outpatient clinics, so the volume is not perfectly flat.
+[00:01:38] Grace Tanaka: What kind of monthly volume are we talking about?
+[00:01:45] Jonah Whitfield: Right now, maybe two thousand five hundred new or changed records a month. During flu season it can spike higher.
+[00:01:59] Grace Tanaka: And when a record fails in NetSuite, what should happen?
+[00:02:09] Jonah Whitfield: We need it to retry three times over about fifteen minutes, then land in a dead-letter queue and post an alert in a Microsoft Teams channel. No silent failures.
+[00:02:30] Grace Tanaka: What latency do you need for successful records?
+[00:02:38] Jonah Whitfield: Standard patient intake and billing account updates should land in NetSuite within fifteen minutes. Urgent referral status changes, maybe five minutes.
+[00:02:58] Grace Tanaka: That helps. What budget range are you working with?
+[00:03:08] Jonah Whitfield: We have some flexibility, but we are trying to keep implementation and first-year subscription under seventy-five thousand dollars if we can.
+[00:03:26] Grace Tanaka: Okay. For error handling, we could also route failed records to a Teams channel with the Salesforce record link and the NetSuite error message. Would that work?
+[00:03:44] Jonah Whitfield: Sorry, one quick thing—
+[00:03:49] Grace Tanaka: No problem, go ahead.
+[00:03:52] Jonah Whitfield: The Teams channel needs to be a dedicated finance-ops channel, not a personal chat. Our billing lead wants visibility, and IT wants the alerts to include the error code.
+[00:04:12] Grace Tanaka: Understood. What about records with missing insurance IDs or incomplete patient details? Should we still create the NetSuite customer?
+[00:04:28] Jonah Whitfield: No. Hold the record and notify the team. Do not create an incomplete customer in NetSuite, because cleanup is painful.
+[00:04:45] Grace Tanaka: How do you want duplicates handled?
+[00:04:52] Jonah Whitfield: Match on Salesforce ID first, and use medical record number as a secondary check. If we find an existing NetSuite customer, update it instead of creating a new one.
+[00:05:14] Grace Tanaka: Let me play that volume back—about two thousand five hundred records a month, correct?
+[00:05:24] Jonah Whitfield: Actually, I should correct that. After the new clinics, it is more like three thousand two hundred records a month. Sorry, I gave you the older number.
+[00:05:44] Grace Tanaka: Thanks for correcting it. We will plan for three thousand two hundred. And just so I have the budget right, is seventy-five thousand a hard ceiling?
+[00:06:02] Jonah Whitfield: Not hard. Our board approved up to eighty-five thousand dollars for year one, but we would like to stay under seventy-five if possible.
+[00:06:22] Grace Tanaka: What is your target timeline?
+[00:06:30] Jonah Whitfield: We would like a pilot by June fifteenth and full rollout by August first.
+[00:06:46] Grace Tanaka: That is helpful. Next step from my side is to write up a short requirements summary covering volume, error handling, latency, and budget, then send a proposed agenda for a technical discovery with your NetSuite admin. Does that work?
+[00:07:10] Jonah Whitfield: Yes. Tuesday works for technical discovery. Please include the Microsoft Teams alert examples in the summary.
+[00:07:25] Grace Tanaka: Will do. I will send the recap today and include a draft error-handling flow.
+[00:07:38] Jonah Whitfield: Perfect. Thanks, Grace. Talk soon.

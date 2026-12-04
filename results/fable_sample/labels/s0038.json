@@ -1,0 +1,473 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Embervale Hotels",
+  "date": "2026-09-13",
+  "participants": [
+   {
+    "name": "Lucia Holloway",
+    "role": "CIO",
+    "side": "customer"
+   },
+   {
+    "name": "Dev Strand",
+    "role": "Solutions Engineer",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Embervale Hotels loads Oracle OPERA PMS data into Snowflake through manual CSV extracts that finance cleans by hand, which is not sustainable across fourteen venues. They want a proper OPERA-to-Snowflake pipeline feeding an event revenue dashboard, cutting finance prep from about three days a month to under four hours. They want to sign this quarter, pilot in London by January 2027 and be in production before the April event season.",
+ "requirements": [
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall load data from Oracle OPERA PMS into Snowflake through an automated pipeline.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given OPERA data for a property, then it is loaded into Snowflake without a manual CSV extract or manual cleaning."
+   ],
+   "source": {
+    "quote": "We want a proper pipeline from OPERA into Snowflake.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:00:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle roughly twelve hundred event bookings and about forty thousand guest records a month.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a month with 1,200 event bookings, 40,000 guest records and about 36,000 room nights, then all are loaded."
+   ],
+   "source": {
+    "quote": "Roughly twelve hundred event bookings a month across the portfolio, plus about forty thousand guest records monthly.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:01:34",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-2",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall connect to a separate OPERA instance for each of the fourteen properties.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given fourteen properties, then data from all fourteen OPERA instances is loaded."
+   ],
+   "source": {
+    "quote": "We've got fourteen properties, and each has its own OPERA instance, if that matters.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:01:34",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall enrich guest profiles by matching repeat event guests across properties and appending a cleansed profile key.",
+   "priority": "could",
+   "acceptance_criteria": [
+    "Given the same guest at two properties, then both records carry the same profile key."
+   ],
+   "source": {
+    "quote": "One option we could look at is building a guest profile enrichment step in the platform before Snowflake",
+    "speaker": "Dev Strand",
+    "timestamp": "00:02:02",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "The system shall load OPERA data into Snowflake nightly.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a day of OPERA activity, then it is loaded into Snowflake that night."
+   ],
+   "source": {
+    "quote": "Nightly loads into Snowflake may be enough for now.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:02:20",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-RPT-1",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall provide the data for a unified event revenue dashboard by property and by segment.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the dashboard, then event revenue can be viewed by property and by segment across all properties."
+   ],
+   "source": {
+    "quote": "One, a unified event revenue dashboard by property and by segment.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:02:56",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-1",
+   "type": "non_functional",
+   "topic": "other",
+   "statement": "The system shall reduce finance prep time from about three days a month to under four hours.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a month end three months after go-live, then finance prep takes under four hours."
+   ],
+   "source": {
+    "quote": "Two, finance prep time drops from about three days a month to under four hours.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:02:56",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-2",
+   "type": "non_functional",
+   "topic": "other",
+   "statement": "The system shall reach at least eighty percent adoption by regional directors in the first quarter.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given the first quarter after go-live, then at least 80 percent of regional directors use it."
+   ],
+   "source": {
+    "quote": "so at least eighty percent adoption in the first quarter, not just a nice demo.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:02:56",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall serve event sales managers, finance and the exec team.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a user from event sales, finance or the exec team, then the data they need is available in Snowflake."
+   ],
+   "source": {
+    "quote": "Event sales managers, finance, and the exec team.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:03:40",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-2",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "The system shall make yesterday's bookings available by six a.m. local time.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given bookings made on day D, then they are available by 06:00 local time on day D + 1."
+   ],
+   "source": {
+    "quote": "Sales managers want yesterday's bookings by six a.m. local.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:03:40",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-2",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall provide the exec dashboard data by property and by market, not only as a portfolio total.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the exec dashboard, then figures can be shown by property and by market."
+   ],
+   "source": {
+    "quote": "the exec dashboard has to be by property and by market, not just total portfolio.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:03:40",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a property load fails, the system shall send an alert to the integration ops inbox.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed property load, then an alert arrives in the integration ops inbox."
+   ],
+   "source": {
+    "quote": "We need an alert to the integration ops inbox",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-2",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a transient failure occurs, the system shall retry automatically.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a transient failure, then the load is retried without user action."
+   ],
+   "source": {
+    "quote": "automatic retry for transient failures",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-3",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record is rejected, the system shall write it to a record-level reject file with a reason code.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a rejected record, then it appears in the reject file with a reason code."
+   ],
+   "source": {
+    "quote": "a record-level reject file with a reason code.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep a full audit log.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any load, retry or reject, then it is recorded in the audit log."
+   ],
+   "source": {
+    "quote": "Full audit log, too.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep EU guest personal data in the EU region with no replication to the US.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given EU guest personal data, then it is stored and processed only in the EU region.",
+    "No copy of EU guest personal data exists in a US region."
+   ],
+   "source": {
+    "quote": "EU guest personal data has to stay in the EU region.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "technology",
+   "statement": "Oracle OPERA PMS is the property management system across fourteen venues; Snowflake is the analytics warehouse.",
+   "source": {
+    "quote": "Oracle OPERA PMS is the property management system across our fourteen venues.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:00:52",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "compliance",
+   "statement": "GDPR and the company data residency rule apply; a hard requirement from legal.",
+   "source": {
+    "quote": "because of GDPR and our data residency rule",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:04:25",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "timeline",
+   "statement": "Contract signature this quarter.",
+   "source": {
+    "quote": "We'd like to sign this quarter.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:05:17",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "timeline",
+   "statement": "Pilot with one London property by January 2027, then production across all fourteen before the April event season.",
+   "source": {
+    "quote": "Pilot with one London property by January 2027, then production across all fourteen before the April event season.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:05:17",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-5",
+   "category": "budget",
+   "statement": "Around one hundred ten thousand euros for the first year, including platform and implementation.",
+   "source": {
+    "quote": "Around one hundred ten thousand euros for the first year, including platform and implementation.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:05:55",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-6",
+   "category": "organizational",
+   "statement": "A business case showing finance hours saved and better event revenue visibility is needed.",
+   "source": {
+    "quote": "I need a business case that shows the finance hours saved and better event revenue visibility.",
+    "speaker": "Lucia Holloway",
+    "timestamp": "00:05:55",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Guest profile enrichment is out of phase one unless the customer decides otherwise.",
+   "risk_if_wrong": "Adding it later changes scope and maintenance."
+  },
+  {
+   "id": "A-2",
+   "statement": "A nightly load meets the six a.m. local deadline in every property time zone.",
+   "risk_if_wrong": "Late loads would miss the sales managers' morning view."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "How must the integration authenticate to the OPERA instances and Snowflake, and what access controls apply?",
+   "why_it_matters": "Not discussed.",
+   "topic": "auth_security"
+  },
+  {
+   "id": "Q-2",
+   "question": "Which OPERA entities and fields (bookings, guest records, room nights, segments, markets) must be loaded?",
+   "why_it_matters": "Entities were named only through volumes and dashboards.",
+   "topic": "data"
+  },
+  {
+   "id": "Q-3",
+   "question": "Is guest profile enrichment wanted in phase one?",
+   "why_it_matters": "The customer was unsure and wants to know the maintenance overhead.",
+   "topic": "data"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1",
+    "R-SYS-2"
+   ],
+   "note": "Fourteen OPERA PMS instances into Snowflake."
+  },
+  "data": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-DAT-1"
+   ],
+   "note": "Bookings, guest records and room nights mentioned; no field list; enrichment undecided."
+  },
+  "volume": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-VOL-1"
+   ],
+   "note": "About 1,200 event bookings, 40,000 guest records and 36,000 room nights a month."
+  },
+  "latency_sla": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-SLA-2"
+   ],
+   "note": "Nightly loads; yesterday's bookings by six a.m. local."
+  },
+  "auth_security": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  },
+  "error_handling": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-ERR-1",
+    "R-ERR-2",
+    "R-ERR-3"
+   ],
+   "note": "Alert, automatic retry, record-level reject file with reason code."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2"
+   ],
+   "note": "GDPR and data residency: EU guest personal data stays in the EU; full audit log."
+  },
+  "budget": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "Around 110,000 euros for the first year."
+  },
+  "timeline": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "Sign this quarter, London pilot by January 2027, all fourteen before April."
+  },
+  "success_criteria": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-RPT-1",
+    "R-OTH-1",
+    "R-OTH-2"
+   ],
+   "note": "Revenue dashboard, finance prep under four hours, 80 percent adoption."
+  }
+ },
+ "conflicts": []
+}

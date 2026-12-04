@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Coppergate Transit Authority (fictional transit authority). Date: 2026-11-23. Call 1.
+# Participants: Yuki Calloway (Finance Lead, Coppergate Transit Authority), Omar Calloway (Data Engineer, Coppergate Transit Authority), Grace Delacroix (HR Systems Manager, Coppergate Transit Authority), Elena Holloway (Operations Manager, Coppergate Transit Authority), Leila Haddad (Account Executive, vendor)
+
+[00:00:12] Leila Haddad: Thanks for joining, everyone. Before we dive in—my commute was 37 minutes because of the bridge closure, and the weather app said 41 degrees. Did anyone catch the Metros game? 3–2, right? Anyway, I want to confirm scope: BambooHR as the source, Okta as the target, and Mailchimp is the extra system we may need to touch.
+[00:00:36] Grace Delacroix: Yes, that's right. I'm Grace, HR Systems Manager. BambooHR is our HR system of record for about 2,450 active employees and 180 seasonal operators. Okta is identity. We need joiner-mover-leaver provisioning, not a one-time upload.
+[00:00:52] Yuki Calloway: And I'm Yuki, Finance Lead. I'll jump in on compliance—our legal team flagged GDPR and data residency. Employee PII has to stay in the EU region, and we need an audit trail for provisioning changes retained for seven years.
+[00:01:09] Leila Haddad: Got it. That's helpful. Can you walk me through current volume and workflow? Like how many changes per month, and what events trigger an Okta update?
+[00:01:31] Omar Calloway: Omar, Data Engineer. Today it's a manual CSV export twice a week. We see roughly 250 to 300 employee changes a month, with peaks around 90 a day during seasonal hiring. Events are hire, job or department change, leave, and termination.
+[00:01:45] Elena Holloway: Sorry—can I jump in? Elena, Operations Manager. The termination piece is the one that keeps me up. If someone is terminated in BambooHR, we need their Okta access disabled within 15 minutes, especially for depot and control-room roles.
+[00:02:03] Leila Haddad: No, that's perfect. On error handling, what should happen if a sync fails or Okta is unavailable?
+[00:02:27] Omar Calloway: Retry three times, then drop it into an exception queue and alert the integrations channel. We need a dead-letter view and manual rerun. And no duplicate Okta accounts if a replay happens.
+[00:02:44] Grace Delacroix: Workflow-wise, new hires need an Okta account two business days before start date. Managers approve role changes in BambooHR, and HR admins handle terminations. Rehires should reactivate the existing Okta profile, not create a new one.
+[00:03:05] Leila Haddad: Okay. And how does Mailchimp fit? Is it part of the same employee lifecycle, or separate?
+[00:03:22] Elena Holloway: Separate-ish. We use Mailchimp for the employee newsletter and emergency staff bulletins. New hires should be added to the Transit Staff audience, but if someone unsubscribes, we can't override that. So it's more of a nice-to-have in phase two.
+[00:03:41] Yuki Calloway: On compliance, we also need GDPR erasure requests handled carefully. If an employee requests deletion, Okta should deactivate and remove non-required attributes, but audit logs stay under legal hold. We can't just purge everything.
+[00:03:58] Leila Haddad: Understood. Sorry—go ahead, Omar. What reporting do you need out of this?
+[00:04:19] Omar Calloway: Weekly reconciliation report with active counts and exception counts, plus a monthly export for audit. A dashboard showing failed syncs, pending approvals, and last successful run would help.
+[00:04:35] Grace Delacroix: And different users need different views: HR admins, Okta admins, finance for audit evidence, and operations for termination exceptions. Four groups, really.
+[00:04:52] Leila Haddad: That's clear. What's your target date and any peak-volume deadlines I should note?
+[00:05:12] Yuki Calloway: Pilot by February 15, 2027, production March 1. Budget approval is tied to the audit evidence, so reporting can't be an afterthought. Peak hiring is May, around 120 seasonal hires in two weeks.
+[00:05:29] Elena Holloway: One more operations thing: alerts need to reach on-call after hours. We run service until 01:00, so a silent failure isn't acceptable.
+[00:05:51] Leila Haddad: Great. Next steps from my side: I'll send a requirements summary, a security questionnaire, and a draft error-handling design. We'll also need sandbox access to BambooHR and Okta and a quick call with your Okta admin.
+[00:06:08] Grace Delacroix: That works. Please include Mailchimp as phase two in the summary. We'll get sandbox access and review the questionnaire this week. Thanks, everyone.

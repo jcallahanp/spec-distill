@@ -1,0 +1,44 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Leasing (fictional insurance brokerage). Date: 2026-06-20. Call 1.
+# Participants: Sofia Mbeki (Security Architect, Calderwick Leasing), Chloe Calloway (Director of IT, Calderwick Leasing), Theo Lindgren (Operations Manager, Calderwick Leasing), Lucia Yilmaz (Integration Lead, Calderwick Leasing), Ingrid Nair (Solutions Engineer, vendor)
+
+[00:00:15] Ingrid Nair: Good morning everyone, thanks for making time. I’m Ingrid Nair, solutions engineer. I’d like to understand your current Salesforce to NetSuite flow, security constraints, and how the on-prem FTP server fits in, then confirm next steps. Traffic was light for me; my commute was twenty-two minutes, which never happens.
+[00:00:33] Chloe Calloway: Good morning Ingrid. Chloe Calloway, Director of IT. We had eighty-six degrees yesterday, so the office air conditioning is earning its keep. We’re here because our Salesforce and NetSuite handoff is too manual.
+[00:00:51] Ingrid Nair: Thanks Chloe. Could each of you describe your role and what you see today? Maybe Sofia, Theo, Lucia.
+[00:01:08] Sofia Mbeki: I’m Sofia Mbeki, Security Architect. I’ll focus on authentication, data protection, and the FTP server because that is our riskiest current touchpoint.
+[00:01:24] Theo Lindgren: Theo Lindgren, Operations Manager. My team handles policy servicing and commission reconciliation, so we feel every delay and every failed file.
+[00:01:41] Lucia Yilmaz: Lucia Yilmaz, Integration Lead. I own the current scripts and the manual CSV process between Salesforce, NetSuite, and the FTP server.
+[00:02:00] Ingrid Nair: Great, thank you. Let’s start with volumes and data. What record types move, and roughly how many per day?
+[00:02:22] Theo Lindgren: We’re seeing about two thousand five hundred policy and commission records per day. Most are policy updates, with a smaller set of commission adjustments.
+[00:02:40] Ingrid Nair: And which fields matter most for the Salesforce to NetSuite sync?
+[00:03:01] Lucia Yilmaz: Account and policy identifiers, effective dates, premium amounts, commission rates, billing schedules, and broker-of-record details. We also need status flags for cancellations and endorsements.
+[00:03:19] Ingrid Nair: Are those fields standardized, or do you need mapping and transformation?
+[00:03:41] Lucia Yilmaz: Some mapping, yes. Salesforce has custom objects for policy lines, while NetSuite uses native invoice and commission records. We need a stable cross-reference table.
+[00:04:02] Sofia Mbeki: Before we go deeper on data, I want to confirm security. How does your platform handle authentication to Salesforce, NetSuite, and an on-prem FTP server?
+[00:04:27] Ingrid Nair: For Salesforce we support OAuth with scoped sessions. For NetSuite we use token-based authentication tied to a dedicated integration role. For the FTP server, we can connect over SFTP with key-based authentication and PGP encryption for files at rest. We never store credentials in plain text.
+[00:04:52] Sofia Mbeki: Good. Our requirements are stricter. We need SAML single sign-on for the platform console, multi-factor authentication for administrators, an IP allowlist, and secrets managed in our vault. The FTP server must use SFTP only, PGP encryption, and a dedicated service account with least privilege.
+[00:05:13] Ingrid Nair: Understood. Does the NetSuite integration role need restricted permissions by subsidiary or environment?
+[00:05:36] Chloe Calloway: Yes, separate roles for sandbox and production, and production should only touch the finance subsidiaries that Calderwick uses. No global administrator.
+[00:05:59] Ingrid Nair: That’s clear. Now let’s talk latency and scheduling. How fresh does the Salesforce data need to be in NetSuite?
+[00:06:22] Theo Lindgren: We were thinking a ten-minute sync for policy updates, but I’m not sure that’s realistic during peak. Let’s say every fifteen minutes for standard updates, and near real time for cancellations.
+[00:06:43] Ingrid Nair: Near real time meaning within what window?
+[00:07:06] Theo Lindgren: Within two minutes for cancellations, because a cancellation can stop a renewal notice. For standard updates, fifteen minutes is acceptable.
+[00:07:28] Ingrid Nair: And I want to come back to your volume estimate. You mentioned two thousand five hundred records. Is that daily average or peak?
+[00:07:53] Theo Lindgren: I need to correct myself: after pulling last month’s numbers, we’re closer to three thousand two hundred records per day at peak, and around two thousand two hundred on a quiet day. So please design for three thousand two hundred.
+[00:08:17] Ingrid Nair: Thank you, that correction matters. Let’s cover reporting. What reporting or reconciliation outputs do you need from the integration?
+[00:08:41] Chloe Calloway: We need a daily reconciliation report showing Salesforce opportunities, NetSuite invoices, and FTP commission files. It should flag unmatched records and totals by carrier and by subsidiary.
+[00:09:06] Sofia Mbeki: The report also needs an audit trail: who or what changed a mapping, when, and the source payload hash. We retain audit logs for seven years.
+[00:09:30] Ingrid Nair: Noted. What about error handling? How should we handle failed records or partial files?
+[00:09:54] Lucia Yilmaz: We want record-level error handling, not whole-batch failure. If one policy fails, the rest should continue. Errors should go to a queue with the original payload, error code, and timestamp.
+[00:10:18] Theo Lindgren: And operations needs an alert if a file is missing or a batch exceeds the fifteen-minute window. We can tolerate retries, but we need to know before the next commission cycle.
+[00:10:40] Ingrid Nair: Would you prefer automatic retries with exponential backoff, then a manual replay option?
+[00:11:02] Lucia Yilmaz: Yes, three retries over fifteen minutes, then route to manual review. Manual replay must be idempotent so we don’t duplicate invoices.
+[00:11:23] Sofia Mbeki: For security, failed authentication attempts should lock the integration account after five attempts and alert our security team.
+[00:11:45] Ingrid Nair: Good. Let’s talk users and workflow. Who needs to see or act on integration status?
+[00:12:09] Theo Lindgren: Operations analysts need a dashboard for failed records and missing FTP files. Finance needs the daily reconciliation report. IT needs admin controls and logs. We have about forty operations users and eight finance users.
+[00:12:32] Chloe Calloway: And I need a simple approval workflow for replaying failed commission files. No one should replay a production file without a second set of eyes.
+[00:12:54] Ingrid Nair: That helps. I’ll capture the role-based access, approval step, and audit trail. Any other constraints on the on-prem FTP server?
+[00:13:17] Sofia Mbeki: The FTP server sits behind our firewall, so the integration needs a secure outbound connection from your platform. We can allowlist your egress addresses, but we need them documented.
+[00:13:41] Ingrid Nair: I’ll include that in the security questionnaire. To wrap up, I’ll draft a requirements summary covering auth, data mapping, reporting, error handling, latency, and user workflow. Can we review it Thursday at ten in the morning?
+[00:14:04] Chloe Calloway: Thursday at ten works for me. Please send the summary by Wednesday afternoon so Sofia and I can review the security section.
+[00:14:27] Ingrid Nair: Will do. Thanks everyone; I’ll send the draft and a short list of open questions by Wednesday. Have a good rest of your day.

@@ -1,0 +1,38 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Larchmere Vale Family Health (fictional outpatient clinic group). Date: 2026-09-22. Call 1.
+# Participants: Ngozi Adebayo-Finch (Chief Medical Information Officer, Larchmere Vale Family Health), Wendell Prouse (Compliance Officer, Larchmere Vale Family Health), Saoirse Dunleavy (Solutions Architect, vendor)
+
+[00:00:06] Saoirse Dunleavy: Thank you both. I understand the goal is appointment reminders and outreach from Salesforce Health Cloud, fed by Epic. Can you describe it?
+[00:00:25] Ngozi Adebayo-Finch: Yes. When an appointment is booked, changed or cancelled in Epic, it has to be created or updated in Salesforce Health Cloud so the outreach team can send reminders.
+[00:00:47] Saoirse Dunleavy: Which data elements?
+[00:00:55] Ngozi Adebayo-Finch: Patient name, mobile number, appointment date and time, clinic location and the provider's name. That is the complete list, nothing else may be sent.
+[00:01:15] Wendell Prouse: And I want to be very plain about what is not on the list. We will not send diagnosis codes or clinical notes through this integration, full stop.
+[00:01:35] Saoirse Dunleavy: Understood. Minimum necessary.
+[00:01:44] Wendell Prouse: Exactly. This is PHI under HIPAA, so there must be a signed business associate agreement in place before any patient data moves, including test data.
+[00:02:04] Saoirse Dunleavy: We sign those routinely. Where does the data need to live?
+[00:02:16] Wendell Prouse: All patient data must be processed and stored in United States data centers only, and that includes backups and logs.
+[00:02:33] Saoirse Dunleavy: Our support team is partly in Europe and Asia. Would follow-the-sun support access be acceptable?
+[00:02:48] Wendell Prouse: No. Nobody outside the United States may access patient data, support staff included.
+[00:03:02] Saoirse Dunleavy: Okay. Encryption?
+[00:03:10] Wendell Prouse: Data must be encrypted in transit with TLS 1.2 or higher and at rest with AES-256.
+[00:03:24] Saoirse Dunleavy: Audit?
+[00:03:31] Wendell Prouse: Every access to a patient record through the integration has to be logged, and those audit logs must be kept for six years.
+[00:03:49] Saoirse Dunleavy: Volume, roughly?
+[00:03:57] Ngozi Adebayo-Finch: We have nine clinics and about two thousand four hundred appointment events a day across them.
+[00:04:12] Saoirse Dunleavy: Latency?
+[00:04:19] Ngozi Adebayo-Finch: An appointment change needs to reach Health Cloud within five minutes, because same-day cancellations free up slots.
+[00:04:36] Saoirse Dunleavy: I could also sync billing status to the clearinghouse in the same project, we have a template for it.
+[00:04:52] Ngozi Adebayo-Finch: No. We will not be doing the clearinghouse billing feed in this project, that is out of scope.
+[00:05:07] Saoirse Dunleavy: Understood. We also have a patient satisfaction survey add-on that triggers after the visit.
+[00:05:22] Ngozi Adebayo-Finch: Possibly later, I'd need to take that to the patient experience committee.
+[00:05:35] Saoirse Dunleavy: Authentication?
+[00:05:43] Wendell Prouse: It has to use Epic's FHIR APIs with backend OAuth 2.0, and a separate Salesforce service account with only the permissions it needs.
+[00:06:02] Saoirse Dunleavy: Error handling?
+[00:06:10] Ngozi Adebayo-Finch: If an update fails it has to retry, and after three failed attempts the outreach supervisor gets an alert. But the alert must not contain patient names.
+[00:06:30] Saoirse Dunleavy: And if there were ever a breach on our side?
+[00:06:41] Wendell Prouse: You must notify us within twenty-four hours of discovering any breach involving our data. That goes in the contract.
+[00:06:58] Saoirse Dunleavy: Timeline and budget?
+[00:07:06] Ngozi Adebayo-Finch: Budget is ninety thousand dollars. We'd like to go live in the first quarter of next year, but the agreement and the security review come first, so I can't give you a date.
+[00:07:28] Saoirse Dunleavy: And success?
+[00:07:36] Ngozi Adebayo-Finch: Our no-show rate is eleven percent today. I want it at seven percent or lower six months after go-live.
+[00:07:52] Saoirse Dunleavy: Thank you. I'll send the summary.

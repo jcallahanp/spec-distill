@@ -1,0 +1,47 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Selkirk Bay Fulfilment (fictional freight brokerage). Date: 2026-04-15. Call 1.
+# Participants: Zara Holloway (Security Architect, Selkirk Bay Fulfilment), Nadia Holloway (Integration Lead, Selkirk Bay Fulfilment), Priya Holloway (Solutions Architect, vendor)
+
+[00:00:11] Priya Holloway: Thanks, both—appreciate the time. Um, I want to start high level: what’s flowing today, and what’s in phase one versus what you’re deliberately pushing to phase two?
+[00:00:24] Zara Holloway: Yeah, so—security hat first, sorry. Today partners drop CSVs over SFTP into a shared landing zone, and we’re not thrilled about key management or the audit trail. Phase one, from my side, has to be the controlled path, not a big-bang.
+[00:00:37] Nadia Holloway: And I’ll jump in—nine partners total, roughly a hundred and twenty to a hundred and fifty files a day, but phase one is only the top two partners. That’s maybe fifty-five to seventy files a day, twenty to forty thousand rows per file, five to fifteen MB. The rest, plus the legacy SQL Server staging, is phase two.
+[00:00:52] Priya Holloway: Got it. So phase one is SFTP CSV from two partners into Oracle EBS, and phase two is the other seven plus the SQL Server piece—is that the split you want us to design around?
+[00:01:07] Nadia Holloway: Yeah—well, mostly. Phase one also needs the basic exception report and the daily ops dashboard. Not the fancy stuff. Phase two is where we’d retire the SQL Server reconciliation and maybe do partner self-service reporting. Sorry, that’s a lot.
+[00:01:22] Priya Holloway: No, that’s helpful. On latency—when an order CSV lands, how quickly does it need to be in EBS before it’s a problem?
+[00:01:39] Zara Holloway: For order files, fifteen minutes is the outside. Ack files, five minutes. But—sorry, Nadia—the SLA needs to be measured at the file level, not just job success, because we’ve had partial loads.
+[00:01:55] Nadia Holloway: Right. And realistically, ninety-five percent within ten minutes, peak Monday mornings and month-end. If it’s over twenty minutes during peak, we need an alert, not a dashboard we check at lunch.
+[00:02:12] Priya Holloway: Understood. What happens today when a row fails validation—do you want whole-file rollback, or row-level quarantine with a summary?
+[00:02:29] Zara Holloway: Row-level, definitely. Whole-file rollback just—no. We need the bad rows quarantined with the original line, error code, timestamp, and partner ID, and access to that quarantine restricted. Audit logs retained seven years.
+[00:02:45] Nadia Holloway: And retries—three attempts, then dead-letter, then a human gets it. Today it’s, um, a shared mailbox and a lot of copying and pasting, which is not great.
+[00:03:01] Priya Holloway: Okay. Reporting—what’s the minimum phase one reporting that makes this usable for operations?
+[00:03:18] Zara Holloway: Security reporting too, please. Who touched a file, who reprocessed it, who changed a mapping. We can’t have a situation where the only record is someone’s memory.
+[00:03:33] Nadia Holloway: Ops-wise: daily dashboard with files received, loaded, failed, average latency, top errors. And a weekly exception report by partner. Phase two can have the trend analysis and the SQL Server history—sorry, I’m mixing them.
+[00:03:51] Priya Holloway: That’s fine. Data-wise, are the partner CSVs stable, or do schemas drift? And what’s in the legacy SQL Server that phase one doesn’t touch?
+[00:04:08] Nadia Holloway: Schemas drift. One partner added a column with no notice last month—that was fun. Phase one we can hard-code two mappings, but we need schema validation and a clear reject reason. The SQL Server has five years of shipment history and some custom reconciliation tables. Phase two.
+[00:04:25] Zara Holloway: And PII—there’s consignee names, addresses, phone numbers in some files. Not payment data, thankfully, but we need encryption in transit, at rest, and field-level masking in non-prod. Sorry, that’s non-negotiable.
+[00:04:41] Priya Holloway: Noted. Budget—are we shaping phase one to a number, or is this still exploratory?
+[00:04:58] Nadia Holloway: Phase one is approved in the range of a hundred and fifty to a hundred and eighty thousand, implementation plus first-year platform. Phase two we’d take back to the board separately, maybe eighty to a hundred K. But—yeah, we can’t blend them or it gets confusing.
+[00:05:15] Zara Holloway: And security review is inside that phase one number, right? Because pen test, vendor risk questionnaire, key rotation design—that’s not free.
+[00:05:31] Priya Holloway: Yep, we should include it. Timeline—what’s driving the date?
+[00:05:47] Nadia Holloway: Phase one go-live is September fifteenth, twenty twenty-six. We have a peak season starting late October, so no wiggle after that. Phase two we’re thinking Q1 twenty twenty-seven, maybe March.
+[00:06:03] Zara Holloway: And that’s—sorry—that’s assuming the pen test doesn’t find anything ugly. If it does, we don’t go live. So build review time in, not just dev.
+[00:06:20] Priya Holloway: Makes sense. So phase one design should be narrow: two partners, order and ack flows, row-level errors, dashboard, security controls. Phase two expands partners, adds SQL Server reconciliation, richer reporting. Do I have that right?
+[00:06:37] Nadia Holloway: Yeah. And—quick tangent, sorry—this reminds me of my neighbor’s bakery, she tried to add every pastry at once and the whole display case was a mess. We’re trying not to do that. Anyway, phased scope is the point.
+[00:06:54] Zara Holloway: Ha, accurate. But I do want to flag—phase one can’t be so narrow that we create a second manual workaround. If the dashboard is useless, ops will go back to spreadsheets.
+[00:07:12] Priya Holloway: Fair. What volume growth should we design for in phase one—just current, or headroom?
+[00:07:29] Nadia Holloway: Design for double current peak. So phase one at maybe a hundred and forty files on a Monday, eighty thousand rows in the biggest file. Phase two total maybe three hundred files a day at month-end. Don’t quote me on exact—well, those are the numbers I have.
+[00:07:46] Zara Holloway: And file retention—landing zone, quarantine, logs. We need a documented retention schedule, not “forever because nobody deleted it.” Seven years for audit, thirty days for raw landing maybe.
+[00:08:02] Priya Holloway: Okay. Error handling: do you want automatic reprocessing after a partner fixes a file, or manual approval?
+[00:08:19] Nadia Holloway: Manual approval for phase one. Auto-reprocess scares ops. Three retries on transient SFTP or EBS issues, but validation failures go to quarantine. And an alert to the on-call channel—um, chat, if that matters.
+[00:08:36] Zara Holloway: It matters for audit. Alerts need to be logged, not just chat messages. And we need a break-glass procedure for security incidents—who can disable a flow, who approves.
+[00:08:53] Priya Holloway: Got it. Reporting for phase one—daily dashboard and weekly exception report. Do you need partner-facing reporting in phase one, or is that phase two?
+[00:09:10] Nadia Holloway: Phase two. Phase one is internal only. Phase two, maybe a portal where partners can see their own file status—but that’s a whole security conversation, so later.
+[00:09:27] Zara Holloway: Definitely later. And phase two would touch the SQL Server, which has—sorry, Nadia—older credentials and no clear owner. We’d need to clean that up first.
+[00:09:44] Priya Holloway: Understood. For phase one, can we assume Oracle EBS interface tables are available and stable, or is that a risk?
+[00:10:00] Nadia Holloway: Mostly stable. We have two interface tables, order headers and order lines, plus ack status. But—um—the ack table has a custom column someone added in 2019. It’s documented in a wiki, allegedly.
+[00:10:17] Zara Holloway: “Allegedly” is doing a lot of work there. We need a data dictionary and ownership sign-off before build, otherwise security can’t assess data flow.
+[00:10:34] Priya Holloway: Okay, I’m hearing a few must-haves: phase one two partners, SFTP CSV to EBS, fifteen-minute order latency, five-minute ack, row-level quarantine, three retries, daily dashboard, weekly exception report, security logging, seven-year audit retention, budget one-fifty to one-eighty, go-live September fifteenth. Phase two the rest plus SQL Server and partner portal. What am I missing?
+[00:10:51] Nadia Holloway: That’s—yeah, that’s close. Phase one also needs the schema validation and the reject reasons, and a runbook. And honestly, a clear cutover from the shared mailbox.
+[00:11:08] Zara Holloway: And vendor security questionnaire before contract. Sorry to be blunt, but that’s a gate.
+[00:11:24] Priya Holloway: Noted. I’ll send a phase-one requirements summary and a phase-two parking lot, plus a security questionnaire and a proposed workshop for mappings. Can you both review by Friday?
+[00:11:40] Nadia Holloway: Yeah, Friday works. Zara, you’ll take the security section, I’ll do volumes and mappings. Thanks, Priya—this was useful.

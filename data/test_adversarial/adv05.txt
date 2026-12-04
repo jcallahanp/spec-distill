@@ -1,0 +1,33 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Marrowfield Grocers (fictional grocery chain). Date: 2026-03-03. Call 1.
+# Participants: Priya Venkataraghavan (Head of E-commerce, Marrowfield Grocers), Declan Storrow (IT Infrastructure Lead, Marrowfield Grocers), Anneke Vos (Solutions Engineer, vendor)
+
+[00:00:06] Anneke Vos: Thanks both. The topic is getting price changes from Dynamics 365 to the web shop on Adobe Commerce, correct?
+[00:00:22] Priya Venkataraghavan: Correct. When pricing changes a price in Dynamics 365, that price has to be updated on the Adobe Commerce site. Today someone uploads a spreadsheet.
+[00:00:42] Anneke Vos: How many price changes are we talking about?
+[00:00:53] Declan Storrow: Around fifteen thousand price changes a week, most of them on Wednesday night for the weekly promotions.
+[00:01:09] Anneke Vos: And how quickly does a change need to be on the site?
+[00:01:20] Priya Venkataraghavan: A price change must be live on the site within sixty seconds. If a competitor drops a price at noon, I need ours live a minute later.
+[00:01:39] Declan Storrow: That's not going to happen. Prices have to go out in the nightly batch at two a.m., once a day, and that's all the ERP can take.
+[00:01:57] Priya Venkataraghavan: Nightly is exactly the problem we have today, Declan.
+[00:02:08] Declan Storrow: And real-time calls against the ERP during trading hours is the problem I'd have tomorrow. I won't sign off on that.
+[00:02:25] Anneke Vos: Is there a middle ground, say a sync every fifteen minutes?
+[00:02:37] Priya Venkataraghavan: Fifteen minutes is not sixty seconds.
+[00:02:47] Declan Storrow: And it's not nightly. No.
+[00:02:56] Anneke Vos: Okay. I'll record both positions. Who makes the final call?
+[00:03:08] Priya Venkataraghavan: The COO, I suppose. We'll have to take it to her.
+[00:03:19] Declan Storrow: Agreed on that at least. We take it offline.
+[00:03:30] Anneke Vos: Fine. On security, how would we connect to Dynamics?
+[00:03:41] Declan Storrow: It must use a service principal in Entra ID with read-only access to the pricing tables. Nothing with write access to the ERP.
+[00:03:59] Anneke Vos: Error handling?
+[00:04:07] Declan Storrow: If a price update fails, the pricing team must get an email with the item number and the error.
+[00:04:22] Priya Venkataraghavan: And a wrong price must never go live. If a price is zero or negative, it must be rejected, not published.
+[00:04:38] Anneke Vos: Compliance?
+[00:04:46] Priya Venkataraghavan: Promotional prices legally have to match the printed flyer, so we must keep a record of every price change with a timestamp for two years.
+[00:05:05] Anneke Vos: Budget and timeline?
+[00:05:13] Declan Storrow: No budget approved yet.
+[00:05:22] Priya Venkataraghavan: I want this before the summer promotions, but I don't have a date.
+[00:05:35] Anneke Vos: What does success look like?
+[00:05:44] Priya Venkataraghavan: No more spreadsheet uploads. And, I'll say it again, prices live in a minute.
+[00:05:58] Declan Storrow: And I'll say it again, nightly.
+[00:06:07] Anneke Vos: Noted, both. I'll send the summary with that flagged as unresolved.

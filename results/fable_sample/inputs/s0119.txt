@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Fuels (fictional fuel distributor). Date: 2026-07-22. Call 1.
+# Participants: Chloe Lindgren (Clinical Systems Analyst, Calderwick Fuels), Omar Petrov (E-commerce Manager, Calderwick Fuels), Pavel Abernathy (Integration Lead, Calderwick Fuels), Hannah Ruiz (Sales Engineer, vendor)
+
+[00:00:02] Hannah Ruiz: Hi everyone, thanks for making time. Before we dig in, can you confirm the goal today is a discovery call for Salesforce to NetSuite?
+[00:00:09] Pavel Abernathy: Yes, that's right. We're Calderwick Fuels. We distribute diesel and heating oil. We're on Salesforce for customer and order capture, NetSuite for finance. Need them connected.
+[00:00:16] Hannah Ruiz: Got it. Can you walk me through what phase one needs to do?
+[00:00:24] Pavel Abernathy: Phase one is customer accounts, contacts, products, and sales orders from Salesforce to NetSuite. About 1,200 orders a month, peaking around 90 in a day.
+[00:00:35] Omar Petrov: And from the e-commerce side, those orders come through the portal. Sorry, Chloe, go ahead.
+[00:00:42] Chloe Lindgren: No worries. For phase one reporting, I'd want a daily sync status report and an exception list—what failed, why, and the Salesforce record ID.
+[00:00:53] Hannah Ruiz: That makes sense. What about phase two? Is that separate?
+[00:01:01] Pavel Abernathy: Yes. Phase two would cover invoices, credit memos, and payment status back into Salesforce. We don't want to boil the ocean in the first release.
+[00:01:12] Hannah Ruiz: Understood. For data mapping, are customer records owned in Salesforce or NetSuite?
+[00:01:20] Chloe Lindgren: Customer master is Salesforce for sales accounts. NetSuite has the billing and tax details. Need account number, tax ID, delivery addresses, and payment terms mapped, maybe both ways.
+[00:01:32] Hannah Ruiz: Both ways? Can you clarify what should flow back?
+[00:01:39] Pavel Abernathy: Phase one only Salesforce to NetSuite. Phase two could bring NetSuite customer ID and credit status back. Keep it simple now.
+[00:01:49] Hannah Ruiz: Good. On auth and security, what's your preference—OAuth, SSO, IP restrictions?
+[00:01:56] Omar Petrov: OAuth for sure, and IP allowlisting for the middleware. We have a security review, and no shared generic users.
+[00:02:06] Hannah Ruiz: Noted. How do you want errors handled? Retries, alerts?
+[00:02:13] Chloe Lindgren: Retry transient failures three times, then park it. Alert our integration mailbox and show it in the dashboard. No silent drops.
+[00:02:24] Hannah Ruiz: And compliance? Fuel excise tax and audit requirements?
+[00:02:32] Pavel Abernathy: We need an audit trail for every order change, seven-year retention, and excise tax codes must match NetSuite. No PII in logs beyond IDs.
+[00:02:43] Hannah Ruiz: Great. I'll send a short phase-one scope summary and a data mapping template. Can we meet Thursday to review?
+[00:02:51] Pavel Abernathy: Thursday works. Thanks, Hannah.

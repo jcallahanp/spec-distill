@@ -1,0 +1,39 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Thistlewood Software (fictional martech startup). Date: 2026-03-23. Call 1.
+# Participants: Femi Kaur (E-commerce Manager, Thistlewood Software), Beatriz Haddad (Finance Lead, Thistlewood Software), Callum Novak (Sales Engineer, vendor)
+
+[00:00:12] Callum Novak: Hi Femi, hi Beatriz—thanks for making time. I’ve got us down for a discovery call on connecting SAP S/4HANA into Salesforce, with Slack in the mix. Before we dig in, anything I should know about how your day’s going?
+[00:00:21] Femi Kaur: Good, thanks. Busy morning—our spring launch planning is in full swing. I’m the e-commerce manager, so I care most about order and product data showing up correctly in Salesforce.
+[00:00:30] Beatriz Haddad: And I’m on the finance side. I’ll mostly be listening for anything that affects reconciliation, approvals, and the budget.
+[00:00:44] Callum Novak: Perfect. Can you give me the high-level picture? What’s happening today between S/4HANA, Salesforce, and Slack?
+[00:01:01] Femi Kaur: Right now S/4HANA is our system of record for orders and inventory. Salesforce is where sales and support work accounts and cases. Slack is where RevOps coordinates exceptions.
+[00:01:18] Callum Novak: Got it. Where does the process break down today?
+[00:01:34] Femi Kaur: Mainly when an order is created or updated in SAP, someone exports a spreadsheet and uploads it into Salesforce. It’s manual, and we miss things.
+[00:01:52] Callum Novak: How often are you doing that export-import dance?
+[00:02:10] Femi Kaur: Honestly, a couple times a day. We’re handling about 8,500 order records a month, and it spikes around campaigns.
+[00:02:29] Callum Novak: That’s helpful. For the Salesforce side—are we syncing orders, accounts, products, or all three?
+[00:02:47] Beatriz Haddad: Orders and products first. Account data is mostly okay, but billing entities get messy when we open a new region.
+[00:03:05] Femi Kaur: Yes—and we need product catalog updates from SAP to Salesforce. Maybe 300 product master changes a week, mostly price and availability.
+[00:03:26] Callum Novak: Okay. So a scheduled sync for orders, plus a catalog sync. What triggers the order sync you’d want?
+[00:03:43] Femi Kaur: Order created, order confirmed, and shipment status changes. Actually—can I jump in?—also credit holds, because sales needs to see that before they promise a date.
+[00:04:02] Callum Novak: No problem. Credit holds can be an event too. Beatriz, on the finance side, what do you need to see happen when an order or credit hold changes?
+[00:04:24] Beatriz Haddad: I need the order status and billing entity to match SAP exactly. If finance sees an invoice-ready order in SAP, Salesforce should reflect that same state.
+[00:04:41] Callum Novak: And what about failures? If a record doesn’t sync, what should happen?
+[00:05:00] Femi Kaur: It needs to go to Slack, not just disappear. Put it in #revops-alerts with the SAP order number and the error.
+[00:05:19] Callum Novak: Do you want automatic retries before it alerts?
+[00:05:38] Beatriz Haddad: Yes, but not endless. Retry three times, then alert. And I’d like a daily digest of anything still stuck so we can clear it before close.
+[00:05:54] Femi Kaur: Also a manual replay option. Our ops lead is not technical, so it has to be a button or a simple screen.
+[00:06:12] Callum Novak: Understood. I’m noting: three retries, Slack alert to #revops-alerts, daily digest, and manual replay for stuck records.
+[00:06:30] Beatriz Haddad: Can the digest include the dollar value of affected orders? That would help me prioritize.
+[00:06:50] Callum Novak: That’s a good ask. We can include order amount if it’s available in the payload. What’s the budget range you’re working with for the first year?
+[00:07:09] Beatriz Haddad: We’ve set aside up to $45,000 for year one, including implementation. I’d rather not go over that unless there’s a clear phased option.
+[00:07:30] Callum Novak: That helps. We can shape phases around that. What’s driving the timeline?
+[00:07:51] Femi Kaur: We want a pilot running by May 15, and full go-live by June 30. Q3 planning depends on having clean order visibility.
+[00:08:10] Callum Novak: So pilot in about seven weeks, production by end of June. Who else needs to be involved in review?
+[00:08:32] Beatriz Haddad: Our SAP consultant and Salesforce admin will need to review mappings. Femi and I can approve business rules.
+[00:08:50] Femi Kaur: And please keep Slack notifications simple. We don’t want a channel per error type—just the one alerts channel plus maybe a weekly summary.
+[00:09:11] Callum Novak: Got it. One alerts channel, daily digest, optional weekly summary. I’ll also want to confirm which SAP order statuses map to which Salesforce stages.
+[00:09:33] Beatriz Haddad: I can send you our current status mapping spreadsheet. It’s a little out of date, but it’s a starting point.
+[00:09:54] Femi Kaur: Same with the product fields—I’ll pull the Salesforce page layout so we know what’s actually used.
+[00:10:17] Beatriz Haddad: I’ll send the status mapping spreadsheet today. Tuesday morning works for the follow-up; Femi, can you check the Salesforce admin’s availability?
+[00:10:40] Callum Novak: Perfect. I’ll send a short discovery summary and a Tuesday hold, and we’ll walk through mappings then. Thanks both.

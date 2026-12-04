@@ -1,0 +1,493 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Rookfield University",
+    "date": "2026-09-13",
+    "participants": [
+      {
+        "name": "Priya Ng",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Sandoval",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Jonah Ferris",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Rookfield University provisions and deactivates Okta accounts by hand from BambooHR records, which is slow and is where its compliance risk sits. It wants automated provisioning and timely deprovisioning from BambooHR to Okta with a full audit trail. The next audit cycle starts in February, so it must be live and stable by the end of January.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall provision Okta accounts automatically from employee records in BambooHR.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new hire entered in BambooHR, then an Okta account exists without a manual IT step."
+      ],
+      "source": {
+        "quote": "Right now HR manages employee records in BambooHR, and IT provisions Okta accounts by hand.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall manage about 3,400 staff and student-worker records from BambooHR.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 3,400 BambooHR records, then every record has a matching Okta identity state."
+      ],
+      "source": {
+        "quote": "It's about three thousand four hundred staff and student-worker records in BambooHR",
+        "speaker": "Priya Ng",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a new hire is entered in BambooHR, the system shall have Okta access ready the same day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a hire entered on a day, then the Okta account is active before that day ends."
+      ],
+      "source": {
+        "quote": "we need Okta access ready the same day or a shift gets covered badly",
+        "speaker": "Zara Sandoval",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall not provision contractors, who are handled outside BambooHR.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Contractors we handle outside BambooHR, so let's not worry about them.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:02:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle onboarding spikes in August and January of about 412 student workers in a two-week window.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 412 new hires entered within two weeks, then all are provisioned within the onboarding SLA."
+      ],
+      "source": {
+        "quote": "Last August we onboarded four hundred and twelve in a two-week window",
+        "speaker": "Zara Sandoval",
+        "timestamp": "00:02:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall handle student records in line with FERPA and grant least-privilege access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a provisioned user, then they hold only the groups mapped to their role."
+      ],
+      "source": {
+        "quote": "We're under FERPA for student records, and our internal audit follows a least-privilege and timely-deprovisioning checklist.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an employee is marked terminated in BambooHR, the system shall deactivate their Okta access within one business day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination recorded in BambooHR, then the Okta account is deactivated within one business day."
+      ],
+      "source": {
+        "quote": "any termination deactivates Okta access within one business day",
+        "speaker": "Priya Ng",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail showing who changed what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any provisioning or deprovisioning change, then an audit entry shows the actor, the change and the time."
+      ],
+      "source": {
+        "quote": "we need an audit trail showing who changed what and when",
+        "speaker": "Priya Ng",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not read or sync payroll data or compensation fields from BambooHR.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's field list, then no salary, payroll or compensation field is included."
+      ],
+      "source": {
+        "quote": "we do not want the integration touching payroll data or compensation fields",
+        "speaker": "Priya Ng",
+        "timestamp": "00:05:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a hire or termination is recorded in BambooHR, the system shall apply it in Okta within fifteen minutes, and shall sync other updates hourly.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a hire or termination at time T, then Okta reflects it by T + 15 minutes.",
+        "Given another profile update, then Okta reflects it within one hour."
+      ],
+      "source": {
+        "quote": "Hourly would be fine for updates, but onboarding and terminations we'd want near real-time—within fifteen minutes ideally.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:05:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall run an hourly reconciliation so that corrections made in BambooHR are reflected in Okta.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a corrected record in BambooHR, then Okta shows the correction after the next hourly reconciliation."
+      ],
+      "source": {
+        "quote": "And the reconciliation is important because we've had data-entry corrections in BambooHR that were never reflected in Okta.",
+        "speaker": "Zara Sandoval",
+        "timestamp": "00:06:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall make the reconciliation job idempotent.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the reconciliation run twice on the same data, then no duplicate accounts or changes result."
+      ],
+      "source": {
+        "quote": "We'll make the reconciliation idempotent so corrections flow through.",
+        "speaker": "Jonah Ferris",
+        "timestamp": "00:06:38",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map BambooHR records to about fifteen Okta role groups.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user's role and department, then they are placed in the mapped Okta group out of the fifteen."
+      ],
+      "source": {
+        "quote": "About fifteen role groups—faculty, staff, student worker, plus department-specific ones.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:06:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When access to a sensitive group is requested, the system shall require the department manager's approval before granting it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a request for one of the five sensitive groups, then access is granted only after the department manager approves."
+      ],
+      "source": {
+        "quote": "we need department managers to approve access requests for the sensitive groups, maybe five of those",
+        "speaker": "Priya Ng",
+        "timestamp": "00:06:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall provide the data needed for a post-launch review after thirty days to confirm the SLA is being met.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given thirty days of operation, then provisioning and deprovisioning times can be reported against the SLA."
+      ],
+      "source": {
+        "quote": "we should probably plan for a post-launch review after thirty days",
+        "speaker": "Zara Sandoval",
+        "timestamp": "00:07:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit with standard TLS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection to BambooHR or Okta, then it uses TLS."
+      ],
+      "source": {
+        "quote": "Standard TLS is fine, and our data stays in the US, so no special residency requirements.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:07:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall never write credentials to logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration logs, then no credential value appears in them."
+      ],
+      "source": {
+        "quote": "We do require that credentials are never logged, though.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:07:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Live and stable by the end of January, before the audit cycle that starts in February.",
+      "source": {
+        "quote": "we'd want this live and stable by the end of January",
+        "speaker": "Priya Ng",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "IT operations owns configuration and support; compliance reviews; supply chain signs off operational impact.",
+      "source": {
+        "quote": "IT operations would own it day to day.",
+        "speaker": "Priya Ng",
+        "timestamp": "00:07:21",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Okta lifecycle management is not in use, so this is the first automated feed into Okta.",
+      "risk_if_wrong": "Existing automation could collide with the new flow."
+    },
+    {
+      "id": "A-2",
+      "statement": "Only identity and employment-status fields are in scope, as the vendor proposed.",
+      "risk_if_wrong": "Missing fields would block group mapping."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which BambooHR identity and employment-status fields are synced, and how do they map to the fifteen groups?",
+      "why_it_matters": "Fields and group rules were not listed.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How does the integration authenticate to BambooHR and Okta, and who holds those credentials?",
+      "why_it_matters": "Only TLS and no credential logging were stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when a provisioning or deactivation call fails (retries, alerts, who is told)?",
+      "why_it_matters": "Failure handling was not discussed beyond reconciliation.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is the termination target fifteen minutes or one business day?",
+      "why_it_matters": "The customer gave one business day as the audit requirement and fifteen minutes as the ideal; the vendor summary says fifteen minutes.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-5",
+      "question": "What budget is approved for the project?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "Which measures define success at the thirty-day review?",
+      "why_it_matters": "Only confirming the SLA was mentioned.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "BambooHR to Okta provisioning with hourly reconciliation."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Payroll excluded and fifteen groups named; field list missing."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "3,400 records, 412 hires in two weeks at peak."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Same day, one business day, fifteen minutes and hourly all stated; termination target needs confirming."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "TLS and no credential logging; authentication not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Reconciliation only; no failure handling."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "FERPA, least privilege, timely deprovisioning, audit trail."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Live and stable by end of January."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "Thirty-day review to confirm the SLA; no metrics."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Termination deprovisioning time was stated two ways: within one business day as the key audit requirement, then within fifteen minutes ideally; the vendor restated them as twenty-four hours and as a fifteen-minute termination SLA. One business day is kept as the must, fifteen minutes as the target.",
+      "sources": [
+        {
+          "quote": "any termination deactivates Okta access within one business day",
+          "speaker": "Priya Ng",
+          "timestamp": "00:04:39",
+          "call_number": 1
+        },
+        {
+          "quote": "onboarding and terminations we'd want near real-time—within fifteen minutes ideally",
+          "speaker": "Priya Ng",
+          "timestamp": "00:05:56",
+          "call_number": 1
+        },
+        {
+          "quote": "the fifteen-minute termination SLA",
+          "speaker": "Jonah Ferris",
+          "timestamp": "00:08:07",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

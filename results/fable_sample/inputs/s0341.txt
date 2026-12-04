@@ -1,0 +1,25 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Quillfield Industries (fictional packaging machinery). Date: 2026-03-28. Call 1.
+# Participants: Zara Tanaka (Data Engineer, Quillfield Industries), Femi Lindgren (Integration Lead, Quillfield Industries), Elena Achebe (CIO, Quillfield Industries), Grace Bianchi (Security Architect, Quillfield Industries), Ingrid Okafor (Solutions Engineer, vendor)
+
+[00:00:08] Ingrid Okafor: Thanks for making time, everyone. I thought we'd start with a quick round of context, then dig into the Adobe Commerce to SAP Business One flow—volumes, error handling, security, timeline. Sound good?
+[00:00:21] Elena Achebe: Yes, good. Small note—we may have one interruption from the shop floor, but we'll keep it moving. Quillfield makes packaging machinery, mostly custom lines, and our web channel has grown a lot faster than our back-office process.
+[00:00:37] Femi Lindgren: Right. Today the customer-facing catalog and ordering sit in Adobe Commerce. Fulfillment, inventory, pricing rules, and accounts receivable sit in SAP Business One. We also use Microsoft Teams heavily for ops alerts and escalations.
+[00:00:56] Ingrid Okafor: Perfect. And what kind of order volume are we talking about—web orders that would need to create or update something in SAP?
+[00:01:18] Zara Tanaka: I pulled a number this morning—about 1,100 web orders a month. Average maybe six line items, and we have around 14,000 active SKUs. Some are configured products, so the payload can get a little ugly.
+[00:01:39] Ingrid Okafor: Got it. And which system is the source of truth for item master, customer master, and pricing?
+[00:02:03] Femi Lindgren: SAP Business One is the master for customers and pricing. For items, honestly, it's a little split—engineering releases new SKUs in SAP, but marketing enriches descriptions and media in Adobe Commerce. We're not trying to solve the whole PIM problem here.
+[00:02:26] Grace Bianchi: And I'd like to add the security lens early. We're a SOC 2 Type II shop, and for any integration touching customer and order data we need auditable access, MFA for admin users, TLS 1.2 or higher, encryption at rest, and logs retained for at least twelve months.
+[00:02:48] Ingrid Okafor: That's helpful. For auth, are you expecting service accounts on both sides, or are you open to OAuth-style tokens where the platforms support it?
+[00:03:10] Zara Tanaka: We can do service accounts with IP allowlisting on the SAP side, and rotate credentials every ninety days. Adobe Commerce we'd prefer OAuth where possible. We also have API rate limits—especially during peak—so batching matters.
+[00:03:33] Ingrid Okafor: Understood. Let's talk error handling. If an order fails to create in SAP, what should happen?
+[00:03:58] Femi Lindgren: Retry three times with backoff, then put it in a dead-letter queue and post a Teams alert to our integration channel. Sales ops needs a clear workflow to review and replay. But just to be explicit—we won't use Teams for approval workflows. Teams is notification only; approvals stay in SAP or Adobe, wherever they already happen.
+[00:04:23] Elena Achebe: And from my side, success criteria: at least 97% of new orders sync within five minutes, zero duplicate sales orders in the first month, and manual intervention below 2% of order volume. If we hit those, I'll call the pilot a success.
+[00:04:44] Ingrid Okafor: That's clear. On timeline, do you have a hard date for pilot or go-live?
+[00:05:07] Elena Achebe: Sorry, Ingrid, I'll jump in before we go too far—yes, we're targeting a pilot on April 20 and go-live May 15. But Grace's security review has to clear before go-live, so that's a gate, not a formality.
+[00:05:31] Grace Bianchi: Exactly. And one more scope point: we are not going to send payment card data into SAP Business One. That's out of scope. Adobe Commerce and our payment provider keep that; SAP gets order and customer data only.
+[00:05:55] Ingrid Okafor: Good to know. What about historical data or open orders—anything to backfill?
+[00:06:17] Femi Lindgren: Historical order migration is not in scope. We're not going to backfill old orders—only open orders and new ones after cutover. And one correction from earlier: we initially discussed near-real-time inventory updates, but we've changed our mind. We can live with inventory sync every fifteen minutes, except during peak where we may tighten it.
+[00:06:40] Zara Tanaka: I need to correct that volume number from earlier too—1,100 was a March spike because of a promo. Normal is about 850 web orders a month, with Q4 peak closer to 2,100. So size the error queue and retry logic for the peak, please.
+[00:07:02] Ingrid Okafor: Great, that's really useful. Next steps from me: I'll send a short requirements summary and a security questionnaire, then we'll schedule a technical deep dive with Zara and Femi and a separate review with Grace. Can you confirm the April 20 pilot date still holds after your internal review?
+[00:07:24] Elena Achebe: Yes, we'll confirm by Wednesday. Thanks, everyone—good start.

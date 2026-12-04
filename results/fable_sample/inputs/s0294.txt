@@ -1,0 +1,16 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ostlund Systems (fictional martech startup). Date: 2026-07-12. Call 1.
+# Participants: Ken Kaur (Operations Manager, Ostlund Systems), Elena Duarte (Sales Engineer, vendor)
+
+[00:00:10] Elena Duarte: Thanks for making time, Ken. I want to understand your current workflow from Stripe into NetSuite, where Twilio fits, and any compliance constraints. Can you walk me through it?
+[00:00:22] Ken Kaur: Yeah—so, um, right now Stripe is basically the source of truth for subscriptions and invoices, and finance pulls a CSV into NetSuite every Monday. We’re a martech startup, so plan changes and credits make that pretty messy. Probably, uh, 4,200 invoice lines a month, 900 customers. Ops and finance maybe five people total, but only two really touch the process. Goal is near-real-time.
+[00:00:46] Elena Duarte: Got it. When you say near-real-time, what interval are you picturing? And any data residency or payment-data rules I should know about?
+[00:01:02] Ken Kaur: Fifteen minutes, maybe. Compliance—GDPR is the big one. EU customer data has to stay in the EU region, no U.S. middleware hop. PCI: Stripe handles cards, we only send tokenized IDs, no card numbers or CVVs. And—actually, no Twilio data in phase one. Explicitly out of scope. SMS consent logs can stay out. Wait, on volume, 4,200 was a promo quarter; normal is more like 2,800 invoice lines.
+[00:01:28] Elena Duarte: Okay, so fifteen-minute sync, EU residency, tokenized IDs, no Twilio. What does success look like, and what budget range are you working with?
+[00:01:45] Ken Kaur: Success is finance stops doing the Monday CSV, exceptions under 2%, month-end close from six days to four, and ops can see failed syncs without opening a ticket. Budget—working number is 22k annual plus maybe 5k implementation. I originally thought 15k, but that was for a contractor. Sorry, tangent—my kid’s school called about a field trip while I was typing that. Anyway, audit logs need seven-year retention for SOX-ish controls.
+[00:02:12] Elena Duarte: That helps. How do you want records matched—Stripe customer ID, invoice ID, something else? And do you need historical backfill?
+[00:02:25] Ken Kaur: Customer ID first, invoice ID at line level. We’ve got legacy NetSuite records without Stripe IDs, so probably a mapping table. Historical backfill? Hmm, maybe last twelve months, but—no, actually skip historical backfill for phase one. Too messy. Just new and open invoices.
+[00:02:48] Elena Duarte: Understood: mapping table, no backfill. And just confirming—Twilio stays out, including SMS consent?
+[00:03:04] Ken Kaur: No Twilio, correct. We’ll revisit later. Legal will want the diagram showing the EU boundary clearly; they’re strict. And my ops team mostly uses NetSuite for revenue recognition, so don’t overcomplicate the UI.
+[00:03:24] Elena Duarte: Great. I’ll draft the scope: Stripe to NetSuite every fifteen minutes, EU-to-EU processing, tokenized payment IDs, mapping table for legacy records, exception monitoring, no Twilio, no historical backfill. I’ll send a written summary and data-flow diagram by Wednesday.
+[00:03:47] Ken Kaur: Perfect—send it before Thursday, legal reviews Friday. Thanks, Elena.

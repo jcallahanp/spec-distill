@@ -1,0 +1,378 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ashgrove Water District",
+    "date": "2026-07-15",
+    "participants": [
+      {
+        "name": "Nadia Abernathy",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Kaur",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Beatriz Castillo",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ashgrove Water District copies service orders from SAP S/4HANA into Salesforce by hand, so customer service cannot see what field crews are doing. They want the daily SAP flat-file extract on the on-prem FTP server to create and update Salesforce cases while respecting the approval workflow and public-records rules. The go-live date is disputed between September 30 and November 15.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall move service orders from SAP S/4HANA into Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a service order in SAP S/4HANA, when processed, then it is visible to customer service in Salesforce."
+      ],
+      "source": {
+        "quote": "we're trying to get service orders out of SAP S/4HANA and into Salesforce so customer service can see what field crews are doing",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall treat SAP S/4HANA as the system of record for service orders and equipment master data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a service order value that differs between systems, when synchronized, then the SAP value is used."
+      ],
+      "source": {
+        "quote": "SAP S/4HANA is our system of record for service orders and equipment master data.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:01:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When SAP drops the daily flat-file extract on the on-prem FTP server at 5:30, the system shall pick it up from that server.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the 5:30 flat-file extract on the on-prem FTP server, when it arrives, then the system reads it."
+      ],
+      "source": {
+        "quote": "Every morning at 5:30 it drops a flat-file extract onto our on-prem FTP server.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:01:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall respect the Salesforce case workflow, including the supervisors' two-step approval before a case can be closed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a case updated by the integration, when it has not passed the two-step supervisor approval, then the integration does not close it."
+      ],
+      "source": {
+        "quote": "Supervisors do a two-step approval before a case can be closed, so the integration has to respect that workflow",
+        "speaker": "Hannah Kaur",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the 5:30 file is not present by 6:00, the system shall alert operations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given no file on the FTP server at 6:00, when the check runs, then operations receives an alert."
+      ],
+      "source": {
+        "quote": "If the 5:30 file isn't there by 6:00, operations needs an alert.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:02:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry three times, then write it to an exception folder on the FTP server and email the integration mailbox, with no silent drops.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails three retries, when the third fails, then it is in the exception folder on the FTP server and an email is sent to the integration mailbox."
+      ],
+      "source": {
+        "quote": "For a bad record, retry three times, then write it to an exception folder on the FTP server and email the integration mailbox.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:02:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall support seven-year public records retention for case-related correspondence.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given case-related correspondence, when less than seven years old, then it is retained."
+      ],
+      "source": {
+        "quote": "Public records retention is seven years for case-related correspondence.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for every case update, including who changed it and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a case update, when the audit trail is queried, then it shows who changed it and when."
+      ],
+      "source": {
+        "quote": "We need an audit trail for every case update, including who changed it and when",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall preserve the original SAP timestamp on records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record loaded to Salesforce, when inspected, then the original SAP timestamp is present and unchanged."
+      ],
+      "source": {
+        "quote": "we have to preserve the original SAP timestamp",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When a legal hold applies, the system shall not delete the affected records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record under legal hold, when its retention period ends, then it is not deleted."
+      ],
+      "source": {
+        "quote": "Legal hold can override deletion.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall show the source system ID in Salesforce so supervisors can reconcile against SAP during approvals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Salesforce case created by the integration, when a supervisor opens it, then the SAP source system ID is visible."
+      ],
+      "source": {
+        "quote": "supervisors need to see the source system ID in Salesforce so they can reconcile against SAP during approvals",
+        "speaker": "Hannah Kaur",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Go-live target is disputed: the board expects September 30; HR Systems says November 15 was agreed because of approval workflow testing.",
+      "source": {
+        "quote": "The board expects this live by September 30.",
+        "speaker": "Nadia Abernathy",
+        "timestamp": "00:04:22",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "HR user acceptance testing will not be done in time for September.",
+      "source": {
+        "quote": "I can't support September; HR user acceptance testing won't be done.",
+        "speaker": "Hannah Kaur",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The platform creates or updates Salesforce cases from the transformed FTP file, as the vendor described.",
+      "risk_if_wrong": "If another Salesforce object is the target, mapping and workflow rules change."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Is the go-live date September 30 or November 15?",
+      "why_it_matters": "The two customer participants gave different dates.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which fields are in the flat-file extract and how do they map to Salesforce case fields?",
+      "why_it_matters": "File layout and mapping were not described.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many service orders are in the daily extract?",
+      "why_it_matters": "Volume was not discussed.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-4",
+      "question": "How soon after the 5:30 file arrives must cases be created or updated in Salesforce?",
+      "why_it_matters": "Only the 6:00 late-file alert was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-5",
+      "question": "How will the platform authenticate to the on-prem FTP server and to Salesforce?",
+      "why_it_matters": "Authentication was not discussed; FTP access details are to come from operations.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "What measurable outcomes define success?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "SAP S/4HANA, on-prem FTP server, Salesforce."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "System of record, SAP timestamp and source ID stated; file layout and mapping unknown."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Daily 5:30 file and 6:00 alert; no processing target."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Late-file alert, three retries, exception folder, email."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Seven-year retention, audit trail, legal hold."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Two conflicting dates."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Go-live date: Nadia says the board expects September 30; Hannah says November 15 was agreed.",
+      "sources": [
+        {
+          "quote": "The board expects this live by September 30.",
+          "speaker": "Nadia Abernathy",
+          "timestamp": "00:04:22",
+          "call_number": 1
+        },
+        {
+          "quote": "I thought we agreed November 15 because of the approval workflow testing.",
+          "speaker": "Hannah Kaur",
+          "timestamp": "00:04:38",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,469 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Harrowgate University",
+    "date": "2026-11-10",
+    "participants": [
+      {
+        "name": "Kwame Larsen",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Sofia Okafor",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Aisha Ruiz",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Harrowgate University syncs Banner to Canvas by nightly extracts and manual CSV uploads, leaving rosters late or wrong, especially for cross-listed clinical sections. They want automated provisioning with an error queue, duplicate prevention, reconciliation and an audit log. Success in the first 90 days means no manual CSV for the standard flow; latency and volume figures still differ between participants.",
+  "requirements": [
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support around 6,000 active online students and about 1,200 course sections a term.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 6,000 students and 1,200 sections in a term, when provisioned, then all exist in Canvas."
+      ],
+      "source": {
+        "quote": "We're probably around 6,000 active online students, maybe 1,200 course sections a term",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:01:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an enrollment add or drop occurs in Banner, the system shall create the Canvas enrollment change after making sure the section exists.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an enrollment add for a section, when processed, then the Canvas section exists before the enrollment is created."
+      ],
+      "source": {
+        "quote": "We need those to create Canvas enrollments, and the section needs to exist first.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:02:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map cross-listed Banner sections to Canvas course shells where the relationship is not one-to-one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a clinical section cross-listed with a lecture or lab, when provisioned, then its students are enrolled in the correct Canvas course shell."
+      ],
+      "source": {
+        "quote": "so the Canvas course shell isn't always one-to-one",
+        "speaker": "Sofia Okafor",
+        "timestamp": "00:02:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall place it in an error queue with a clear reason and allow retry without re-running the whole file.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a failed record, when viewed, then the reason is shown and the record can be retried alone."
+      ],
+      "source": {
+        "quote": "So we'd want an error queue, clear reasons, and some way to retry without re-running everything.",
+        "speaker": "Aisha Ruiz",
+        "timestamp": "00:04:36",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall provision Canvas from Banner with no manual CSV upload for the standard flow.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a standard section or enrollment change in the first 90 days, when processed, then no manual CSV upload was needed."
+      ],
+      "source": {
+        "quote": "Success is no manual CSV for the standard flow.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When the registrar approves a section or an add/drop, the system shall provision it in Canvas within 15 minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an approved section or add/drop, when 15 minutes have passed, then it is in Canvas."
+      ],
+      "source": {
+        "quote": "Provisioning within 15 minutes of the registrar approving a section or an add/drop",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall achieve 99% accuracy on enrollments.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a term's enrollments, when compared with Banner, then at least 99% match."
+      ],
+      "source": {
+        "quote": "And 99% accuracy on enrollments.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 14,000 enrollment transactions a term, counting adds, drops and swaps.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 14,000 enrollment transactions in a term, when processed, then all are applied in Canvas."
+      ],
+      "source": {
+        "quote": "closer to 14,000 enrollment transactions a term once adds, drops, and swaps are counted",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:05:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle the burst of transactions in the first two weeks of term.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first two weeks of term, when transaction volume spikes, then provisioning targets are still met."
+      ],
+      "source": {
+        "quote": "So whatever we build has to handle a burst, not just the steady state.",
+        "speaker": "Sofia Okafor",
+        "timestamp": "00:06:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use a prebuilt Banner-to-Canvas mapping template with a retry queue and a Canvas-side dead-letter view.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given cross-listed sections and mid-term drops, when run through the template, then they are handled correctly."
+      ],
+      "source": {
+        "quote": "a prebuilt Banner-to-Canvas mapping template with a retry queue",
+        "speaker": "Aisha Ruiz",
+        "timestamp": "00:06:27",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall prevent duplicate enrollments.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file or record processed twice, when complete, then each student has one enrollment per section."
+      ],
+      "source": {
+        "quote": "I'm more worried about duplicate prevention and a weekly reconciliation report",
+        "speaker": "Sofia Okafor",
+        "timestamp": "00:07:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly reconciliation report by section targeting a 99.5% match, with each mismatch assigned to someone.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, when the report runs, then it shows the match rate by section against a 99.5% target and an owner for each mismatch."
+      ],
+      "source": {
+        "quote": "99.5% match by section, and any mismatch assigned to someone",
+        "speaker": "Sofia Okafor",
+        "timestamp": "00:07:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit log of who changed what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change made through the integration, when the audit log is queried, then it shows who, what and when."
+      ],
+      "source": {
+        "quote": "Audit log—who changed what, when.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:07:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall allow a term to be replayed without touching production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a past term, when replayed, then production Canvas data is unchanged."
+      ],
+      "source": {
+        "quote": "And we need to be able to replay a term without touching production.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:07:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a cross-listed section cannot be mapped, the system shall place it in a queue with the Banner term and section ID and not skip it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a cross-listed section that cannot map, when processed, then a queue entry exists with the Banner term and section ID."
+      ],
+      "source": {
+        "quote": "If a cross-listed section can't map, don't just skip it—put it in a queue with the Banner term and section ID.",
+        "speaker": "Sofia Okafor",
+        "timestamp": "00:08:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "A security review is needed before the redacted Banner extract is shared and will take some time.",
+      "source": {
+        "quote": "Security review will take a bit, but that's fine.",
+        "speaker": "Kwame Larsen",
+        "timestamp": "00:08:37",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Banner is the source of truth for sections and enrollments and Canvas is the target.",
+      "risk_if_wrong": "If changes are also made directly in Canvas, reconciliation rules are needed in both directions."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Is the provisioning target 15 minutes, 30 minutes, or about an hour for batch?",
+      "why_it_matters": "Kwame prefers 15 minutes; Sofia did not agree to it.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which Banner fields are in the extracts, and what are the mapping rules for cross-listed sections and mid-term drops?",
+      "why_it_matters": "Mapping details are needed before the template can be judged.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How will the platform authenticate to Banner and Canvas, and what does the security review require?",
+      "why_it_matters": "Only that IT handles SSO was mentioned.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which student-data regulations and retention rules apply to the audit log and error logs?",
+      "why_it_matters": "Only an audit log was requested; extracts are shared redacted.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the target go-live date or term?",
+      "why_it_matters": "Only a first-90-days success horizon was mentioned.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-7",
+      "question": "Does the vendor's mapping template handle cross-listed sections and mid-term drops?",
+      "why_it_matters": "The customer will not commit to the template until this is known.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Banner to Canvas; template offer not accepted."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Sections, enrollments and cross-listing described; field mapping not defined."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "6,000 students, 1,200 sections, about 14,000 transactions a term, early-term burst."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "15 minutes preferred by one participant, disputed by the other."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed beyond IT handling SSO."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Error queue, retry, cross-listed exception queue."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Audit log only."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No dates given."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SLA-1",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-RPT-1"
+      ],
+      "note": "No manual CSV, 99% accuracy, duplicate prevention, reconciliation report."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Enrollment volume: Kwame first said about 8,000 enrollment records a term, Sofia counted 11,400 rows for fall, and Kwame later corrected to about 14,000 transactions a term.",
+      "sources": [
+        {
+          "quote": "I'd say 8,000 enrollment records a term",
+          "speaker": "Kwame Larsen",
+          "timestamp": "00:01:19",
+          "call_number": 1
+        },
+        {
+          "quote": "I counted 11,400 enrollment rows for fall",
+          "speaker": "Sofia Okafor",
+          "timestamp": "00:01:35",
+          "call_number": 1
+        },
+        {
+          "quote": "closer to 14,000 enrollment transactions a term once adds, drops, and swaps are counted",
+          "speaker": "Kwame Larsen",
+          "timestamp": "00:05:50",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Provisioning latency: Kwame states 15 minutes; Sofia thought 30 minutes or an hour for batch.",
+      "sources": [
+        {
+          "quote": "Provisioning within 15 minutes of the registrar approving a section or an add/drop",
+          "speaker": "Kwame Larsen",
+          "timestamp": "00:04:55",
+          "call_number": 1
+        },
+        {
+          "quote": "I thought we were saying 30 minutes, or maybe an hour for batch?",
+          "speaker": "Sofia Okafor",
+          "timestamp": "00:05:13",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

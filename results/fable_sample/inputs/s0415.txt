@@ -1,0 +1,20 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Corvane Cloud (fictional HR tech vendor). Date: 2026-04-07. Call 1.
+# Participants: Mei Osei (Integration Lead, Corvane Cloud), Sam Quinlan (Compliance Officer, Corvane Cloud), Anika Osei (Solutions Engineer, vendor)
+
+[00:00:14] Anika Osei: Hi Mei, hi Sam—thanks for making time. I figured we’d start with the systems, then volume and workflow, and, um, budget if we get there. Does that work?
+[00:00:29] Mei Osei: Yeah—works. So, quick version: we’ve got Microsoft Dynamics 365 on the finance/ops side, Salesforce is our CRM, and Slack is... well, Slack is everywhere. We need those talking, basically.
+[00:00:41] Anika Osei: Got it. And direction-wise, is it Dynamics into Salesforce only, or—
+[00:00:58] Mei Osei: Mostly Dynamics to Salesforce—accounts, contacts, maybe contract records—but there are a few fields we’d want back in Dynamics, like... hmm, Salesforce opportunity stage? That one’s still being argued about.
+[00:01:14] Sam Quinlan: And from compliance, whatever moves has to leave an audit trail. We need to know who changed what, when, and—sorry, Mei—retention on the payloads matters too.
+[00:01:27] Anika Osei: No, that’s helpful. How much volume are we talking—records per month, and how fast does it need to sync?
+[00:01:46] Mei Osei: Honestly? It’s fuzzy. A few thousand records a month, maybe more during hiring peaks. And pretty fast—like, near-real-time-ish for the important ones, but nightly is probably fine for the rest. We haven’t nailed that down.
+[00:02:05] Sam Quinlan: Sorry, total tangent—my neighbor runs a food truck and keeps asking me why his POS can’t just sync to a spreadsheet. I told him I’m not that kind of compliance officer. Anyway—yes, we’ll need to define “important” records.
+[00:02:26] Anika Osei: Ha—fair. On users and workflow: who actually touches this day to day, and what are they trying to stop doing manually?
+[00:02:47] Mei Osei: Sales ops, RevOps, and Sam’s team on exceptions. Today someone exports Dynamics, cleans it up, imports to Salesforce—very manual. We want account and contract changes to flow, and Slack pings when something needs review.
+[00:03:02] Sam Quinlan: And I’d want the Slack alerts only for compliance-relevant changes, not every little field update. Otherwise everyone mutes the channel and—well, you know.
+[00:03:17] Anika Osei: Makes sense. And budget-wise, is there an approved range for this phase, or are we still shaping it?
+[00:03:35] Mei Osei: It’s, um, low five figures, I think? Not huge. We can find more if the scope blows up, but I’d rather keep phase one tight. The exact number is still with finance.
+[00:03:52] Sam Quinlan: One more thing—security review could slow us down. We’ll need to know where data is stored and how long logs stick around. Not trying to derail, just flagging it.
+[00:04:13] Anika Osei: Totally fair. So next step: I’ll send a short checklist for the Dynamics objects, Salesforce fields, Slack alert rules, and compliance questions. Then we can do a follow-up with your finance number and, uh, pick a pilot volume.
+[00:04:33] Mei Osei: Perfect. Send it over and we’ll get Sam’s team eyes on it. Thanks, Anika.

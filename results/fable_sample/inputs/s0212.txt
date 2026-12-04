@@ -1,0 +1,37 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Vantrell Home Goods (fictional apparel). Date: 2026-02-18. Call 1.
+# Participants: Aisha Kaur (CIO, Vantrell Home Goods), Darnell Calloway (Solutions Engineer, vendor)
+
+[00:00:05] Darnell Calloway: Hi Aisha, thanks for making time. I’m Darnell Calloway, a solutions engineer on our platform side. For today I was hoping to walk through your current Workday-to-ADP flow, volumes, data fields, compliance needs, reporting, budget, and then next steps. Does that work?
+[00:00:12] Aisha Kaur: Sure, that works. And thanks for joining—it’s freezing here, 11 degrees with a wind chill of 4, so I’m glad this is virtual.
+[00:00:24] Darnell Calloway: I hear that. My commute was 38 minutes instead of the usual 20 because of an accident, but I caught the local team’s 3–2 overtime win last night, so at least something went right.
+[00:00:31] Aisha Kaur: Ha, small wins. Okay, let’s get into it.
+[00:00:45] Darnell Calloway: Great. Can you start with how employee changes get from Workday into ADP today?
+[00:00:58] Aisha Kaur: Right now HR ops exports from Workday HCM every Tuesday and Thursday, cleans it up in Excel, and uploads into ADP Workforce Now. It’s manual, and we get maybe 20 to 30 errors a cycle—duplicate records, missing cost centers, wrong effective dates. It’s not sustainable.
+[00:01:14] Darnell Calloway: Got it. Who touches that workflow today?
+[00:01:26] Aisha Kaur: Twelve HR ops users, five payroll admins, and six finance folks. HR ops initiates new hires, terminations, pay rate changes, deduction changes, and cost center moves. Payroll reviews and approves before each cycle. Finance only needs reporting and audit access.
+[00:01:40] Darnell Calloway: What kind of volume are we talking about across those events?
+[00:01:59] Aisha Kaur: We have about 2,400 employees—roughly 1,850 hourly and 550 salaried—across the US, Canada, UK, Germany, and France. We run weekly payroll for hourly and biweekly for salaried, so around 8,900 pay statements a month. On top of that, about 110 new hires and 70 terminations a month, and maybe 2,600 pay or position changes a year.
+[00:02:18] Darnell Calloway: That’s helpful. What data fields matter most, and where does data quality usually break?
+[00:02:35] Aisha Kaur: Legal name, preferred name, national ID or SSN, date of birth, bank account, tax forms, salary and bonus, department, location, cost center, worker type, and termination reason. We also have a couple of custom fields for apparel-specific shift differentials. The breaks are usually missing cost centers, rehires not matching, and effective dates off by a day.
+[00:02:52] Darnell Calloway: Thanks. Now I want to ask about compliance and security—what regulated data are we dealing with?
+[00:03:14] Aisha Kaur: This is where it gets serious. Because of GDPR, EU employee data has to stay in the EU region—our ADP tenant is in Frankfurt, and the Workday EU tenant is in Amsterdam. The integration cannot persist or process EU payroll data in the US, even for support, unless it’s a documented break-glass exception. We also need UK data kept in an approved UK or EU region.
+[00:03:32] Darnell Calloway: Understood. How many employees are in those regions, and what retention or audit rules apply?
+[00:03:55] Aisha Kaur: About 180 in the EU and 45 in the UK. For SOX, we need an immutable audit trail for pay rate and cost center changes for seven years, including who changed what and when. We need field-level encryption for bank and tax IDs, role-based access, and quarterly access reviews. GDPR also means we can’t retain failed payloads with PII longer than 30 days unless they’re masked.
+[00:04:12] Darnell Calloway: That’s very clear. What reporting do payroll and finance need out of the integration?
+[00:04:34] Aisha Kaur: We need a pre-payroll reconciliation report that compares Workday changes to ADP before each cycle, with a variance alert if net pay changes by more than $500 per employee. We also need an error dashboard by location and error type, an audit report for pay changes, and a monthly headcount-by-cost-center report for finance. Ideally the reconciliation is available same day.
+[00:04:53] Darnell Calloway: And what budget and timeline are you working against?
+[00:05:15] Aisha Kaur: We’ve set aside $45,000 for an integration platform and implementation this fiscal year. If the compliance requirements are handled cleanly, I can stretch that to $65,000. We want US go-live by July 1, 2026, and EU/UK by September 1, 2026. Budget approval is tight, so I need a clear scope.
+[00:05:34] Darnell Calloway: Good to know. Are there any other systems in scope beyond Workday and ADP?
+[00:05:52] Aisha Kaur: Just Workday HCM and ADP Workforce Now for this scope. No other HR system. We have identity via SSO, but that’s not part of this integration.
+[00:06:10] Darnell Calloway: Okay. How do you want exceptions handled, especially rehires and leave of abs—
+[00:06:20] Aisha Kaur: Sorry to cut in—rehires are a big one. If someone comes back within 12 months, we need to match them to the prior employee ID instead of creating a duplicate. Leave of absence should suspend deductions but keep the record active.
+[00:06:31] Darnell Calloway: No problem—that’s exactly the kind of exception we’d put in an error queue with a retry and manual review path.
+[00:06:48] Aisha Kaur: Good. And terminations need to flow same day so ADP stops pay and benefits correctly. We can’t wait for the next batch.
+[00:07:06] Darnell Calloway: Understood. Our platform can do event-based triggers, field-level mapping, and an exception queue. Before I suggest a design, can you confirm what your security team will require for data residency and audit?
+[00:07:26] Aisha Kaur: Yes—they’ll want proof that EU data stays in the EU, no US persistence, audit logs exportable to our SIEM, encryption at rest and in transit, and role-based access with quarterly review. Because GDPR and SOX both apply, I can’t accept a US-hosted middleware that just masks data.
+[00:07:43] Darnell Calloway: That makes sense. We can deploy the runtime in the EU region, keep US and EU data separate, avoid PII in logs, and provide exportable audit records. I’ll bring our compliance questionnaire and a data flow diagram so your legal and security teams can review it.
+[00:08:02] Aisha Kaur: Perfect. I need a one-page compliance summary for legal and my CISO by February 25, because budget review is March 6. If that’s solid, I can defend the $65,000 ask.
+[00:08:20] Darnell Calloway: We can do that. Next steps from my side: I’ll send a draft requirements summary, a data mapping template, the compliance questionnaire, and preliminary pricing by Friday. Then we can schedule a technical deep dive with payroll and HR ops.
+[00:08:34] Aisha Kaur: That works. I’ll route the compliance summary to legal and ask payroll to pull two recent error files so you can see the actual exceptions.
+[00:08:52] Darnell Calloway: Great. Thanks again, Aisha—I’ll follow up with the materials and a proposed deep-dive time.

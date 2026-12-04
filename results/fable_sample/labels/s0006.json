@@ -1,0 +1,697 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Tolliver Labs",
+  "date": "2026-04-18",
+  "participants": [
+   {
+    "name": "Mei Ferris",
+    "role": "Security Architect",
+    "side": "customer"
+   },
+   {
+    "name": "Grace Ng",
+    "role": "Controller",
+    "side": "customer"
+   },
+   {
+    "name": "Sam Ishikawa",
+    "role": "Solutions Architect",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Tolliver Labs onboards and offboards workers in Okta manually from BambooHR tickets and CSVs, and Box access can linger after termination. They want automated BambooHR-to-Okta lifecycle sync, timely removal of Box access, and audit-ready access and reconciliation reports. An audit in August drives a pilot around May and production by about the end of June.",
+ "requirements": [
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "When HR records a hire or a termination in BambooHR, the system shall create or deactivate the user in Okta without a manual ticket.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a termination marked in BambooHR, then the Okta user is deactivated with no IT ticket.",
+    "Given a new worker in BambooHR, then the Okta user is created with no CSV upload."
+   ],
+   "source": {
+    "quote": "HR marks a termination in BambooHR, IT gets a ticket, and someone deactivates the user in Okta.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:01:12",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall handle employee, contractor and rehire records from BambooHR.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given one employee, one contractor and one rehire record, then each is synced with the correct worker type."
+   ],
+   "source": {
+    "quote": "Some records are employees, some are contractors, some are rehires.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:01:34",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall be sized for a worker population in the low thousands, pending an exact HRIS count.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given the validated HRIS count (about 4,200 active records including contractors was mentioned), then a full sync completes without errors."
+   ],
+   "source": {
+    "quote": "Let’s call it low thousands for sizing and validate later.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:02:38",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-DAT-2",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall map employee ID, work email, department, manager, location, status, start date, termination date and contractor flag from BambooHR to Okta.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a BambooHR worker, then all nine fields are present and equal on the Okta profile."
+   ],
+   "source": {
+    "quote": "At minimum employee ID, work email, department, manager, location, status, start date, termination date, and a contractor flag.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:03:12",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-3",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall sync cost center when it is available as a BambooHR custom field.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a worker with a cost center custom field, then the cost center is available for finance reporting without manual reconciliation."
+   ],
+   "source": {
+    "quote": "We also need cost center if it’s available as a custom field.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:03:34",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall authenticate with OAuth or scoped API tokens under least privilege and without shared admin accounts.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the integration credentials, then each is OAuth or a scoped token with only the permissions needed.",
+    "No shared admin account is used."
+   ],
+   "source": {
+    "quote": "We want OAuth or scoped API tokens, least privilege, no shared admin accounts",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:04:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall encrypt PII in transit and at rest where applicable.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any PII sent or stored by the integration, then it is encrypted in transit and at rest."
+   ],
+   "source": {
+    "quote": "PII encrypted in transit and at rest where applicable",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:04:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain audit logs for at least one year.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an audit log entry created on date D, then it is retrievable until at least D + 1 year."
+   ],
+   "source": {
+    "quote": "audit logs retained for at least a year",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:04:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall record who changed what.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any change made through the integration, then the log shows the actor and the change."
+   ],
+   "source": {
+    "quote": "We also need to know who changed what.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:04:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-1",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "When a worker is terminated, the system shall report whether their Box access was removed and when.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a terminated worker, then the report shows Box access removed yes/no and the removal time."
+   ],
+   "source": {
+    "quote": "I need to be able to show whether their Box access was removed and when.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:05:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-2",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce audit reports monthly and exception reports weekly.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a month end, then the audit report is available.",
+    "Given a week end, then the exception report is available."
+   ],
+   "source": {
+    "quote": "Monthly for audit prep, plus exception reports maybe weekly.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:05:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-3",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall report failed syncs, terminated users still active, and Box access changes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed sync, a terminated user still active and a Box access change, then each appears in its report."
+   ],
+   "source": {
+    "quote": "Failed syncs, terminated users still active, and Box access changes.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:05:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a worker is terminated in BambooHR, the system shall deactivate the Okta user within 15 minutes ideally and one hour at most.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a termination at time T, then the Okta user is deactivated before T + 1 hour (target T + 15 minutes)."
+   ],
+   "source": {
+    "quote": "I’d want it within 15 minutes ideal, one hour max.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:06:03",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-SLA-2",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a worker is terminated, the system shall remove their Box access on the same day.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a termination on day D, then Box access is removed on day D."
+   ],
+   "source": {
+    "quote": "For Box, same-day may be acceptable.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:06:40",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-SEC-3",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "When a worker is offboarded, the system shall remove lingering Box shared links and collaborations.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an offboarded worker with Box shared links and collaborations, then none remain active after offboarding."
+   ],
+   "source": {
+    "quote": "Offboarding removes the Okta account, but shared links and Box collaborations can linger.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:07:18",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-2",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall orchestrate Box folder creation and permission changes from Okta group rules or platform workflows using a Box connector.",
+   "priority": "could",
+   "acceptance_criteria": [
+    "Given a group change, then the Box folder permission changes and an audit log entry is written."
+   ],
+   "source": {
+    "quote": "One option is to orchestrate Box folder creation and permission changes from Okta group rules",
+    "speaker": "Sam Ishikawa",
+    "timestamp": "00:07:59",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-RPT-4",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall provide reporting on failed syncs and a reconciliation view.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failed sync, then it is listed in reporting.",
+    "The reconciliation view compares BambooHR, Okta and Box access."
+   ],
+   "source": {
+    "quote": "I need reporting on failed syncs and a reconciliation view.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:08:43",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-4",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall use employee ID as the stable key.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given two syncs of the same worker, then both resolve to the same identity by employee ID."
+   ],
+   "source": {
+    "quote": "Employee ID should be the stable key.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:09:21",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-5",
+   "type": "functional",
+   "topic": "data",
+   "statement": "When a worker is rehired, the system shall map them to the same identity where appropriate.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a rehire with an existing employee ID, then no second Okta identity is created."
+   ],
+   "source": {
+    "quote": "Rehires need to map to the same identity where appropriate",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:09:21",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "The system shall process records idempotently so that retries do not create duplicates.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the same record processed twice, then exactly one Okta identity exists."
+   ],
+   "source": {
+    "quote": "Idempotent processing is a hard requirement.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:09:21",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-5",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall keep 24 months of history for reporting.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a report request for a date 24 months back, then data is returned."
+   ],
+   "source": {
+    "quote": "I’d like 24 months if we can get it.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:09:41",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall be piloted with 50 users, contractors included, before production.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given the pilot, then 50 users including contractors are synced and verified."
+   ],
+   "source": {
+    "quote": "Maybe test with 50 users first, contractors included.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:11:38",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-RPT-6",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall produce a reconciliation report before cutover that ties out active users and Box access.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the pre-cutover report, then active users and Box access tie out between systems before sign-off."
+   ],
+   "source": {
+    "quote": "I want a reconciliation report before cutover.",
+    "speaker": "Grace Ng",
+    "timestamp": "00:12:48",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "technology",
+   "statement": "BambooHR is reached today by API token plus scheduled jobs; SCIM is not used from the HRIS.",
+   "source": {
+    "quote": "Right now the BambooHR side is mostly API token plus scheduled jobs.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:04:08",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "technology",
+   "statement": "Box is SSO through Okta and Okta groups map to Box folders.",
+   "source": {
+    "quote": "Box is SSO through Okta.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:07:18",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "timeline",
+   "statement": "Pilot around May and production before Q3.",
+   "source": {
+    "quote": "We’d like a pilot pretty fast, maybe May, and production before Q3.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:10:18",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "timeline",
+   "statement": "An audit is in August; manual reconciliation must be over before July.",
+   "source": {
+    "quote": "We have an audit in August, so I don’t want to be still manually reconciling in July.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:10:18",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-5",
+   "category": "organizational",
+   "statement": "Mei approves security and auth design; Grace owns finance fields such as cost center.",
+   "source": {
+    "quote": "I approve security and auth design.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:12:29",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-6",
+   "category": "organizational",
+   "statement": "HR ops owns BambooHR fields and signs off on mappings.",
+   "source": {
+    "quote": "HR ops owns BambooHR fields and should sign off on mappings.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:12:29",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-7",
+   "category": "compliance",
+   "statement": "The vendor must provide its SOC 2 report and security documentation.",
+   "source": {
+    "quote": "Please include your SOC 2 report and security documentation in that packet.",
+    "speaker": "Mei Ferris",
+    "timestamp": "00:13:27",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Native Okta groups may be enough for Box permissions without an added workflow layer.",
+   "risk_if_wrong": "A Box workflow layer would add scope and cost."
+  },
+  {
+   "id": "A-2",
+   "statement": "Production go-live is end of June rather than June 1.",
+   "risk_if_wrong": "An earlier date compresses pilot and reconciliation before audit prep in July."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "What is the exact count of worker records from the HRIS pull?",
+   "why_it_matters": "Estimates differ (low thousands vs about 4,200).",
+   "topic": "volume"
+  },
+  {
+   "id": "Q-2",
+   "question": "What is the agreed deprovisioning time for Okta and for Box?",
+   "why_it_matters": "15 minutes / one hour vs same-day was left unresolved.",
+   "topic": "latency_sla"
+  },
+  {
+   "id": "Q-3",
+   "question": "Is go-live June 1 or end of June?",
+   "why_it_matters": "Audit prep starts in July and the audit is in August.",
+   "topic": "timeline"
+  },
+  {
+   "id": "Q-4",
+   "question": "Are native Okta groups enough for Box, or is a workflow layer needed?",
+   "why_it_matters": "Decides whether Box orchestration is in scope.",
+   "topic": "systems"
+  },
+  {
+   "id": "Q-5",
+   "question": "How should failed syncs be retried and who is alerted?",
+   "why_it_matters": "Only idempotency and failed-sync reporting were stated.",
+   "topic": "error_handling"
+  },
+  {
+   "id": "Q-6",
+   "question": "What budget is available?",
+   "why_it_matters": "Budget was not discussed.",
+   "topic": "budget"
+  },
+  {
+   "id": "Q-7",
+   "question": "What measurable outcomes define success for the pilot and production?",
+   "why_it_matters": "Only a reconciliation tie-out before cutover was stated.",
+   "topic": "success_criteria"
+  },
+  {
+   "id": "Q-8",
+   "question": "Is cost center available as a BambooHR custom field?",
+   "why_it_matters": "Finance reporting depends on it.",
+   "topic": "data"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1",
+    "R-SYS-2"
+   ],
+   "note": "BambooHR to Okta lifecycle, Box via Okta SSO and groups; Box orchestration approach open."
+  },
+  "data": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-DAT-1",
+    "R-DAT-2",
+    "R-DAT-3",
+    "R-DAT-4",
+    "R-DAT-5"
+   ],
+   "note": "Core fields, cost center, stable key and rehire handling stated."
+  },
+  "volume": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-VOL-1"
+   ],
+   "note": "Low thousands vs about 4,200; exact count pending."
+  },
+  "latency_sla": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-SLA-2"
+   ],
+   "note": "Okta 15 minutes / one hour vs same-day unresolved; Box same-day tentative."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2",
+    "R-SEC-3"
+   ],
+   "note": "OAuth or scoped tokens, least privilege, no shared admin, PII encryption."
+  },
+  "error_handling": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-ERR-1"
+   ],
+   "note": "Idempotency and failed-sync reporting only."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2"
+   ],
+   "note": "Audit logs for at least a year, who changed what, SOC 2 report requested."
+  },
+  "budget": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not discussed."
+  },
+  "timeline": {
+   "status": "partial",
+   "requirement_ids": [],
+   "note": "Pilot about May, production before Q3; June 1 vs end of June unresolved."
+  },
+  "success_criteria": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-RPT-6"
+   ],
+   "note": "Reconciliation tie-out before cutover; no measurable targets."
+  }
+ },
+ "conflicts": [
+  {
+   "description": "Worker record count: Mei said low thousands, Grace said about 4,200 active records including contractors. Final position: low thousands for sizing, validate with an HRIS pull.",
+   "sources": [
+    {
+     "quote": "A few thousand. Low thousands, I’d say.",
+     "speaker": "Mei Ferris",
+     "timestamp": "00:02:04",
+     "call_number": 1
+    },
+    {
+     "quote": "It’s closer to 4,200 active records if you include contractors.",
+     "speaker": "Grace Ng",
+     "timestamp": "00:02:20",
+     "call_number": 1
+    }
+   ]
+  },
+  {
+   "description": "Deprovisioning speed: Grace expected same-day; Mei wants 15 minutes ideal and one hour max for Okta, same-day possibly for Box. Left unresolved.",
+   "sources": [
+    {
+     "quote": "I thought we agreed same-day for this?",
+     "speaker": "Grace Ng",
+     "timestamp": "00:06:22",
+     "call_number": 1
+    },
+    {
+     "quote": "I’d want it within 15 minutes ideal, one hour max.",
+     "speaker": "Mei Ferris",
+     "timestamp": "00:06:03",
+     "call_number": 1
+    }
+   ]
+  },
+  {
+   "description": "Go-live date: Grace heard June 1; Mei says end of June is more realistic. Both recorded, to validate with HR ops.",
+   "sources": [
+    {
+     "quote": "I heard June 1 go-live in the last planning meeting.",
+     "speaker": "Grace Ng",
+     "timestamp": "00:10:39",
+     "call_number": 1
+    },
+    {
+     "quote": "I’d say end of June is more realistic.",
+     "speaker": "Mei Ferris",
+     "timestamp": "00:10:58",
+     "call_number": 1
+    }
+   ]
+  }
+ ]
+}

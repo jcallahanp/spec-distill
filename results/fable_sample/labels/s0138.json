@@ -1,0 +1,537 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Fenmarrow Home Goods",
+    "date": "2026-02-13",
+    "participants": [
+      {
+        "name": "Ingrid Ishikawa",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Ishikawa",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Sofia Oyelaran",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Fenmarrow Home Goods rekeys e-commerce orders from Salesforce into NetSuite and handles exceptions by hand in Teams. They want new orders synced automatically with an error queue, Teams notifications, least-privilege integration users and a seven-year exportable audit log. No go-live date or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a new e-commerce order lands in Salesforce, the system shall create it in NetSuite without manual rekeying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new Salesforce order, then a matching NetSuite order exists without finance rekeying it."
+      ],
+      "source": {
+        "quote": "e-commerce orders land in Salesforce through our storefront connector, and then finance rekeys a lot into NetSuite",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 orders per month on average, with peaks of a few thousand.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,500 orders in a month, then all are synced within the latency target."
+      ],
+      "source": {
+        "quote": "We’re doing about two thousand five hundred orders a month on average, but peak is a few thousand",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:01:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a daily order summary by channel and show each order that failed to create in NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day's orders, then a summary by channel is available.",
+        "Given an order that failed to create in NetSuite, then it is listed as failed."
+      ],
+      "source": {
+        "quote": "We need a daily order summary by channel, and we need to know when an order fails to create in NetSuite.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:02:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall provide an audit view of who changed what in synced customer and order data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced change, then the audit view shows who changed what."
+      ],
+      "source": {
+        "quote": "If we’re syncing customer or order data, I need an audit view.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect with a dedicated integration user with least privilege, never a named person's credentials.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's accounts, then each is a dedicated non-personal user with only the permissions it needs."
+      ],
+      "source": {
+        "quote": "We need a dedicated integration user with least privilege.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support rotating integration secrets on a schedule of about every ninety days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an integration secret, then it can be rotated every ninety days without an outage."
+      ],
+      "source": {
+        "quote": "And we need to rotate secrets on a schedule—probably every ninety days.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall operate without admin access to Salesforce or NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration users, then none has an admin role."
+      ],
+      "source": {
+        "quote": "Also, please don’t ask us to give admin access.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:03:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use scoped API roles and OAuth where available.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a connection that supports OAuth, then OAuth with a scoped role is used."
+      ],
+      "source": {
+        "quote": "We’d recommend scoped API roles and OAuth where available.",
+        "speaker": "Sofia Oyelaran",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, then it is retrievable for seven years."
+      ],
+      "source": {
+        "quote": "Audit logs need to be retained for seven years",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall record field-level changes for order status and customer email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change to order status or customer email, then the field-level change is shown in the audit log."
+      ],
+      "source": {
+        "quote": "we need to be able to show field-level changes for order status and customer email",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync only new orders from the go-live date forward and no historical orders in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order created before go-live, then it is not synced in phase one."
+      ],
+      "source": {
+        "quote": "We only want new orders from the go-live date forward.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to sync, the system shall notify e-commerce ops and finance in a Teams channel with a link to the Salesforce record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order, then a Teams message is posted with a link to the Salesforce record."
+      ],
+      "source": {
+        "quote": "Post it to a Teams channel, maybe with a link to the Salesforce record.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:05:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails to sync, the system shall retry automatically a couple of times before giving up.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing order, then it is retried automatically before being marked failed."
+      ],
+      "source": {
+        "quote": "And it needs to retry automatically a couple of times before it gives up.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:05:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall keep an error queue in a dashboard or log as the source of truth, with status and the error reason in plain language.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order, then it appears in the error queue with a status and a plain-language reason."
+      ],
+      "source": {
+        "quote": "We need a clear error queue, not just a chat message.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:05:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall post NetSuite sync failures to a separate Teams channel limited to the ops and finance leads.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a sync failure, then the notification goes to the dedicated channel and not an existing one."
+      ],
+      "source": {
+        "quote": "And only the ops and finance leads should be in it.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:06:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rely on Teams groups, not manual adds, for membership of the alert channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the alert channel, then its membership is controlled by a Teams group."
+      ],
+      "source": {
+        "quote": "We’ll need to confirm membership through Teams groups, not manual adds.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:06:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is created in Salesforce, the system shall create it in NetSuite within one hour, and within about fifteen minutes during promotions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a normal order, then it is in NetSuite within one hour.",
+        "Given an order during a promotion, then it is in NetSuite within about fifteen minutes."
+      ],
+      "source": {
+        "quote": "Within an hour is fine for most orders, but during promotions we’d like closer to fifteen minutes.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:07:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall record for each sync attempt its timestamp, the user or system that made the change and the before-and-after value.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a sync attempt, then the audit trail holds its timestamp, actor and before-and-after value."
+      ],
+      "source": {
+        "quote": "we need to know the timestamp of each attempt, the user or system that made the change, and the before-and-after value",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:07:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report sync health: success rate, failure count and average latency.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a period, then success rate, failure count and average latency are reported."
+      ],
+      "source": {
+        "quote": "I’m also thinking about reporting on sync health—success rate, failure count, average latency.",
+        "speaker": "Sofia Oyelaran",
+        "timestamp": "00:08:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall post a weekly summary of order count, failures and unresolved items to Teams.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, then a summary with order count, failures and unresolved items is posted in Teams."
+      ],
+      "source": {
+        "quote": "We need a weekly summary for the ops meeting.",
+        "speaker": "Zara Ishikawa",
+        "timestamp": "00:08:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall let the audit log be exported.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the audit log, then it can be exported as a file, not only viewed on screen."
+      ],
+      "source": {
+        "quote": "but the audit log needs to be exportable",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:08:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "A privacy review applies because customer email is personal data.",
+      "source": {
+        "quote": "We also have a privacy review because customer email is personal data.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "Security must review auth and retention before the next call.",
+      "source": {
+        "quote": "I’ll loop in security for the auth and retention review.",
+        "speaker": "Ingrid Ishikawa",
+        "timestamp": "00:09:41",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Teams is used for notification only; the error queue is the source of truth.",
+      "risk_if_wrong": "Failures could be lost in chat if no queue is built."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which Salesforce order fields map to which NetSuite sales order fields, and how are returns and exchanges handled?",
+      "why_it_matters": "Customer will send the field list and a sample; returns and exchanges were called messy.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the peak monthly and hourly order volume during promotions?",
+      "why_it_matters": "Peak was given only as 'a few thousand'.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "No date was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "How will success of phase one be measured?",
+      "why_it_matters": "No success measure was stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "How many automatic retries, and at what interval?",
+      "why_it_matters": "'A couple of times' is not testable.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Salesforce to NetSuite, Microsoft Teams for alerts."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "New orders only; field mapping pending."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "2,500 a month average; peak vague."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "One hour; about fifteen minutes during promotions."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5"
+      ],
+      "note": "Dedicated least-privilege users, ninety-day rotation, no admin access."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Retries, error queue, dedicated Teams channel."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5"
+      ],
+      "note": "Seven-year exportable audit log with field-level changes; privacy review."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

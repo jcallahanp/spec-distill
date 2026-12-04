@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Pellbrook Insurance Partners (fictional insurance brokerage). Date: 2026-02-22. Call 1.
+# Participants: Ingrid Kowalski (Supply Chain Manager, Pellbrook Insurance Partners), Yuki Duarte (Director of IT, Pellbrook Insurance Partners), Femi Ferris (Clinical Systems Analyst, Pellbrook Insurance Partners), Lucia Tanaka (Account Executive, vendor)
+
+[00:00:02] Lucia Tanaka: Hi everyone, thanks for making time. Quick small talk: it’s 41 degrees here and my commute was 38 minutes, so I’m glad to be on the call. Today I’d like to understand the partner SFTP CSV drops into Oracle EBS and what “done” looks like for you.
+[00:00:18] Ingrid Kowalski: Ha, I had two coffees already, and the hockey score last night was 4–2, so same kind of morning. Yes—we need a clean handoff from partner files into EBS, not a manual chase every week.
+[00:00:31] Lucia Tanaka: Got it. Can you walk me through the systems as they sit today—who sends what, and where it lands?
+[00:00:44] Yuki Duarte: Sure. We have 12 trading partners sending CSV drops over SFTP. Nine are active weekly, two daily, one monthly. Today files land in a shared SFTP folder, then our ops team loads them into Oracle EBS R12 using staging tables and a custom concurrent program.
+[00:00:58] Ingrid Kowalski: And we call that PDI—Partner Data Intake. Sorry, internal acronym. The “drop” is just the partner file; don’t think we are dropping data, we are receiving it. Right now the handoff is not so smooth when headers change.
+[00:01:16] Lucia Tanaka: Thanks, that helps. What kind of volume are we talking—files per month, rows, peak size?
+[00:01:34] Ingrid Kowalski: Monthly it is about 180 files, average 45,000 rows per file. Peak maybe 120,000 rows on the monthly commission file—we call it MCF, Monthly Commission File. At quarter-end it doubles, and the files can be 200 MB each.
+[00:01:52] Femi Ferris: On reporting, we need to see exceptions by partner and by file type, not just a generic failure count. Today I pull it from three places, which is not good for audit.
+[00:02:10] Lucia Tanaka: Okay, reporting matters. Let’s talk error handling—when a file is bad, what happens now, and what should happen?
+[00:02:28] Yuki Duarte: Now we get malformed headers, duplicate policy IDs, and date-format issues. About 2% of files fail. Someone emails the partner, fixes it manually, and reloads. We need automated validation, quarantine of bad rows, and an alert within 15 minutes; no partial load into EBS.
+[00:02:49] Ingrid Kowalski: Yes, and no half-cooked load. We have a gate—HG, Handoff Gate—before EBS. If one row fails the business rule, the whole batch should not go in? Actually, maybe bad rows go to quarantine and good rows proceed, but we need the rule clear. Sorry, I jump.
+[00:03:08] Lucia Tanaka: That’s exactly the kind of rule we need to pin down. Would you want the platform to write an error file back to the partner SFTP folder, or send an email and a dashboard alert?
+[00:03:26] Yuki Duarte: Both, ideally. Error file back to a separate /errors folder, plus email to the partner contact and our ops queue. File naming is partner_code_YYYYMMDD.csv; cutoff is 6 p.m. ET, and EBS load runs at 7 p.m.
+[00:03:46] Femi Ferris: For reporting, I need a daily exception report at 8 a.m., a weekly partner scorecard, and audit history for seven years. The scorecard should show file count, row count, pass rate, and top three error types.
+[00:04:05] Ingrid Kowalski: Sorry to interrupt—one more acronym: BOR is Broker of Record. The BOR file has commission data, so it is sensitive. We cannot send it to the wrong partner.
+[00:04:24] Lucia Tanaka: Understood. For the Oracle EBS side, are we allowed to use your existing staging tables and concurrent program, or does IT want a new interface?
+[00:04:43] Yuki Duarte: Use existing staging tables for phase one. We can add validation before insert. But we need mapping documentation and a rollback plan; finance will not accept duplicate entries in EBS.
+[00:05:02] Femi Ferris: And please include reporting from the integration layer, not only EBS. We need to prove a file was received, validated, and loaded, with timestamps.
+[00:05:21] Ingrid Kowalski: That sounds right. Next step for us is to send you two sample files—one good, one bad—and the current mapping spreadsheet. I can do that by Wednesday.
+[00:05:43] Lucia Tanaka: Perfect. I’ll set up a mapping workshop and a sandbox review, and we’ll come back with a draft error-handling and reporting outline. Thanks, everyone—talk soon.

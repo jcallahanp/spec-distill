@@ -1,0 +1,24 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Wholesale (fictional electrical supply). Date: 2026-01-14. Call 1.
+# Participants: Rosa Kowalski (Operations Manager, Embervale Wholesale), Darnell Petrov (Director of IT, Embervale Wholesale), Zara Larsen (Integration Lead, Embervale Wholesale), Callum Oyelaran (Registrar, Embervale Wholesale), Nadia Sandoval (Sales Engineer, vendor)
+
+[00:00:08] Nadia Sandoval: Thanks for making time—I know it's busy. Quick intro: we're looking at Adobe Commerce to SAP Business One, mostly orders, inventory, pricing? Can you walk me through what's in scope and, um, volumes?
+[00:00:19] Rosa Kowalski: Yeah, so—sorry, Darnell, you can jump in—but from ops, we're doing about 1,900 web orders a month, peaks around 140 a day in contractor season. Around 18,000 active SKUs. We need inventory and price updates, order push to SAP, and honestly fewer manual rekeys.
+[00:00:31] Darnell Petrov: And the manual piece is the pain. We've got, what, three people copying orders some mornings? Latency matters: product availability can't be stale more than ten minutes. Orders should hit B1 within two minutes of checkout, ideally. That's a hard SLA for us.
+[00:00:44] Zara Larsen: From integration side, we need error handling that doesn't just email a black hole. If SAP rejects an order—credit hold, bad ship-to, whatever—retry maybe three times, then a queue someone can see and replay. And logging by order number.
+[00:00:58] Callum Oyelaran: I'd add product registration data—UPCs, vendor compliance flags, hazardous-item fields. We have some SKUs flagged as "register only" for customer warranty, and if that doesn't match in both systems we get returns. Sorry, tangent, but it's a real headache.
+[00:01:10] Nadia Sandoval: No, that's helpful. So order, inventory, pricing, product master, and exception queue. For auth, are you using Adobe Commerce API tokens and SAP B1 Service Layer? Any SSO or IP allowlist requirements from your security team?
+[00:01:23] Rosa Kowalski: Security will want credentials rotated, probably every ninety days, and no shared admin accounts. We had a—oh, this reminds me, last month a pallet scanner kept rebooting because a squirrel chewed a cable. Anyway. Not related, but yes, Darnell owns that policy.
+[00:01:39] Darnell Petrov: Yes—TLS, IP allowlist for the middleware, secrets in a vault, least-privilege SAP user. We can't use a B1 superuser. And audit logs retained, I think, one year minimum. Zara, you had the reporting ask?
+[00:01:54] Zara Larsen: Right. Reporting: daily reconciliation—orders created in Adobe vs posted in B1, inventory sync counts, and a dashboard for failures. We don't need fancy BI, just exportable. Also a weekly summary for Rosa's team.
+[00:02:08] Callum Oyelaran: Can the failure dashboard include SKU registration mismatches? We get maybe forty a week. Not huge, but they block new item setup.
+[00:02:22] Nadia Sandoval: Yes, we can surface that as a separate exception type. Timeline-wise, what's driving the date? Are you targeting a pilot or full go-live?
+[00:02:37] Rosa Kowalski: We want pilot by March 20—just order and inventory for the contractor segment—and go-live by April 30. Fiscal Q2 starts May 1, so that's the line in the sand. If we slip, Darnell's team owns the manual rekeys again.
+[00:02:49] Darnell Petrov: Which nobody wants. But I'll be blunt: April 30 is tight if SAP B1 custom fields aren't mapped early. We have two custom order fields and a ship-to code table. Zara can send the schema.
+[00:03:02] Zara Larsen: I'll send it today—well, tomorrow, after the warehouse call. One more thing on latency: does the two-minute SLA apply during month-end? We batch a lot of invoice corrections then.
+[00:03:18] Callum Oyelaran: And, sorry, can we define "posted"? Finance counts posted in B1 only after the document is approved, not just created. We had a mess last year with that.
+[00:03:32] Nadia Sandoval: Good catch. Let's define it in the spec. For error handling, we'd recommend a dead-letter queue with replay and alerting after three failures—does that match? And for auth, can your team support OAuth or certificate-based?
+[00:03:45] Rosa Kowalski: Three retries then alert sounds right. OAuth—Darnell? I just need it to work and not wake me up at two a.m.
+[00:03:58] Darnell Petrov: We can do OAuth where supported, otherwise certificate. But no plain API keys in email. And we need a test B1 company before UAT, not production.
+[00:04:12] Zara Larsen: I'll own the mapping doc and the UAT cases—order cancel, credit hold, inventory adjust, SKU mismatch. Can you send a sample error dashboard before the next call?
+[00:04:26] Nadia Sandoval: Absolutely—I'll send a short spec outline, sample dashboard, and a draft timeline by Friday. Next step is a technical deep dive with Zara and Darnell, maybe Tuesday. Thanks, everyone.

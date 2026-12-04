@@ -1,0 +1,562 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Mossbank Credit Union",
+  "date": "2026-06-04",
+  "participants": [
+   {
+    "name": "Hiro Yilmaz",
+    "role": "CIO",
+    "side": "customer"
+   },
+   {
+    "name": "Noor Holloway",
+    "role": "Data Engineer",
+    "side": "customer"
+   },
+   {
+    "name": "Arjun Varga",
+    "role": "Security Architect",
+    "side": "customer"
+   },
+   {
+    "name": "Callum Novak",
+    "role": "Solutions Architect",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Mossbank's finance team rekeys customers and invoices from HubSpot deals into QuickBooks Online by hand, which makes month-end a scramble. They want closed deals to create draft QuickBooks invoices within five minutes, with no duplicate customers and reconciliation by the second business day. Twenty-five thousand dollars is set aside for implementation this year.",
+ "requirements": [
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle about two thousand five hundred new opportunities a year and about six hundred invoices a month.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 600 invoices in a month, then all are created in QuickBooks."
+   ],
+   "source": {
+    "quote": "We do about two thousand five hundred new opportunities a year, and maybe six hundred invoices a month.",
+    "speaker": "Hiro Yilmaz",
+    "timestamp": "00:01:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-2",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle about twelve thousand active contacts and about eighteen thousand total contact records.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 18,000 contact records, then customer sync completes without duplicates."
+   ],
+   "source": {
+    "quote": "Total records is closer to eighteen thousand, including old members and lapsed policies.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:01:58",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-3",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle a month-end peak of about four hundred invoices in the last two business days.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 400 invoices in two business days, then all are created within the latency target."
+   ],
+   "source": {
+    "quote": "Probably four hundred invoices in the last two business days.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:02:22",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall move customer name, billing address, tax ID when present, deal amount, policy number, effective date, line of business, commission percentage and billing contact.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a synced deal, then all listed fields that are present in HubSpot are on the QuickBooks customer or invoice."
+   ],
+   "source": {
+    "quote": "Customer name, billing address, tax ID sometimes, deal amount, policy number, effective date, line of business, commission percentage, billing contact.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:02:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-2",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall carry the producer owner for reporting.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a synced deal, then the producer owner is available for reporting."
+   ],
+   "source": {
+    "quote": "Also the producer owner, for reporting.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:02:47",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall keep bank details out of HubSpot.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given any sync, then no bank details are written to HubSpot."
+   ],
+   "source": {
+    "quote": "I’d rather not have bank details in HubSpot at all.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:03:00",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall provide encryption in transit, encryption at rest, audit logs and role-based access.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given data moved or stored by the integration, then it is encrypted in transit and at rest.",
+    "Access is role-based and actions are in audit logs."
+   ],
+   "source": {
+    "quote": "Encryption in transit, encryption at rest, audit logs, and role-based access.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:03:23",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SLA-1",
+   "type": "non_functional",
+   "topic": "latency_sla",
+   "statement": "When a standard deal closes in HubSpot, the system shall create a draft invoice in QuickBooks within five minutes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a standard deal closed at time T, then a draft invoice exists in QuickBooks before T + 5 minutes."
+   ],
+   "source": {
+    "quote": "Five minutes, yes, for standard deals.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-1",
+   "type": "non_functional",
+   "topic": "other",
+   "statement": "The system shall achieve ninety-nine percent sync success.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given all sync attempts in a month, then at least 99 percent succeed."
+   ],
+   "source": {
+    "quote": "And ninety-nine percent sync success.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-3",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall not create duplicate customer records.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the same company synced twice, then one QuickBooks customer exists."
+   ],
+   "source": {
+    "quote": "No duplicate customer records.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-RPT-1",
+   "type": "functional",
+   "topic": "reporting",
+   "statement": "The system shall support month-end reconciliation by the second business day.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a month end, then reconciliation is complete by the second business day."
+   ],
+   "source": {
+    "quote": "Month-end reconciliation by the second business day.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall give customer service read-only access to invoice status in HubSpot.",
+   "priority": "could",
+   "acceptance_criteria": [
+    "Given a customer service user, then invoice status is visible but not editable."
+   ],
+   "source": {
+    "quote": "they shouldn’t see invoice status unless",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:05:07",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-VOL-4",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall support about forty producers, six finance people and about fifteen service reps (sixty-one users), with different access by role.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 61 users across the three groups, then each has the access their role needs."
+   ],
+   "source": {
+    "quote": "we have about forty producers, six finance people, and maybe fifteen service reps.",
+    "speaker": "Hiro Yilmaz",
+    "timestamp": "00:05:20",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a sync fails, the system shall retry and alert so that failures do not pile up silently.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a failed invoice sync, then it is retried and an alert is raised.",
+    "The retry and alerting behaviour is shown in the sandbox demo."
+   ],
+   "source": {
+    "quote": "The lesson was: don’t let sync failures pile up silently.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:05:33",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "When a HubSpot deal reaches closed won or approved for billing, the system shall create the customer and the invoice in QuickBooks Online.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a deal moved to the agreed billing stage, then a customer and an invoice exist in QuickBooks.",
+    "Finance does not rekey the invoice."
+   ],
+   "source": {
+    "quote": "we need to create the invoice.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:06:04",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-4",
+   "type": "functional",
+   "topic": "data",
+   "statement": "When the deal amount changes before billing, the system shall update the existing QuickBooks invoice.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a deal amount change before billing, then the existing invoice is updated and no second invoice is created."
+   ],
+   "source": {
+    "quote": "can we update an existing invoice if the deal amount changes before billing?",
+    "speaker": "Hiro Yilmaz",
+    "timestamp": "00:06:16",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-DAT-5",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall use the HubSpot deal ID as the stable key, with policy number where present, and store the QuickBooks invoice ID back on the HubSpot deal.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given a synced deal, then the HubSpot deal holds the QuickBooks invoice ID."
+   ],
+   "source": {
+    "quote": "We could store the QuickBooks invoice ID back on the HubSpot deal.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:06:38",
+    "call_number": 1
+   },
+   "status": "tentative"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep audit records for seven years.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an audit record created on date D, then it is retrievable until D + 7 years."
+   ],
+   "source": {
+    "quote": "audit records need to be kept for seven years.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:06:51",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-3",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall not write full tax IDs to sync logs.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any sync log entry, then no full tax ID is present."
+   ],
+   "source": {
+    "quote": "Sync logs should not contain full tax IDs.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:06:51",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-6",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall map HubSpot picklists to QuickBooks classes by line of business and locations by office.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a deal with a line of business and an office, then the invoice has the matching QuickBooks class and location."
+   ],
+   "source": {
+    "quote": "Those need to map from HubSpot picklists.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:07:15",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-2",
+   "type": "functional",
+   "topic": "other",
+   "statement": "The system shall be tested in a QuickBooks sandbox company and a HubSpot sandbox with about two hundred deals before go-live.",
+   "priority": "should",
+   "acceptance_criteria": [
+    "Given the sandboxes, then 200 deals are synced and verified before go-live."
+   ],
+   "source": {
+    "quote": "I’d like to test with, say, two hundred deals before we go live.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:08:01",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "compliance",
+   "statement": "Mossbank is on SOC 2 and runs strict vendor reviews.",
+   "source": {
+    "quote": "We’re on SOC two, and our vendor reviews are pretty strict.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:03:23",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "budget",
+   "statement": "Twenty-five thousand dollars for implementation this year and about eight hundred dollars a month ongoing.",
+   "source": {
+    "quote": "We’ve set aside twenty-five thousand dollars for implementation this year, and maybe eight hundred dollars a month for ongoing.",
+    "speaker": "Hiro Yilmaz",
+    "timestamp": "00:03:58",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "organizational",
+   "statement": "The vendor must send its SOC 2 report and a data-flow diagram before the demo.",
+   "source": {
+    "quote": "And send the SOC two report and data-flow diagram before the demo.",
+    "speaker": "Arjun Varga",
+    "timestamp": "00:07:50",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "technology",
+   "statement": "QuickBooks uses classes by line of business and locations by office.",
+   "source": {
+    "quote": "Yes, we use classes by line of business and locations by office.",
+    "speaker": "Noor Holloway",
+    "timestamp": "00:07:15",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Contacts or companies in HubSpot become QuickBooks customers.",
+   "risk_if_wrong": "A different customer source would change matching and duplicate rules."
+  },
+  {
+   "id": "A-2",
+   "statement": "Renewals follow the same flow, possibly from a different deal stage.",
+   "risk_if_wrong": "Renewal invoices would still be rekeyed."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "What are the target dates for the demo, pilot and go-live?",
+   "why_it_matters": "Only 'this year' and a draft by next Wednesday were mentioned.",
+   "topic": "timeline"
+  },
+  {
+   "id": "Q-2",
+   "question": "How many retries, over what period, and who receives alerts for failed invoices?",
+   "why_it_matters": "Retry and alerting were asked for without detail.",
+   "topic": "error_handling"
+  },
+  {
+   "id": "Q-3",
+   "question": "Which deal stage triggers the invoice (closed won or approved for billing), and which stage do renewals use?",
+   "why_it_matters": "The customer named two candidates and said renewals might differ.",
+   "topic": "systems"
+  },
+  {
+   "id": "Q-4",
+   "question": "What key is used when the policy number is not yet present, and should invoices be updated after creation?",
+   "why_it_matters": "Policy number is best but not always present; update behaviour was only asked about.",
+   "topic": "data"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1"
+   ],
+   "note": "HubSpot deals to QuickBooks Online customers and invoices; trigger stage to confirm."
+  },
+  "data": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-DAT-1",
+    "R-DAT-2",
+    "R-DAT-3",
+    "R-DAT-4",
+    "R-DAT-5",
+    "R-DAT-6"
+   ],
+   "note": "Field list, producer owner, keys, classes and locations, no duplicates."
+  },
+  "volume": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-VOL-1",
+    "R-VOL-2",
+    "R-VOL-3",
+    "R-VOL-4"
+   ],
+   "note": "2,500 opportunities a year, 600 invoices a month, 400 at month-end peak, 12,000 to 18,000 contacts, 61 users."
+  },
+  "latency_sla": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SLA-1"
+   ],
+   "note": "Draft invoice within five minutes for standard deals."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2",
+    "R-SEC-3"
+   ],
+   "note": "Encryption, audit logs, role-based access, no bank details in HubSpot, redacted logs."
+  },
+  "error_handling": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-ERR-1"
+   ],
+   "note": "Retry and alerting wanted; no counts or recipients."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1"
+   ],
+   "note": "SOC 2, seven-year audit retention."
+  },
+  "budget": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "$25,000 implementation, about $800 a month ongoing."
+  },
+  "timeline": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "No dates given."
+  },
+  "success_criteria": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SLA-1",
+    "R-OTH-1",
+    "R-DAT-3",
+    "R-RPT-1"
+   ],
+   "note": "No rekeying, five-minute invoices, 99 percent success, no duplicates, reconciliation by day two."
+  }
+ },
+ "conflicts": []
+}

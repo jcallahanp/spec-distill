@@ -1,0 +1,165 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ashgrove & Tern Mutual",
+    "date": "2026-01-20",
+    "participants": [
+      {
+        "name": "Leopold Amundsen-Reyes",
+        "role": "Director of Claims Technology",
+        "side": "customer"
+      },
+      {
+        "name": "Tamsin Okoro",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ashgrove & Tern Mutual runs Guidewire ClaimCenter for claims and Salesforce for agents, and agents phone the claims desk to ask where a claim stands. The customer only asked what the vendor's platform can do and stated no requirements; he has not decided what is needed. Nothing will be decided before the steering committee meets in March.",
+  "requirements": [],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "No decision will be made before the customer's steering committee meets in March.",
+      "source": {
+        "quote": "Nothing gets decided before our steering committee meets in March",
+        "speaker": "Leopold Amundsen-Reyes",
+        "timestamp": "00:05:34",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The eventual scope will concern making claim status from Guidewire ClaimCenter visible to agents in Salesforce; the customer only asked whether this is possible 'in principle' and said he has not decided what is needed.",
+      "risk_if_wrong": "If the real need is different, any design based on claim status visibility is wasted."
+    },
+    {
+      "id": "A-2",
+      "statement": "Figures quoted by the vendor about its platform (under five seconds, three retries, two million messages a day, sixty to one hundred fifty thousand dollars a year, eight to twelve weeks) are not customer requirements.",
+      "risk_if_wrong": "Treating them as requirements would commit the customer to numbers he never stated."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What data should move between Guidewire ClaimCenter and Salesforce, and in which direction? Is claim status visible to agents in Salesforce the actual need?",
+      "why_it_matters": "The customer named both systems but has not decided what is needed.",
+      "topic": "systems"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which claim fields would agents need to see?",
+      "why_it_matters": "No data was specified.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many claims or claim status changes per day would be involved?",
+      "why_it_matters": "The customer did not have the figure.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-4",
+      "question": "How current does claim information need to be for agents?",
+      "why_it_matters": "The customer asked about typical latency but stated no need.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-5",
+      "question": "Is Okta the identity provider, and what are the authentication and single sign-on requirements?",
+      "why_it_matters": "The customer asked about Okta support but declined to describe their setup.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-6",
+      "question": "How should undeliverable messages be handled: how many retries, and who is alerted?",
+      "why_it_matters": "The customer asked what others do but stated no requirement.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-7",
+      "question": "Are there data residency or other compliance requirements (the compliance team must answer)? Is a SOC 2 report required?",
+      "why_it_matters": "The customer deferred to the compliance team.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-8",
+      "question": "What is the budget range?",
+      "why_it_matters": "The customer has no range he can share.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-9",
+      "question": "Is there a target date after the March steering committee meeting?",
+      "why_it_matters": "Only the decision gate was stated.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-10",
+      "question": "What outcome would make this a success, for example fewer agent calls to the claims desk, and by how much?",
+      "why_it_matters": "The problem was described but no target.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Guidewire ClaimCenter and Salesforce named; no flow or direction decided."
+    },
+    "data": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Customer did not have the figure."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Customer asked about vendor latency; stated no need."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Customer asked about Okta single sign-on; declined to describe their setup."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Customer asked about defaults; stated no need."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Deferred to the compliance team."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No range shared."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "No decision before the steering committee meets in March; no target date."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Problem described (agents phone the claims desk); no target."
+    }
+  },
+  "conflicts": []
+}

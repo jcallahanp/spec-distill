@@ -1,0 +1,442 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Coppergate University",
+    "date": "2026-11-01",
+    "participants": [
+      {
+        "name": "Dev Lindgren",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Ng",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Tanaka",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Kaur",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Coppergate University syncs Banner to Canvas with an unowned nightly script that fails silently; a cohort recently went two days without Canvas access. They want a monitored, least-privilege Banner-to-Canvas integration with enrollment changes in about fifteen minutes. They would like it before spring census but expect a summer pilot and full rollout by fall 2027.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync Banner (SIS) to Canvas (LMS), replacing the homegrown nightly script.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an enrollment in Banner, then it reaches Canvas through the new integration with the nightly script switched off."
+      ],
+      "source": {
+        "quote": "Banner is our SIS, Canvas is the LMS, and the current integration is a homegrown script that runs nightly.",
+        "speaker": "Priya Tanaka",
+        "timestamp": "00:00:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle roughly four thousand active learners and around six hundred sections per term.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given about 4,000 active learners and about 600 sections, then all enrollments sync within the latency target."
+      ],
+      "source": {
+        "quote": "But roughly four thousand active learners and around six hundred sections this term.",
+        "speaker": "Isabel Ng",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an enrollment changes in Banner, the system shall show it in Canvas within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an enrollment change in Banner, then Canvas reflects it within fifteen minutes."
+      ],
+      "source": {
+        "quote": "Near real-time would be ideal, but honestly within fifteen minutes would fix most of our pain.",
+        "speaker": "Priya Tanaka",
+        "timestamp": "00:01:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a student drops or withdraws, the system shall remove Canvas access faster than the fifteen-minute enrollment target.",
+      "priority": "should",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "For drops, maybe faster — we don't want people keeping access after they've withdrawn.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep student data within FERPA limits, with no flow to unauthorised destinations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the data flows, then student data goes only to the systems approved for it."
+      ],
+      "source": {
+        "quote": "FERPA is the big one.",
+        "speaker": "Priya Tanaka",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of who changed what.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any change made through the integration, then the audit trail shows who made it and what changed."
+      ],
+      "source": {
+        "quote": "And we need audit trails for who changed what.",
+        "speaker": "Priya Tanaka",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SAML SSO for staff access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a staff user, then sign-in is through SAML SSO."
+      ],
+      "source": {
+        "quote": "On security, we're SAML SSO for staff and moving students to it too.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:02:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use a dedicated service identity with scoped, least-privilege permissions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's service identity, then it holds only the permissions the sync needs."
+      ],
+      "source": {
+        "quote": "Would you want a dedicated service identity with scoped permissions?",
+        "speaker": "Chloe Kaur",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict access by IP allowlist.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a connection from an IP not on the allowlist, then it is refused."
+      ],
+      "source": {
+        "quote": "And IP allowlisting and maybe mTLS if your platform supports it.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:03:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use the vendor's pre-built Banner and Canvas connectors and mapping templates for enrollment, sections and grades.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "we have pre-built connectors for Banner and Canvas, and a library of mapping templates for enrollment, sections, and grades",
+        "speaker": "Chloe Kaur",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the same record is sent twice, the system shall not create a duplicate enrollment in Canvas.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the same enrollment record sent twice, then Canvas holds one enrollment."
+      ],
+      "source": {
+        "quote": "If the same record gets sent twice, we don't want duplicate enrollments in Canvas.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:04:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give about ten people visibility and let two or three people configure it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given about ten users, then each can view status; given two or three administrators, then only they can change configuration."
+      ],
+      "source": {
+        "quote": "Maybe ten people need visibility, but only two or three would configure it.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:04:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access so the registrar cannot change the integration configuration.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a registrar user, when they try to change integration configuration, then it is refused."
+      ],
+      "source": {
+        "quote": "And we'd want role-based access — the registrar shouldn't be able to change the integration config.",
+        "speaker": "Priya Tanaka",
+        "timestamp": "00:04:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall be able to send admissions status updates to Mailchimp audiences in a later phase.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "But it'd be good to know the platform can handle admissions status updates to Mailchimp audiences without a second tool.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:04:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Summer pilot and full rollout by fall 2027; before spring census (early February) is desired but not expected.",
+      "source": {
+        "quote": "We'd love something before spring census, early February, but realistically it's a summer pilot and full rollout by fall 2027.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "No budget figure committed; enterprise-tier pricing is out of range.",
+      "source": {
+        "quote": "But we're a university, so let's just say we're not looking at enterprise-tier pricing.",
+        "speaker": "Isabel Ng",
+        "timestamp": "00:02:28",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "technology",
+      "statement": "Banner is heavily customized; mapping templates must be validated before use.",
+      "source": {
+        "quote": "Let's see what the mapping looks like first — our Banner setup is pretty customized, so I'd want to validate before committing to templates.",
+        "speaker": "Dev Lindgren",
+        "timestamp": "00:03:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "Security documentation such as SOC 2 must be provided before budget is discussed.",
+      "source": {
+        "quote": "Please include the security documentation — SOC 2, that kind of thing — so I can review it before we talk budget.",
+        "speaker": "Isabel Ng",
+        "timestamp": "00:05:40",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Mailchimp is out of scope for the first phase.",
+      "risk_if_wrong": "Scope and effort would grow if it is needed at launch."
+    },
+    {
+      "id": "A-2",
+      "statement": "mTLS is optional; Dev said only 'maybe'.",
+      "risk_if_wrong": "Connection design would change if it is mandatory."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which Banner data must sync (enrollments, sections, grades, others) and in which direction?",
+      "why_it_matters": "The customer did not list the data; only the vendor named enrollment, sections and grades.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What are the actual student and section counts and the change rate during add/drop?",
+      "why_it_matters": "Isabel offered to get actual counts; Dev had no exact numbers.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How fast must a drop remove Canvas access?",
+      "why_it_matters": "Dev said 'maybe faster' than fifteen minutes with no number.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What should happen when an enrollment fails (retries, alerts, who is told)?",
+      "why_it_matters": "Today failures are silent; the wanted behaviour was not stated.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "What data retention and accessibility requirements apply?",
+      "why_it_matters": "Dev named them without detail.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "What budget range is available?",
+      "why_it_matters": "Isabel declined to give a number.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "What measurable outcome defines success?",
+      "why_it_matters": "No success criteria were given.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Banner to Canvas; Mailchimp later."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Enrollment and drops implied; no field or object list from the customer."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Rough counts only; actual counts to follow."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen minutes for enrollment; drops faster, no number."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "SAML SSO, scoped service identity, IP allowlisting, role-based access, maybe mTLS."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Idempotency required; failure handling not defined."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "FERPA and audit trails; retention and accessibility unspecified."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Funds set aside, no number, not enterprise-tier."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Summer pilot, full rollout by fall 2027."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": []
+}

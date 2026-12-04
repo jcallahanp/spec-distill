@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Wholesale (fictional electrical supply). Date: 2026-03-23. Call 1.
+# Participants: Callum Abernathy (E-commerce Manager, Calderwick Wholesale), Theo Brennan (Solutions Engineer, vendor)
+
+[00:00:14] Theo Brennan: Hi Callum, thanks for making time. I’m Theo Brennan, solutions engineer on the integration side. I understand we’re looking at EDI 850 and 856 flows into SAP S/4HANA for Calderwick Wholesale—did I get that right?
+[00:00:29] Callum Abernathy: That’s right. Morning, Theo. Sorry, I’m just getting settled—my phone is buzzing. But yes, we’re an electrical supply distributor, and the EDI-to-SAP handoff is getting painful.
+[00:00:43] Theo Brennan: No problem. Could you give me a quick picture of the current setup—what EDI documents you exchange and how they land in SAP today?
+[00:01:02] Callum Abernathy: So today we receive 850 purchase orders from trading partners through our EDI service, and we send back 856 ASNs. The orders get keyed or imported into SAP with a lot of manual checking. We’re probably processing a few thousand a month—maybe four or five thousand, but I’d have to pull the exact count.
+[00:01:21] Theo Brennan: Got it. And is the 850 inbound to create sales orders in S/4HANA, while the 856 goes out after delivery? I want to make sure I map the direction right.
+[00:01:36] Callum Abernathy: Exactly. 850 inbound creates the sales order. 856 outbound is the ASN after shipment. Phase one would be those two documents with our top five partners; phase two would add the remaining partners and probably 810 invoices and 855 acknowledgments.
+[00:01:55] Theo Brennan: That helps. When you say top five partners, are those the highest volume, or the ones causing the most errors?
+[00:02:08] Callum Abernathy: Mostly highest volume, but there’s overlap. Sorry—one sec—my order desk is waving at me. Where were we? Yes, top five by volume, but if one of them is clean and another is messy, I’d rather start with the messy one. We can rank them together.
+[00:02:29] Theo Brennan: Makes sense. Let’s talk latency. For an 850, how quickly does the sales order need to appear in S/4HANA? Do you have an SLA in mind?
+[00:02:44] Callum Abernathy: Nothing contractual yet. Pretty fast is what I’d say—under an hour would be nice, but I haven’t measured what the business actually needs. Some partners send batches overnight, some send during the day. It’s a bit all over the place.
+[00:03:05] Theo Brennan: Okay, so we may need per-partner expectations. Who touches these orders on your side—what does the workflow look like?
+[00:03:20] Callum Abernathy: In order management we have six people, and two of them own EDI exceptions. Then two more in shipping handle the 856 side. They work from a queue, usually checking for price mismatches, item setup issues, or missing ship-to data. If it’s clean, it should just flow.
+[00:03:43] Theo Brennan: And reporting—what do you need to see day to day versus month to month?
+[00:03:56] Callum Abernathy: Daily, I’d want a failure and exception report by partner. Weekly, maybe volume and cycle time. Monthly, a scorecard for the top partners—orders received, ASNs sent, error rate. Right now we’re stitching that together in a spreadsheet, and it’s not great.
+[00:04:19] Theo Brennan: Compliance and audit—anything specific we need to design for?
+[00:04:30] Callum Abernathy: We need an audit trail for every document: who changed what, when, and what payload was sent. Retention is seven years for EDI records. And if there’s a failed order, we need to show the retry and the manual resolution. No card data in these flows, but there is pricing and customer data.
+[00:04:55] Theo Brennan: On auth and security, how do your users sign in, and what controls are non-negotiable?
+[00:05:08] Callum Abernathy: SSO with SAML for our internal users, role-based access, MFA at the identity provider. For the integration itself, we’d want encrypted transfer, IP allowlisting where the partner supports it, and secrets managed—not sitting in a config file. We’ll have security review before go-live.
+[00:05:31] Theo Brennan: Error handling: if an 850 fails validation, what should happen?
+[00:05:45] Callum Abernathy: It should retry automatically—maybe three attempts—then go to an exception queue and alert the EDI team. We need a 997 or acknowledgment back to the partner. And someone needs to be able to fix and reprocess without rekeying the whole order. That’s a big one for us.
+[00:06:08] Theo Brennan: What does success look like for phase one?
+[00:06:18] Callum Abernathy: If we can get 95 percent of 850s to create sales orders without manual touch, cut order entry time by half, and have exceptions resolved within four business hours, I’d call phase one a win. I’d also like the 856 to go out same day as shipment, but that depends on shipping.
+[00:06:42] Theo Brennan: And budget—has that been scoped?
+[00:06:56] Callum Abernathy: We’ve got about $60,000 approved for phase one this year. Phase two would be another $25,000 to $30,000, but that’s subject to a business case. I’d rather not blow the phase one number on custom work.
+[00:07:19] Theo Brennan: One thing we could add is an exception dashboard with auto-retry and partner-level alerts—basically a single pane for the EDI team. That might reduce the manual queue.
+[00:07:34] Callum Abernathy: Maybe. Let’s see how phase one looks first—I don’t want to overbuild before we know the error patterns. But I’ll keep it on the list.
+[00:07:52] Theo Brennan: Fair. Can you tell me more about the SAP side—S/4HANA version, and whether we’d use standard sales order APIs or IDocs?
+[00:08:08] Callum Abernathy: We’re on S/4HANA 2023, mostly standard SD. Our SAP team prefers IDocs for 850 inbound, but they’re open to APIs if there’s a good reason. We’d need to involve them in the technical session.
+[00:08:28] Theo Brennan: And the EDI side—managed service, translator, VAN? I don’t need names if it’s sensitive; just the shape.
+[00:08:41] Callum Abernathy: It’s a managed EDI service with a VAN. They handle X12 translation and partner onboarding. We’d keep them in the flow for now; I don’t want to rip that out in phase one. Phase two might revisit it.
+[00:09:04] Theo Brennan: Okay. Next steps from my side: I’ll send a discovery summary and a short questionnaire, then we can book a technical session with your SAP and EDI leads. I’ll also draft a phase one timeline—probably six to eight weeks from kickoff if partner testing is straightforward.
+[00:09:28] Callum Abernathy: That works. Send the summary and I’ll get the right people on the technical call. Thanks, Theo.

@@ -151,7 +151,8 @@ def write_label(rec, tries=3):
     fails, label = ["no attempt"], None
     for i in range(tries):
         try:
-            text, _ = chat(msgs, "chunk4-labels", json_mode=True, temperature=0.2 if i == 0 else 0.6)
+            text, _ = chat(msgs, "chunk4-labels", json_mode=True, temperature=0.2 if i == 0 else 0.6,
+                           max_tokens=int(__import__("os").environ.get("LABEL_MAX_TOKENS", "24000")))
         except Truncated:
             fails = ["truncated"]
             continue
@@ -170,7 +171,7 @@ def write_label(rec, tries=3):
             "provenance": {"author_model": MODEL, "prompt_id": PROMPT_IDS["label"]}}
 
 
-def run(fn, rows, out, workers=8):
+def run(fn, rows, out, workers=int(__import__("os").environ.get("WORKERS", "8"))):
     out = ROOT / out
     out.parent.mkdir(parents=True, exist_ok=True)
     done = set()

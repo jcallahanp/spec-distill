@@ -1,0 +1,611 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Hollisford Logistics",
+    "date": "2026-02-18",
+    "participants": [
+      {
+        "name": "Marcus Nair",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Sam Castillo",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dev Quinlan",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Hollisford Logistics moves purchase order and invoice data from Coupa to SAP S/4HANA with manual spreadsheet exports twice a day, causing duplicate entries and accrual timing problems. They want approved requisitions, purchase orders, receipts and matched invoices to flow from Coupa into SAP with SOX-grade audit trails and self-service error handling. Phase one go-live is July 15, moved from June 1 because the compliance review ends June 12.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Coupa as the source with SAP S/4HANA as the target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Documents flow from Coupa into SAP S/4HANA without spreadsheet exports."
+      ],
+      "source": {
+        "quote": "The primary flow is Coupa to SAP.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send approved requisitions, purchase orders, receipts and matched invoices from Coupa into SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the four document types created in Coupa appears in SAP."
+      ],
+      "source": {
+        "quote": "We need approved requisitions, purchase orders, receipts, and matched invoices sent from Coupa into SAP.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync supplier master data in this workstream.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Supplier master is mostly maintained in SAP, so I would treat that as a separate workstream for now.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When Coupa issues an approved purchase order, the system shall send it to SAP so commitments and accruals are visible, then send receipts and matched invoices to SAP for AP posting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An approved Coupa PO exists in SAP and shows as a commitment.",
+        "Receipts and matched invoices reach SAP for AP posting."
+      ],
+      "source": {
+        "quote": "The integration should send the approved PO to SAP so commitments and accruals are visible, then send receipts and matched invoices to SAP for AP posting.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:01:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle three to five thousand purchase orders and eight to ten thousand invoices a month, with headroom for seasonal growth.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "5,000 purchase orders and 10,000 invoices in a month are processed."
+      ],
+      "source": {
+        "quote": "it is a few thousand purchase orders a month, maybe three to five thousand, and invoices are somewhere in the eight to ten thousand range",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a peak day of about 250 purchase orders and 600 invoices, with purchase orders of up to twenty lines.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "250 purchase orders and 600 invoices in one day are processed.",
+        "A purchase order with twenty lines is processed."
+      ],
+      "source": {
+        "quote": "On a heavy day we see about 250 purchase orders and 600 invoices, and a purchase order usually has one to twelve line items, with some accessorial-heavy orders reaching twenty lines.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:02:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of every approval, change and posting to meet SOX controls.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every approval, change and posting has an audit trail entry."
+      ],
+      "source": {
+        "quote": "We are subject to SOX controls, so every approval, change, and posting needs an audit trail.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:04:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain approval evidence for seven years, preserve segregation of duties and prevent silent edits to posted documents.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Approval evidence is retained for seven years.",
+        "No posted document can be edited without a logged change.",
+        "Segregation of duties is preserved."
+      ],
+      "source": {
+        "quote": "We need approval evidence retained for seven years, segregation of duties preserved, and no silent edits to posted documents.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:04:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall provide field-level audit logs that business users cannot alter, showing who approved a PO, when it crossed into SAP and whether the SAP document matches the Coupa record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Business users cannot change or delete audit logs.",
+        "For any PO the log shows the approver, the time it reached SAP and whether the SAP document matches Coupa."
+      ],
+      "source": {
+        "quote": "Yes, and the logs need to be immutable from the business user's perspective.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver daily accrual reporting by 7:00 a.m.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The daily accrual report is available by 7:00 a.m."
+      ],
+      "source": {
+        "quote": "We need daily accrual reporting by 7:00 a.m.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:05:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report purchase order status by carrier and lane.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "PO status can be viewed by carrier and by lane."
+      ],
+      "source": {
+        "quote": "purchase order status by carrier and lane",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:05:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a weekly spend view by cost center and carrier.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A weekly spend view by cost center and carrier is produced."
+      ],
+      "source": {
+        "quote": "a weekly spend view by cost center and carrier",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:05:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide an exception report of Coupa documents that failed to post to SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A Coupa document that fails to post appears on the exception report."
+      ],
+      "source": {
+        "quote": "We also need an exception report showing Coupa documents that failed to post to SAP.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:05:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall require SAML SSO through the corporate identity provider, MFA for administrators, least-privilege role-based access and an IP allowlist for production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users sign in through SAML SSO.",
+        "Administrators must pass MFA.",
+        "Production is reachable only from allowlisted IPs.",
+        "Roles grant least privilege."
+      ],
+      "source": {
+        "quote": "We require SAML SSO through our corporate identity provider, MFA for administrators, role-based access with least privilege, and an IP allowlist for production.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:06:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rotate certificates every ninety days and log production access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No certificate is older than ninety days.",
+        "Every production access is logged."
+      ],
+      "source": {
+        "quote": "Certificates need to rotate every ninety days, and production access must be logged.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:06:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "non_functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support about twenty-five procurement users, eight operations coordinators and three finance approvers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Twenty-five procurement users, eight coordinators and three finance approvers have access."
+      ],
+      "source": {
+        "quote": "We have about twenty-five procurement users, eight operations coordinators, and three finance approvers.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:06:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall let a business user see it in the error queue, correct the data and retry without a developer ticket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A business user can view a failed message, correct it and retry it without developer help."
+      ],
+      "source": {
+        "quote": "If a message fails, a business user should see the error queue, correct the data, and retry without opening a ticket with a developer.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:06:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall be idempotent by Coupa document number.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Sending the same Coupa document number twice creates one SAP document."
+      ],
+      "source": {
+        "quote": "The integration needs idempotency by Coupa document number",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:08:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall retry with exponential backoff.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Failed messages are retried at increasing intervals."
+      ],
+      "source": {
+        "quote": "retry logic with exponential backoff",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:08:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a document stays failed for more than fifteen minutes, the system shall send an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An alert is raised when a document has been failed for more than fifteen minutes."
+      ],
+      "source": {
+        "quote": "an alert if a document sits failed for more than fifteen minutes",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:08:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-3",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall park invoices as blocked in SAP so finance releases them manually after the three-way match check.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Invoices arrive in SAP blocked.",
+        "Finance can release a blocked invoice after the three-way match check."
+      ],
+      "source": {
+        "quote": "Please park them as blocked in SAP and let finance release them after the three-way match check.",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:09:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map Coupa status values to SAP document statuses so operations sees one consistent state.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A PO approved in Coupa shows a matching status in SAP."
+      ],
+      "source": {
+        "quote": "We would also map Coupa status values to SAP document statuses so operations sees one consistent state.",
+        "speaker": "Dev Quinlan",
+        "timestamp": "00:08:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "One hundred forty thousand dollars is approved for phase one implementation and thirty thousand dollars a year for platform and support, excluding internal staff time.",
+      "source": {
+        "quote": "We have one hundred forty thousand dollars approved for phase one implementation and thirty thousand dollars annual for platform and support.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:07:33",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "The customer's compliance review will not finish until June 12.",
+      "source": {
+        "quote": "Our compliance review will not finish until June 12",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:10:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Phase one go-live is July 15.",
+      "source": {
+        "quote": "the realistic phase one go-live is July 15, not June 1",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:10:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "The error queue and invoice parking behaviour must be included in UAT, not added after go-live.",
+      "source": {
+        "quote": "we need the error queue and invoice parking behavior included in UAT, not added after go-live",
+        "speaker": "Sam Castillo",
+        "timestamp": "00:10:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "The customer's security team owns the security questionnaire and wants it back within ten business days.",
+      "source": {
+        "quote": "Our security team owns it, and they will want the questionnaire back within ten business days.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:11:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "timeline",
+      "statement": "The plan must include a seventy-two-hour cutover window.",
+      "source": {
+        "quote": "Please include the July 15 go-live assumption, the seventy-two-hour cutover window, and the daily accrual report in the draft plan.",
+        "speaker": "Marcus Nair",
+        "timestamp": "00:12:51",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Requisitions are sent to SAP only once approved.",
+      "risk_if_wrong": "Unapproved requisitions could create commitments in SAP."
+    },
+    {
+      "id": "A-2",
+      "statement": "The vendor's proposed plan (design in April, build in May, UAT in June, read-only reconciliation in the first week) is accepted as sequencing only.",
+      "risk_if_wrong": "Milestones may not match the customer's internal calendar."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How quickly must an approved PO, receipt or invoice reach SAP after it changes in Coupa?",
+      "why_it_matters": "Only the 7:00 a.m. accrual report and the fifteen-minute failure alert were given; transfer latency was not.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "What measurable outcomes define success for phase one?",
+      "why_it_matters": "No success criteria were stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-3",
+      "question": "What are the exact monthly purchase order and invoice counts and how much headroom is needed?",
+      "why_it_matters": "The customer gave ranges and said exact counts were not at hand.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-4",
+      "question": "Who receives the fifteen-minute failure alert, and how many retries happen before a message goes to the error queue?",
+      "why_it_matters": "Alert recipients and retry limits were not stated.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Coupa to SAP S/4HANA; supplier master separate."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Requisitions, POs, receipts, matched invoices; status mapping."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Monthly ranges and peak-day counts given; exact counts not at hand."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Accrual report by 7:00 a.m.; no document transfer latency."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "SAML SSO, MFA, RBAC, IP allowlist, ninety-day certificate rotation."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Idempotency, backoff, alert, self-service error queue."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "SOX audit trail, seven-year retention, segregation of duties."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "140 thousand dollars implementation, 30 thousand dollars annual."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Go-live July 15 after correction."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Phase one go-live date changed during the call from June 1 to July 15 because the compliance review ends June 12. Final position: July 15.",
+      "sources": [
+        {
+          "quote": "We want phase one live by June 1, before the worst of peak.",
+          "speaker": "Marcus Nair",
+          "timestamp": "00:03:28",
+          "call_number": 1
+        },
+        {
+          "quote": "the realistic phase one go-live is July 15, not June 1",
+          "speaker": "Marcus Nair",
+          "timestamp": "00:10:02",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

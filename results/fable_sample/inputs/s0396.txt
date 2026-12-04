@@ -1,0 +1,18 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Juniperra Financial (fictional insurance brokerage). Date: 2026-10-15. Call 1.
+# Participants: Maren Ruiz (Operations Manager, Juniperra Financial), Mei Delacroix (HR Systems Manager, Juniperra Financial), Ken Tanaka (Account Executive, vendor)
+
+[00:00:06] Ken Tanaka: Hi Maren, hi Mei—thanks for making time. I’m Ken from our platform’s pre-sales team. I figured we’d spend this first call mapping the partner SFTP-to-Oracle EBS flow, then hit security, error handling, reporting, budget, and timeline. Sound okay?
+[00:00:19] Maren Ruiz: Sure. Quick context: Juniperra is an insurance brokerage, and I’m in Operations. We get CSV drops from carrier and partner systems over SFTP, and today someone manually loads them into Oracle EBS. It’s… not fun.
+[00:00:31] Mei Delacroix: And I’m Mei, HR Systems. I’m here mostly because I own the Oracle EBS access requests and the audit evidence for user provisioning, so security and compliance will land on me.
+[00:00:47] Ken Tanaka: Got it. On systems, source is partner SFTP CSV drops. Is that one partner or several, and is the target always Oracle EBS Financials?
+[00:01:03] Maren Ruiz: Several partners, different CSV layouts. Target is Oracle EBS—mostly payables and commissions. We need each partner file mapped separately; no smashing them into one format unless it’s just the staging layer.
+[00:01:22] Ken Tanaka: Okay. For auth and security, how do you want us to connect to SFTP and EBS? Keys, passwords, something else?
+[00:01:38] Mei Delacroix: SFTP must use SSH keys, and files should be PGP-encrypted at rest. No shared passwords. For Oracle EBS, credentials go in your vault—we’re not putting them in a CSV or email. And no, we won’t open Oracle directly to the partner; all inbound stays SFTP only.
+[00:01:56] Maren Ruiz: Right. On error handling, if a file fails validation, put it in an exception queue and don’t post a partial batch to EBS. We need retry, and a daily reconciliation report with counts and error reasons sent to ops. Let’s target November 15 for go-live.
+[00:02:16] Ken Tanaka: November 15—okay. For compliance, what evidence do you need retained?
+[00:02:35] Maren Ruiz: Every file, record status, and change needs an audit trail. Retain logs seven years. We’re insurance brokerage, so examiners will ask who touched what and when. Budget-wise, we’ve set aside about forty-five thousand for phase one.
+[00:02:52] Mei Delacroix: Sorry, Maren—before we lock that—compliance also wants the report to show rejected records by partner, not just a total. And I think we need to correct the date; partner change freeze runs through November, so December 1 is more realistic.
+[00:03:11] Ken Tanaka: Thanks, that’s helpful. So changed go-live to December 1. On budget, is forty-five thousand still the right planning number?
+[00:03:30] Maren Ruiz: Actually, let’s call it fifty-five thousand if we include the audit reporting. And yes, December 1. Can you send a draft mapping template and a short next-steps note?
+[00:03:48] Ken Tanaka: Will do. I’ll send the SFTP/EBS mapping template, a security checklist, and a draft timeline for December 1. We’ll review with your ops and compliance folks next week. Thanks, both.

@@ -1,0 +1,20 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Juniperra Living (fictional outdoor gear). Date: 2026-10-11. Call 1.
+# Participants: Isabel Lindgren (Security Architect, Juniperra Living), Anika Strand (E-commerce Manager, Juniperra Living), Callum Larsen (Integration Lead, Juniperra Living), Yuki Novak (Sales Engineer, vendor)
+
+[00:00:06] Yuki Novak: Morning, everyone. Sorry—my commute was 43 minutes because of the bridge, and it’s already 68 degrees out there. Thanks for making time.
+[00:00:18] Anika Strand: Morning. Yeah, we had a 3–2 finish in the rec league last night, so I’m running on coffee. Isabel should be on in a sec—
+[00:00:31] Callum Larsen: Hi Yuki. I’m here; Isabel just dialed in too. Quick heads-up, we’re a little loose on agenda today.
+[00:00:46] Isabel Lindgren: I’m here. Sorry, my commute was 27 minutes, which is a record. Also—my neighbor’s dog got loose during the 10k trail race on Saturday; long story, but I spent an hour chasing a husky through the woods. Anyway, compliance is going to be my main lens.
+[00:01:03] Yuki Novak: No problem. Let’s start with systems—Salesforce to NetSuite, right? What are you syncing first—orders, customers, products?
+[00:01:18] Callum Larsen: Orders and customers first. Products maybe later. Volume is the thing. We’re doing… what, a few thousand order lines a week? In peak, I mean.
+[00:01:36] Anika Strand: No, I think we’re higher. December was roughly 18,000 orders for the month, and spring drop was closer to 22,000. Or wait—Callum, didn’t we say 12,000? I don’t have the sheet open.
+[00:01:54] Callum Larsen: I had 12,000 in my notes—or 15,000 if you include replacement orders. Honestly, the peak number moves around. We can reconcile later.
+[00:02:12] Yuki Novak: Okay, we’ll flag that. On error handling—if an order fails in NetSuite, say an item mapping is missing, what should happen? What do you need to see?
+[00:02:29] Callum Larsen: It needs to land in a queue with the raw payload, not just disappear. Retry maybe three times, then manual review. We’ve been burned before by silent failures.
+[00:02:47] Isabel Lindgren: And the queue needs to be retained for compliance—seven years, I think. We also have GDPR deletion requests; if someone asks to be forgotten, that has to propagate. We can’t have stale customer records sitting in NetSuite.
+[00:03:04] Yuki Novak: Got it. On timeline, are we aiming for a pilot before the holiday rush?
+[00:03:22] Anika Strand: Pilot by November 2, go-live November 16—before Black Friday. That’s non-negotiable for e-commerce.
+[00:03:40] Callum Larsen: Wait—I thought we said December 1 for go-live? I mean, November 16 is aggressive with the compliance review. Sorry, Anika, go ahead—
+[00:04:00] Yuki Novak: Okay, I’m hearing a couple of possible dates, so we’ll capture both. Next step from me: a short discovery summary and a mapping worksheet. Can you confirm the volume numbers and which date is real?
+[00:04:20] Isabel Lindgren: Works. Send the compliance questions too—the deletion-request piece is the one I care about. And maybe a draft error-handling flow. We’ll try to get Callum’s volume notes cleaned up.

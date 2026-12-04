@@ -1,0 +1,28 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Glimmerton County (fictional transit authority). Date: 2026-11-03. Call 1.
+# Participants: Theo Oyelaran (Security Architect, Glimmerton County), Maren Petrov (Compliance Officer, Glimmerton County), Beatriz Lindgren (Clinical Systems Analyst, Glimmerton County), Aisha Duarte (Solutions Engineer, vendor)
+
+[00:00:15] Aisha Duarte: Good morning, everyone, thanks for making the time. I'm Aisha, a solutions engineer on our platform. The goal today is discovery, nothing more, so I can understand your Coupa to SAP S/4HANA landscape and what phase one would need to look like. I'd love to leave with a sense of volumes, systems, reporting needs, data rules, and how you'd measure success.
+[00:00:29] Theo Oyelaran: Thanks, Aisha. I'm Theo, security architect here at Glimmerton County. I'll probably be the one poking at your data handling and access model, so fair warning. Maren and Beatriz will cover compliance and the program side.
+[00:00:44] Maren Petrov: Hi, Maren Petrov, compliance officer. I look after the controls side of our procurement and financial systems, so auditability and retention are going to be my main concerns today.
+[00:00:59] Beatriz Lindgren: Hello, Beatriz Lindgren. My title is clinical systems analyst, which confuses everyone. I support the paratransit program, so I work with the eligibility and non-emergency medical transportation side, and I also help run procurement for that program in Coupa.
+[00:01:16] Aisha Duarte: That's helpful, thank you. Let's start with the systems. Can you walk me through what sits where today?
+[00:01:34] Theo Oyelaran: Sure. Coupa is our procurement front end. Requisitions, purchase orders, receiving, invoicing, supplier onboarding requests all live there. SAP S/4HANA is the system of record for finance, so the general ledger, the cost centers, the payment run, the audit ledger.
+[00:01:49] Aisha Duarte: And how do records move between them today?
+[00:02:07] Theo Oyelaran: Poorly. There's a nightly flat file export out of Coupa that our finance team lands in a folder, and someone on the accounting side keys the purchase order and invoice data into SAP. When the volume spikes, it becomes a two-day lag and a fair amount of rework.
+[00:02:26] Aisha Duarte: Let's put numbers on it. Roughly how many transactions are we talking about across a month?
+[00:02:41] Beatriz Lindgren: For the whole county, about two thousand five hundred purchase orders a month, and somewhere around eighteen thousand invoices a year. Paratransit is a small slice of that. I'd say three hundred purchase orders a month for the program, and most of those are under ten thousand dollars.
+[00:03:00] Aisha Duarte: That's really clear, thank you. And what does reporting look like on the other side? What do people need to see once data lands in S/4HANA?
+[00:03:19] Maren Petrov: Two things, mainly. We need a traceable link from the SAP document back to the original Coupa requisition and approval, so an auditor can follow one thread. And we need a reconciliation report on exceptions, meaning anything that failed to post or posted with a mismatch.
+[00:03:36] Aisha Duarte: When you say mismatch, is it a value difference, a coding difference, or both?
+[00:03:55] Maren Petrov: Both. Value differences are the obvious one, but a wrong cost center is just as bad for us because it distorts the department expenditure reports that go to the board every month.
+[00:04:13] Aisha Duarte: Understood. Let's talk timing. Is there a latency target that matters to you?
+[00:04:33] Theo Oyelaran: Yes. For purchase orders and invoice status we'd want the round trip to complete in no more than five minutes end to end. If Coupa shows a commitment, the finance team wants to be able to trust that SAP reflects it inside the same working session.
+[00:04:52] Aisha Duarte: And for everything else, would a scheduled batch be acceptable?
+[00:05:11] Theo Oyelaran: For the master data and reference tables, yes. Once an hour is fine. It's the transactional flow that people feel.
+[00:05:30] Aisha Duarte: Good. Now, is the whole of that in scope for the first release, or are you thinking about this in stages?
+[00:05:47] Theo Oyelaran: Definitely stages. Phase one is purchase orders and invoice status in both directions, plus the exception report Maren described. Phase two is where we'd bring over supplier master and the budget check call. Phase three, if it ever happens, would be the catalog and punch-out work, which we'd treat separately.
+[00:06:08] Aisha Duarte: That's a clean split. Is there anything you already know you don't want to touch at all?
+[00:06:26] Maren Petrov: Yes, and I want to be direct about it. We are not going to move supplier banking details through this integration. Bank account and remittance data stay manual in SAP with dual control, and we won't approve a design that syncs them, not even as a read-only feed. Please leave that out entirely.
+[00:06:42] Aisha Duarte: Noted, and honestly that simplifies the security review. Beatriz, from your side, is there anything similar?
+[00:07:00] Beatriz Lindgren: Same principle. The paratransit eligibility records and any rider medical certification are out of scope. We're covered by HIPAA on that side, and none of it should ever transit a procurement integration. What we do need from Coupa is just the purchase order and the receiving confirmation so the program can reconcile its transport vendor spend.

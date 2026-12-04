@@ -1,0 +1,556 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kinsella Venues",
+    "date": "2026-06-26",
+    "participants": [
+      {
+        "name": "Dana Kowalski",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Bruno Kowalski",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kinsella Venues loads a nightly Oracle OPERA PMS CSV extract into a regional data mart by hand, which is fragile and manual. They want an automated OPERA-to-Snowflake flow for reservations, folios and guest profiles across fourteen properties, with masking, retention and reconciliation. Pilot and production dates are fixed for the fall reporting cycle.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall extract reservation, folio and guest profile data from Oracle OPERA PMS for all fourteen properties.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the production release, data from all 14 properties' OPERA PMS is extracted."
+      ],
+      "source": {
+        "quote": "Our property management system is Oracle OPERA PMS at all fourteen hotels.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load the extracted OPERA data into Snowflake as the central reporting warehouse.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an OPERA record in scope, when a load cycle completes, then the record is present in Snowflake."
+      ],
+      "source": {
+        "quote": "We’re standing up Snowflake as our central reporting warehouse.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:01:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall make the Snowflake data available to corporate users and property managers for reporting.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Reporting data is available to 38 corporate users and about 110 property managers."
+      ],
+      "source": {
+        "quote": "We have thirty-eight corporate users and about one hundred ten property managers.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh reservations and folio transactions in Snowflake every thirty minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a reservation or folio change in OPERA, when 30 minutes have elapsed, then the change is in Snowflake."
+      ],
+      "source": {
+        "quote": "Reservations and folio transactions need to refresh every thirty minutes",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh guest profiles in Snowflake daily.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Guest profile data in Snowflake is no more than one day old."
+      ],
+      "source": {
+        "quote": "guest profiles can refresh daily",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall support the vendor's native OPERA PMS connector with change data capture and webhooks in place of the nightly export.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Decision is taken after the pilot shows stability with property codes and folio corrections."
+      ],
+      "source": {
+        "quote": "Let’s see how the pilot behaves before we commit to webhooks.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:03:25",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 420,000 reservations and 2.1 million folio lines per year.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A year of load at 420,000 reservations and 2.1 million folio lines completes within the refresh windows."
+      ],
+      "source": {
+        "quote": "We do about four hundred twenty thousand reservations a year and two point one million folio lines.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 180,000 guest profiles.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "About 180,000 guest profiles are loaded and refreshed daily."
+      ],
+      "source": {
+        "quote": "Guest profiles are around one hundred eighty thousand.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load three years of reservation and folio history initially.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "After the initial load, Snowflake holds three years of reservation and folio history."
+      ],
+      "source": {
+        "quote": "we’d want three years of history initially",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load reservation ID, property code, arrival and departure dates, rate code, guest profile ID, folio charges and cancellation flags.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the seven named data elements is present in Snowflake for loaded records."
+      ],
+      "source": {
+        "quote": "We need reservation ID, property code, arrival and departure dates, rate code, guest profile ID, folio charges, and cancellation flags.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall mask guest name, email and phone for most users.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without unmasked access, when they query guest data, then name, email and phone are masked."
+      ],
+      "source": {
+        "quote": "Guest name, email, and phone can be masked for most users.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not send payment card data (PAN or CVV) to Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No PAN or CVV field exists in any Snowflake table loaded by the integration."
+      ],
+      "source": {
+        "quote": "Payment card data is not part of this flow.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall support a GDPR data subject access request (DSAR) process for European guests.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a DSAR for a European guest, the guest's data held in Snowflake can be located and produced."
+      ],
+      "source": {
+        "quote": "so we need a DSAR — data subject access request — process",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:05:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain folio financial records for seven years and guest profiles for twenty-four months.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Folio financial records are kept 7 years.",
+        "Guest profiles are kept 24 months."
+      ],
+      "source": {
+        "quote": "Folio financial records are retained seven years; guest profiles twenty-four months.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:05:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-4",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not integrate ShipStation in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No ShipStation data flow exists in the phase one release."
+      ],
+      "source": {
+        "quote": "ShipStation is not in scope for phase one.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:06:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,300 reservations on a normal day and up to 2,000 at peak.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 2,000 reservations is processed within the thirty-minute refresh cycle."
+      ],
+      "source": {
+        "quote": "Normal days are about thirteen hundred reservations, but peak can reach two thousand.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:07:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a feed is late or fails, the system shall raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a feed that fails or is late, an alert is raised."
+      ],
+      "source": {
+        "quote": "We need alerts if a feed is late or fails",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation of reservation counts and folio totals by property.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each day a reconciliation shows reservation counts and folio totals for each of the 14 properties."
+      ],
+      "source": {
+        "quote": "a daily reconciliation of reservation counts and folio totals by property",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the turn-around time for a folio correction exceeds four hours, the system shall escalate it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a folio correction open longer than 4 hours, an escalation is raised."
+      ],
+      "source": {
+        "quote": "anything over four hours needs escalation",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide monitoring and reconciliation dashboards in the platform.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Not committed by the customer; to be decided."
+      ],
+      "source": {
+        "quote": "I’m not committing to extra dashboards yet.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:10:29",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "The Snowflake account is in US East.",
+      "source": {
+        "quote": "Snowflake is in US East.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:05:46",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Kickoff is July 20; pilot starts September 14 with three properties.",
+      "source": {
+        "quote": "Pilot September fourteenth with three properties.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:54",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Full production for all fourteen properties is October 15.",
+      "source": {
+        "quote": "Full production October fifteenth for all fourteen.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:54",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "The dates are fixed for the fall reporting cycle.",
+      "source": {
+        "quote": "Those dates are fixed for our fall reporting cycle.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:08:54",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "budget",
+      "statement": "Year one budget is $70,000 including implementation.",
+      "source": {
+        "quote": "Year one is seventy thousand dollars including implementation.",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:09:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "budget",
+      "statement": "Monthly platform fee must stay under $3,000 unless another approval is obtained.",
+      "source": {
+        "quote": "We can handle a monthly platform fee under three thousand dollars",
+        "speaker": "Dana Kowalski",
+        "timestamp": "00:09:41",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The nightly CSV extract remains the source until the customer decides on the native connector after the pilot.",
+      "risk_if_wrong": "The design would need rework if CSV cannot meet the thirty-minute refresh."
+    },
+    {
+      "id": "A-2",
+      "statement": "Reports no longer depend on the manual load into the regional data mart once Snowflake is live.",
+      "risk_if_wrong": "Manual steps could remain and the seven a.m. report deadline could still be at risk."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How will the integration authenticate to OPERA PMS and Snowflake, and which roles see unmasked guest data?",
+      "why_it_matters": "Only masking was discussed; the security lead joins the next call.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-2",
+      "question": "What measurable outcome defines a successful pilot and production release?",
+      "why_it_matters": "No success criteria were stated beyond the dates.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-3",
+      "question": "How late must a feed be before an alert is raised, and who receives alerts and escalations?",
+      "why_it_matters": "The alert threshold and recipients were not given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which three properties are in the pilot?",
+      "why_it_matters": "Pilot scope is needed to plan the September 14 start.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What does the DSAR process need from the integration (search, export, erase) and in what time?",
+      "why_it_matters": "Only the need for a DSAR process was stated.",
+      "topic": "compliance"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3",
+        "R-SYS-4"
+      ],
+      "note": "OPERA PMS source, Snowflake target, ShipStation out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Data elements and three years of history named."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "Annual, daily and peak volumes given."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Thirty-minute and daily refresh stated."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Masking stated; authentication and roles not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Alerts, daily reconciliation and four-hour escalation stated."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "PCI exclusion, GDPR DSAR, retention periods stated."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$70,000 year one, monthly fee under $3,000."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Kickoff, pilot and production dates fixed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No measurable success criteria stated."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,31 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Oxbow Tarn Water Cooperative (fictional water utility). Date: 2026-07-08. Call 1.
+# Participants: Thaddeus Mbeki-Lowe (Metering Manager, Oxbow Tarn Water Cooperative), Carys Ellingham (Solutions Engineer, vendor)
+
+[00:00:06] Carys Ellingham: Thanks for joining, Thaddeus. Tell me about the metering project.
+[00:00:18] Thaddeus Mbeki-Lowe: We have forty-two thousand smart meters in the field. Readings collect in the head-end system, and billing runs in SAP. Today a clerk exports a file once a week and loads it by hand.
+[00:00:41] Carys Ellingham: What needs to flow?
+[00:00:49] Thaddeus Mbeki-Lowe: The integration needs to take the hourly readings from the head-end and post one daily consumption total per meter into SAP.
+[00:01:07] Carys Ellingham: How often does a meter report?
+[00:01:16] Thaddeus Mbeki-Lowe: Each meter reports once per hour, so twenty-four readings per meter per day. That's a little over one million readings per day coming into the head-end.
+[00:01:36] Carys Ellingham: And into SAP?
+[00:01:44] Thaddeus Mbeki-Lowe: One total per meter per day, so it has to handle forty-two thousand records per day into SAP. Not a million, please, SAP would fall over.
+[00:02:03] Carys Ellingham: Any peaks?
+[00:02:10] Thaddeus Mbeki-Lowe: Alarm events, meaning leak and tamper alarms. Normally about two hundred alarms per day, but in a storm we have seen nine hundred per hour, and it has to cope with that.
+[00:02:32] Carys Ellingham: Do alarms go to SAP too?
+[00:02:41] Thaddeus Mbeki-Lowe: No, alarms have to create a work order in Maximo. And those can't wait, an alarm must become a work order within five minutes.
+[00:02:59] Carys Ellingham: And the daily totals, how fast?
+[00:03:08] Thaddeus Mbeki-Lowe: The daily totals for the previous day must be in SAP by six in the morning.
+[00:03:21] Carys Ellingham: What about errors, for example a meter that misses readings?
+[00:03:33] Thaddeus Mbeki-Lowe: If a meter has fewer than twenty readings in a day, the total must be flagged as estimated instead of posted as actual.
+[00:03:50] Carys Ellingham: And if SAP is down?
+[00:03:58] Thaddeus Mbeki-Lowe: It has to retry every ten minutes for up to three hours, and then page the on-call billing analyst.
+[00:04:14] Carys Ellingham: Security?
+[00:04:21] Thaddeus Mbeki-Lowe: Connections between the systems must use mutual TLS with certificates. Our security team rotates certificates every ninety days, so rotation has to work without downtime.
+[00:04:43] Carys Ellingham: Retention or regulatory rules?
+[00:04:52] Thaddeus Mbeki-Lowe: The regulator requires us to keep interval readings for seven years. I should say, that's the head-end's job today, and I don't know whether the integration has to keep anything.
+[00:05:15] Carys Ellingham: Budget and timing?
+[00:05:23] Thaddeus Mbeki-Lowe: One hundred and twenty thousand dollars, approved. And it has to go live by the first of November.
+[00:05:38] Carys Ellingham: How will you judge success?
+[00:05:47] Thaddeus Mbeki-Lowe: Estimated bills. Today about eight percent of bills are estimated, and I want that under two percent within three months of go-live.
+[00:06:06] Carys Ellingham: Clear. I'll send a summary.

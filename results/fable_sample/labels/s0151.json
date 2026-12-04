@@ -1,0 +1,567 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Corvane Distributors",
+    "date": "2026-07-27",
+    "participants": [
+      {
+        "name": "Rafael Novak",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Sofia Bianchi",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Corvane Distributors hands order status between Microsoft Dynamics 365, Salesforce and Zendesk by hand, and failures sit in a shared inbox. They want accounts, contacts and order status synced from Dynamics to Salesforce within five minutes, the same status in Zendesk, tickets for failed syncs, and a seven-year audit trail with data lineage. They want a pilot in September and go-live by October fifteenth, subject to security review.",
+  "requirements": [
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 active customer accounts and about 4,000 orders per month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 4,000 orders in a month across 2,500 accounts, then all are synced within the latency target."
+      ],
+      "source": {
+        "quote": "We have about two thousand five hundred active customer accounts and process around four thousand orders a month.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a peak of about 300 orders in a two-hour window.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 300 orders in two hours, then order status still syncs within the latency target."
+      ],
+      "source": {
+        "quote": "Peak is lunch ordering, maybe three hundred orders in a two-hour window.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync accounts and contacts from Dynamics 365 into Salesforce and sync Salesforce ownership fields back to Dynamics.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Dynamics account or contact, then it exists in Salesforce.",
+        "Given a Salesforce ownership field change, then it is written back to Dynamics."
+      ],
+      "source": {
+        "quote": "Accounts and contacts from Dynamics three sixty-five into Salesforce, with Salesforce ownership fields coming back.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:02:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync orders and order status from Dynamics 365 into Salesforce as read-only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Dynamics order, then it appears in Salesforce and cannot be edited there."
+      ],
+      "source": {
+        "quote": "Orders and order status flow from Dynamics into Salesforce as read-only.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:02:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall give Zendesk enough order context to show order status and to create a ticket when a sync fails.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order, then its status is visible in Zendesk."
+      ],
+      "source": {
+        "quote": "Zendesk needs enough order context to show status and create a ticket when something fails.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:02:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall let customer service see order status in Zendesk without switching to Dynamics.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a customer service agent in Zendesk, then the order status is shown without opening Dynamics."
+      ],
+      "source": {
+        "quote": "Customer service in Zendesk needs the same status without switching to Dynamics.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order status changes in Dynamics, the system shall show it in Salesforce and Zendesk within five minutes as the target and never later than fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order status change, then it is visible within five minutes in normal operation.",
+        "Given any order status change, then it is visible within fifteen minutes at the latest."
+      ],
+      "source": {
+        "quote": "For order status, five minutes is the target and fifteen minutes is the outer edge.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync fails, the system shall create a clear error record, offer a retry path and raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed sync, then an error record exists, it can be retried and an alert was raised."
+      ],
+      "source": {
+        "quote": "If it fails, we need a clear error record, a retry path, and an alert.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:03:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall offer a dead-letter queue with automatic retries and an exception dashboard that flags repeated failures.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "One option there is our dead-letter queue with automatic retries and an exception dashboard.",
+        "speaker": "Sofia Bianchi",
+        "timestamp": "00:04:06",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall keep lot and expiration data traceable and keep an audit trail of who changed what.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced order, then its lot and expiration data can be traced.",
+        "Given a change, then the audit trail shows who changed what."
+      ],
+      "source": {
+        "quote": "We need lot and expiration data traceable, and an audit trail for who changed what.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain sync logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a sync log entry, then it is retrievable for seven years."
+      ],
+      "source": {
+        "quote": "We retain sync logs for seven years for audits",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall show data lineage from Dynamics to Salesforce to Zendesk.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record in Zendesk or Salesforce, then its path from Dynamics can be shown."
+      ],
+      "source": {
+        "quote": "we need to show data lineage from Dynamics to Salesforce to Zendesk",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use single sign-on through the customer's identity provider for users, OAuth for system connections and enforced MFA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user login, then it goes through the identity provider with MFA.",
+        "Given a system connection, then it uses OAuth."
+      ],
+      "source": {
+        "quote": "Single sign-on for users through our identity provider, OAuth for system connections, and MFA enforced.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support service accounts whose credentials rotate every ninety days and that are restricted by IP allowlisting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a service account, then its credentials rotate every ninety days.",
+        "Given a call from an IP that is not allowlisted, then it is refused."
+      ],
+      "source": {
+        "quote": "Service accounts rotate credentials every ninety days and need IP allowlisting.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt customer contact fields in transit and at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given customer contact fields, then they are encrypted in transit and at rest."
+      ],
+      "source": {
+        "quote": "Customer contact fields should be encrypted in transit and at rest.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order-status sync fails, the system shall create a Zendesk ticket with the order number, error code and source system.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order-status sync, then a Zendesk ticket exists with order number, error code and source system."
+      ],
+      "source": {
+        "quote": "Any failed order-status sync creates a ticket in Zendesk with the order number, error code, and source system.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:06:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure ticket is still open after four hours, the system shall escalate it to the integration team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure ticket open for four hours, then it is escalated to the integration team."
+      ],
+      "source": {
+        "quote": "If it’s still open after four hours, it escalates to the integration team.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:06:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure occurs outside business hours of seven to seven Eastern, the system shall page the on-call person only for priority-one failures and not for each retry.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a priority-one failure after hours, then the on-call person is paged.",
+        "Given a retry or lower-priority failure after hours, then nobody is paged."
+      ],
+      "source": {
+        "quote": "After hours, only priority-one failures page the on-call person.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:07:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall run a daily reconciliation at six a.m. comparing order counts and statuses, and flag exceptions within fifteen minutes of that run.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each day, then a reconciliation of order counts and statuses runs at six a.m.",
+        "Given a reconciliation exception, then it is flagged within fifteen minutes of the run."
+      ],
+      "source": {
+        "quote": "A daily reconciliation at six a.m. comparing order counts and statuses.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:07:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly summary of failed records by source.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a week, then a summary lists failed records by source system."
+      ],
+      "source": {
+        "quote": "We also want a weekly summary of failed records by source.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:07:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync these fields: account name, number, owner, contact name, email, phone, delivery address, order number, status, lot and expiration.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced record, then exactly the listed fields are carried."
+      ],
+      "source": {
+        "quote": "Account name, number, owner, contact name, email, phone, delivery address, order number, status, lot, and expiration.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:08:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync payment card data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then no payment card data is moved."
+      ],
+      "source": {
+        "quote": "No payment card data.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:08:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall keep pricing fields in Dynamics only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then no pricing field leaves Dynamics."
+      ],
+      "source": {
+        "quote": "We do have some pricing fields that should stay in Dynamics only.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:08:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall let reps get order status without asking support and cut manual ticket creation by half.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the period after go-live, then manual ticket creation is down by half against the baseline."
+      ],
+      "source": {
+        "quote": "Success is reps stop asking support for order status and we cut manual ticket creation by half.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:09:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot in September and go-live by October fifteenth, dependent on security review.",
+      "source": {
+        "quote": "We’d like a pilot in September and go-live by October fifteenth, but that depends on security review.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:09:19",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Sync is near real-time, not an overnight batch.",
+      "risk_if_wrong": "A batch design would miss the five-minute target."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many automatic retries are wanted, and is the dead-letter queue and exception dashboard wanted after the error cases are mapped?",
+      "why_it_matters": "The customer deferred the vendor's suggestion.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What makes a failure priority-one?",
+      "why_it_matters": "After-hours paging depends on it.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which pricing fields must stay in Dynamics only?",
+      "why_it_matters": "They must be excluded from the mapping by name.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Dynamics 365, Salesforce, Zendesk with directions stated."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Field list given; card data and pricing excluded."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "2,500 accounts, 4,000 orders a month, peak 300 in two hours."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Five-minute target, fifteen-minute limit."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "SSO, OAuth, MFA, ninety-day rotation, IP allowlisting, encryption."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "Error record, retry path, Zendesk ticket, four-hour escalation, after-hours paging."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Lot traceability, audit trail, seven-year logs, lineage."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot in September, go-live by October fifteenth, subject to security review."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "Reps stop asking support; manual ticket creation cut by half."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,475 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Quillfield Insurance Partners",
+    "date": "2026-05-28",
+    "participants": [
+      {
+        "name": "Yuki Haddad",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Calloway",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Quillfield rekeys lease customers and invoices from HubSpot into QuickBooks Online and wants that handoff to be reliable. A closed-won deal should create the customer and an invoice draft in QuickBooks, with visible errors and a SOX audit trail. No timeline or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall hand off booked lease data from HubSpot to QuickBooks Online without rekeying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A booked lease in HubSpot appears in QuickBooks Online without manual re-entry."
+      ],
+      "source": {
+        "quote": "Today we rekey a lot of that, and we want the handoff to be reliable.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync HubSpot contacts and companies to QuickBooks Online.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A HubSpot contact and company are present in QuickBooks Online after sync."
+      ],
+      "source": {
+        "quote": "Contacts and companies, definitely.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a deal is marked closed-won, the system shall create the customer and an invoice draft in QuickBooks Online.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A closed-won deal results in a QuickBooks customer and an invoice draft."
+      ],
+      "source": {
+        "quote": "because a closed-won deal becomes a customer and usually an invoice draft",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry equipment type, lease term, monthly payment and start date from the deal into QuickBooks memo or custom fields.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The four lease fields are visible on the QuickBooks record in the memo or custom fields."
+      ],
+      "source": {
+        "quote": "Those need to land in QuickBooks somehow, at least in the memo or custom fields.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand records a month, with more around quarter end.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A month with a few thousand records is processed without backlog."
+      ],
+      "source": {
+        "quote": "It's a few thousand records a month, maybe a bit more around quarter end.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:01:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a deal is updated, the system shall sync it to QuickBooks Online within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A closed-won deal appears in QuickBooks Online within 15 minutes."
+      ],
+      "source": {
+        "quote": "Fifteen minutes would be fine.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "functional",
+      "topic": "latency_sla",
+      "statement": "The system shall run a nightly reconciliation for bulk records and make its exceptions visible.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A reconciliation runs every night and its exceptions are visible to users."
+      ],
+      "source": {
+        "quote": "Nightly reconciliation is acceptable for the bulk side, as long as exceptions are visible.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:02:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall place it in an error queue with the reason and the source record and send an alert to the ops inbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed record appears in the error queue with reason and source record.",
+        "An alert reaches the ops inbox."
+      ],
+      "source": {
+        "quote": "We need an error queue with the reason and the source record, and an alert to the ops inbox.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:03:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall let a user retry a failed record after it is fixed in HubSpot.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A corrected record can be retried from the error queue and succeeds."
+      ],
+      "source": {
+        "quote": "Then someone can fix it in HubSpot and retry.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:03:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall retry timeouts automatically and send records with missing fields or possible duplicates to manual review.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A timeout is retried automatically.",
+        "A record with a missing required field or a possible duplicate is held for manual review."
+      ],
+      "source": {
+        "quote": "Automatic retry is fine for timeouts, but anything involving missing fields or possible duplicates should go to manual review.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:03:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall show the full payload of a failed record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The full payload is viewable for each error."
+      ],
+      "source": {
+        "quote": "We also need to see the full payload.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:03:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give visibility to five operations users and two finance users.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Five operations users and two finance users can view sync status and errors."
+      ],
+      "source": {
+        "quote": "five people in operations and two in finance would need visibility",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict edit rights by role, with read-only access for finance and edit and retry for operations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A finance user cannot edit or retry.",
+        "An operations user can edit and retry."
+      ],
+      "source": {
+        "quote": "We don't want everyone to have edit rights, though.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of every change and every sync attempt, showing who changed what, when, and the payload sent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each change and sync attempt has an audit entry with user, time and payload."
+      ],
+      "source": {
+        "quote": "because of SOX, we need an audit trail of every change and every sync attempt",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:05:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit logs are retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "We need to retain those logs for seven years.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:05:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall create the invoice as a draft and shall not post or send it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An invoice created by the integration is in draft state and has not been sent."
+      ],
+      "source": {
+        "quote": "So the integration should create a draft, not post or send.",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:05:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall show the HubSpot deal ID and the QuickBooks invoice ID together in the audit trail.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each invoice audit entry shows both the HubSpot deal ID and the QuickBooks invoice ID."
+      ],
+      "source": {
+        "quote": "the audit trail needs to show the HubSpot deal ID and QuickBooks invoice ID together",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:05:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall check for possible duplicate customers before creating a new QuickBooks customer, without merging automatically.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "A possible duplicate is flagged for review and nothing is merged automatically."
+      ],
+      "source": {
+        "quote": "so I don't want to commit to automatic merging yet",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:06:21",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Finance must review each invoice draft before it is sent.",
+      "source": {
+        "quote": "finance has to review the invoice draft before it's sent",
+        "speaker": "Yuki Haddad",
+        "timestamp": "00:05:44",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "'Same day' is satisfied by the fifteen-minute deal sync.",
+      "risk_if_wrong": "Finance may expect a different latency."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the exact monthly record count and the quarter-end peak?",
+      "why_it_matters": "Yuki had no exact count.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which QuickBooks fields (memo or custom) should hold each lease field?",
+      "why_it_matters": "Mapping template is pending.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "How should the integration authenticate to HubSpot and QuickBooks Online?",
+      "why_it_matters": "Only user roles were discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "Not discussed.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-6",
+      "question": "What measurable result defines success (e.g. zero missing invoices at month-end)?",
+      "why_it_matters": "No numeric success measure was given.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-7",
+      "question": "Should duplicate detection be enabled, and how should legacy names that do not match be treated?",
+      "why_it_matters": "Customer answered 'Maybe'.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "HubSpot to QuickBooks Online."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Objects and lease fields named; mapping pending."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand a month, no exact count."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen-minute deal sync, nightly reconciliation."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Role-based access only."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Error queue, alert, retry, manual review, payload."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "SOX audit trail, seven-year retention."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not quantified."
+    }
+  },
+  "conflicts": []
+}

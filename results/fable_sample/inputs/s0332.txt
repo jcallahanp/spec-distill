@@ -1,0 +1,52 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Tolliver Health (fictional outpatient clinics). Date: 2026-08-26. Call 1.
+# Participants: Mei Mbeki (Operations Manager, Tolliver Health), Theo Strand (CIO, Tolliver Health), Omar Oyelaran (Compliance Officer, Tolliver Health), Leila Castillo (Solutions Engineer, vendor)
+
+[00:00:03] Leila Castillo: Hi everyone, thanks for making time. This is a discovery call so I can understand your environment before we talk solutioning — I'd like to cover the systems involved, volumes, what success looks like, security and compliance, who touches the data day to day, and your timeline. Sound okay?
+[00:00:19] Mei Mbeki: That works. Sorry, I'm dialing in from the Millbrook clinic site today, so if there's background noise it's the front desk.
+[00:00:27] Theo Strand: I'm here. Theo Strand, CIO. Omar runs compliance for us and will probably have the sharpest questions, so buckle up.
+[00:00:41] Omar Oyelaran: I'll behave. Mostly.
+[00:00:52] Leila Castillo: Great. Let's start with systems. What's the source of truth today, and what are you trying to feed?
+[00:01:10] Theo Strand: Source is Epic. We've got HL7 v2 feeds coming out of it for ADT and orders, plus we're doing some FHIR work — mostly Patient and Encounter resources right now, with Observation coming later. Target is Snowflake, that's where our analytics team lives.
+[00:01:31] Leila Castillo: And I saw a note about a legacy database in the mix?
+[00:01:44] Mei Mbeki: Yes, unfortunately. There's an old SQL Server that holds about nine years of scheduling and billing extracts from two practices we acquired in 2019. It's not in Epic, and honestly the data quality is rough, but finance still pulls from it.
+[00:02:03] Leila Castillo: Okay, so two source patterns: near-real-time clinical feeds from Epic, and a batch historical pull from SQL Server. Do those need to land in the same place in Snowflake, or separate?
+[00:02:18] Theo Strand: Same warehouse, separate schemas. We don't want the legacy extracts joined directly to clinical data without some curation first. That's a hard rule from our data governance group.
+[00:02:40] Leila Castillo: Understood. Let's talk volume — how much data are we moving, and how often?
+[00:02:56] Mei Mbeki: For the clinical feeds, it's a few thousand messages a day across the clinics. Pretty fast during morning hours, then it tails off. The billing side is, you know, a couple hundred thousand rows a month, give or take.
+[00:03:14] Leila Castillo: A few thousand messages a day — is that closer to two or closer to eight? I ask because it changes whether we batch in fifteen-minute windows or stream.
+[00:03:29] Mei Mbeki: Honestly I'd have to pull the numbers. Somewhere in that range. It spikes when we open new sites, so I'd plan for headroom rather than the average.
+[00:03:48] Theo Strand: Analytics can give you exact counts later, but for sizing, plan for growth. We've acquired three practices in two years and there's another probably closing in Q1.
+[00:04:02] Leila Castillo: That's fair — I'd rather design for a multiple than a snapshot. Now, success criteria. If we're on this call in nine months and you're happy, what happened?
+[00:04:21] Theo Strand: Three things. One, the ops team stops building the Monday morning Excel pack by hand — that's about nine hours a week of an analyst's time. Two, we can see encounter volumes and no-show rates within, say, fifteen minutes of the event, not next-day. And three, finance can reconcile the legacy billing history against Epic without me getting a phone call.
+[00:04:44] Mei Mbeki: And I'd add — the clinic managers need to trust it. Right now there are two dashboards that disagree and everyone argues about which one is right. If we ship a third number, it's worse than what we have.
+[00:05:01] Leila Castillo: Trust and lineage, basically. That's a common theme. Let's move to compliance, because I'd guess that shapes some of this.
+[00:05:19] Omar Oyelaran: It shapes a lot of it. We're covered by HIPAA, so PHI handling is the constraint on everything. Minimum necessary — the analytics layer can't just have the full clinical record because it's convenient. We need field-level restrictions on identifiers, audit logging on every access, encryption in transit and at rest, and a signed business associate agreement before any PHI leaves our boundary.
+[00:05:42] Leila Castillo: Noted. And when you say audit logging, what retention are you held to?
+[00:06:00] Omar Oyelaran: Six years for the documentation and audit trail. And I need to be able to answer 'who accessed this patient's data and when' without opening a ticket with your support team. That's non-negotiable — I've been through an OCR inquiry before and I'm not doing it again with screenshots.
+[00:06:22] Theo Strand: That's real. We were part of a regional review in 2023 and the audit evidence piece was the painful part.
+[00:06:39] Leila Castillo: Okay. On the auth side — how do your users get into Snowflake today, and what controls are around that?
+[00:06:58] Theo Strand: SAML SSO through our identity provider, MFA enforced, role-based access groups. We also have IP allowlisting for anything touching production. If your platform needs its own credentials, they get rotated on a ninety-day cycle and they go in our secrets manager — not in a config file somewhere.
+[00:07:20] Leila Castillo: Good, that's all supported. Who actually works with this day to day?
+[00:07:33] Mei Mbeki: About twelve people in ops and finance who'll query it directly. Then maybe forty clinic managers who only look at dashboards — read-only, they shouldn't see raw tables. And the analysts in Theo's team build on top.
+[00:07:55] Leila Castillo: One thing worth considering — we have prebuilt connector templates for Epic, both HL7 v2 and FHIR R4, with PHI-aware field mapping so the identifier masking is defined once and reused across feeds. It could cut a few weeks off the Epic side.
+[00:08:11] Mei Mbeki: Maybe. I'd want to see it against our actual feed before I commit to that — our ADT segments have some local customizations I don't fully trust.
+[00:08:26] Theo Strand: Let's see it in the demo. I'm not against it, I just don't want to inherit a template that assumes a vanilla Epic install.
+[00:08:40] Mei Mbeki: Sorry — one second, I've got a site manager at my desk. ...Okay, apologies, where were we?
+[00:08:52] Leila Castillo: No problem. I was going to ask about data residency — where does this have to live?
+[00:09:10] Omar Oyelaran: US only. All storage and processing in the continental US, and I need that in writing, including backups and any support access. If one of your engineers in another region can pull a log that contains PHI, that's a finding for me.
+[00:09:31] Leila Castillo: Understood — US regions only, support access goes through a controlled elevation with the session logged and your approval, and I'll get that documented rather than just verbal.
+[00:09:50] Omar Oyelaran: And the BAA needs to cover your subprocessors, not just you. I'll want the list.
+[00:10:05] Leila Castillo: That's reasonable, I'll flag it to our legal team today. Timeline — what's driving dates?
+[00:10:22] Theo Strand: Pilot by end of October with two clinics, then production in January. We have an Epic upgrade in February with a change freeze, so January is genuinely the last window — after that we're looking at April.
+[00:10:44] Mei Mbeki: And January is when the board wants the consolidated reporting, so, yes. It's a real date, not a wish.
+[00:10:58] Leila Castillo: Understood. That's tight but workable if we scope the pilot to ADT and scheduling first and leave Observation for phase two. How does the legacy SQL Server fit — is that in the January scope or after?
+[00:11:15] Theo Strand: After, ideally. It's nine years of history, nobody's in a rush, but we do need a repeatable load, not a one-time dump, because finance keeps back-filling corrections.
+[00:11:36] Leila Castillo: So incremental, keyed off a modified-date column or change tracking if it's enabled.
+[00:11:55] Mei Mbeki: I'd have to check with the DBA on change tracking. I know the schema has timestamps on most tables, but not all of them.
+[00:12:10] Leila Castillo: Okay, I'll put that as an open item. Next steps from my side: I'll send a written summary of what I heard, a rough architecture sketch for the Epic-to-Snowflake path, and a security questionnaire pre-filled so Omar isn't starting from a blank page. Can we get a follow-up with your data architect next week?
+[00:12:29] Omar Oyelaran: Send me the subprocessor list and the questionnaire before that call, not during it. I need time to read.
+[00:12:48] Theo Strand: I'll pull the actual message counts from analytics and send them over so we stop guessing at volume. And I'll confirm the DBA's availability.
+[00:13:02] Leila Castillo: Perfect. So — summary doc and questionnaire by Friday, volumes and DBA from your side, and we'll reconvene early next week with the architect. Thanks everyone, this was useful.
+[00:13:18] Mei Mbeki: Thanks Leila. And I'll get you the local ADT sample — the weird one — so you can see what we're dealing with.
+[00:13:31] Leila Castillo: Please do. That's the most useful thing anyone can send me. Talk soon.

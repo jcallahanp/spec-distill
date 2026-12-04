@@ -1,0 +1,46 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Sablemere Home Goods (fictional home goods). Date: 2026-05-27. Call 1.
+# Participants: Darnell Delacroix (CIO, Sablemere Home Goods), Callum Castillo (HR Systems Manager, Sablemere Home Goods), Rosa Strand (Compliance Officer, Sablemere Home Goods), Aisha Ferris (Operations Manager, Sablemere Home Goods), Elena Novak (Solutions Architect, vendor)
+
+[00:00:03] Elena Novak: Thanks everyone for making time. I figured we'd do a discovery pass today—systems, current pain, success criteria, latency expectations, budget, and then next steps. If there's something I miss, just jump in, okay?
+[00:00:21] Darnell Delacroix: Works for me. And, uh, they're saying it's supposed to hit eighty-four by two, so let's keep it moving while the office still has AC.
+[00:00:31] Callum Castillo: Yeah, my commute was twenty-six minutes today, which is a miracle—sorry, tangent. We're on BambooHR today, Elena, and Okta is the identity side.
+[00:00:43] Rosa Strand: I'm Rosa, compliance. I mostly care about audit evidence and terminations, but I'll behave until we get there.
+[00:00:56] Elena Novak: Great. Let's start with systems. So beyond BambooHR and Okta, I saw Box mentioned—what's in scope there?
+[00:01:09] Aisha Ferris: Box is store ops and, um, some shared folders—about six hundred active folders? Maybe six forty. It's not clean, honestly.
+[00:01:24] Callum Castillo: BambooHR is our source of truth for worker data. Roughly one thousand eight hundred fifty employees, plus about one forty seasonal, and contractors are in there too.
+[00:01:41] Darnell Delacroix: Okta is SSO for most apps—around twenty-one hundred identities, maybe a little more if you count service accounts, but those are separate.
+[00:01:55] Elena Novak: Okay, so source BambooHR, target Okta, Box downstream. What event triggers provisioning—just hires, or changes too?
+[00:02:08] Callum Castillo: Hire, rehire, termination, job change. We want groups by department and location, and—sorry, Rosa—we also need manager changes to flow.
+[00:02:24] Rosa Strand: Terminations are the compliance headache. Right now removal can take hours. We need under five minutes—well, I'll refine that in a sec.
+[00:02:38] Aisha Ferris: And store managers sometimes don't tell HR until the next day, so—yeah, that's a process problem, but it makes the integration look bad.
+[00:02:52] Elena Novak: Understood. So deprovision is a key SLA. What about new hires—when should Okta be ready?
+[00:03:07] Callum Castillo: Before start date. Ideally profile in Okta twenty-four hours ahead, groups ready, no ticket to IT.
+[00:03:20] Darnell Delacroix: On budget—we penciled seventy-five thousand for year one. That's software and implementation, not internal time.
+[00:03:38] Elena Novak: That helps. Does that include internal time or no?
+[00:03:50] Darnell Delacroix: No, just software and implementation. Internal time is, you know, us.
+[00:04:04] Rosa Strand: We also need evidence—who changed what, retained for audit. Seven years for audit logs, probably.
+[00:04:19] Elena Novak: Got it. And Box access tied to Okta groups? Or separate rules?
+[00:04:33] Aisha Ferris: Box uses Okta SAML. If the group drops, folder access should follow. But Box sync is separate, so it can lag—which is part of why I'm here.
+[00:04:49] Callum Castillo: Also contractors. They're in BambooHR as contingent workers. About two hundred ten. Some get Okta only, no Box.
+[00:05:05] Elena Novak: Contractors same lifecycle?
+[00:05:19] Callum Castillo: Mostly. Though—some get Okta only, no Box. And rehires are messy because they sometimes come back with the same email.
+[00:05:31] Rosa Strand: Wait—earlier I said five minutes for terminations. For audit I'd actually like two minutes for high-risk roles, five for everyone else. Sorry, should've led with that.
+[00:05:48] Elena Novak: High-risk roles—how are they identified?
+[00:06:03] Rosa Strand: There's a flag in BambooHR. Finance, IT admins, maybe seventy people. It's not perfect, but it's what we have.
+[00:06:18] Aisha Ferris: This reminds me—completely off-topic—I spent forty-two dollars on a bag of potting soil last weekend, and my neighbor said it was a steal. Forty-two dollars! For dirt. Anyway. Sorry, Elena.
+[00:06:43] Darnell Delacroix: We can maybe use a custom attribute for high-risk, but let's not overbuild it. Callum, you had thoughts?
+[00:06:57] Elena Novak: Let's park that. Success criteria—how do you define a win in ninety days?
+[00:07:12] Callum Castillo: Cut onboarding tickets by eighty percent. Zero manual Okta group edits for standard hires. That's the dream.
+[00:07:27] Rosa Strand: Clean audit sample. No terminated user active after five minutes—well, two for high-risk, per my correction.
+[00:07:41] Aisha Ferris: Store openings are the stress test. Two openings in September, thirty-five hires each. If that breaks, we'll know.
+[00:07:57] Elena Novak: On latency—p95 for hire event to Okta group under five minutes, deprovision p95 under two for flagged roles, five for the rest. Is that right?
+[00:08:14] Callum Castillo: Yes, but BambooHR webhooks can be flaky. Need retries and a reconciliation job, or we'll be chasing ghosts.
+[00:08:28] Darnell Delacroix: Also Box—if Okta group changes, Box permission update can lag. We can live with ten minutes there.
+[00:08:44] Elena Novak: So Box ten-minute p95. Any budget ceiling for Box API or volume concerns?
+[00:08:57] Aisha Ferris: Sorry, one more—seasonal rehires. People come back with same email? That caused duplicate Okta accounts last year.
+[00:09:14] Callum Castillo: We should match on employee ID, not email. That's—yeah, that's important.
+[00:09:29] Rosa Strand: And keep termination evidence in Box. Thirty-day retention for termination reports? Earlier I thought ninety, but thirty is enough for the audit window.
+[00:09:45] Elena Novak: I'll capture: Box retention thirty days for termination reports, audit log retention seven years. Next steps—I'll send a requirements summary, and we need BambooHR API access details, Okta group naming, sample files. Does Friday work?
+[00:10:04] Darnell Delacroix: Friday works. I'll pull the budget line—sixty-five thousand is more realistic after finance review. Send it to Callum and me.
+[00:10:20] Callum Castillo: Great. I'll send a BambooHR sandbox and Okta dev tenant. Thanks, Elena.

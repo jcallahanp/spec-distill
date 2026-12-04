@@ -1,0 +1,557 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Harrowgate Medical Group",
+    "date": "2026-10-11",
+    "participants": [
+      {
+        "name": "Elena Oyelaran",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Mei Strand",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Varga",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Harrowgate Medical Group receives HL7 and FHIR feeds from Epic and wants that data landed in Snowflake for reporting. Phase one covers census, referrals, visits and scheduling events with secure access, error alerts and seven-year retention; ShipStation follows in phase two. Phase one go-live is wanted in the first quarter of next year, ideally the first week of March.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall land HL7 and FHIR feed data from Epic in Snowflake for reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an HL7 or FHIR message from Epic, its data is in Snowflake."
+      ],
+      "source": {
+        "quote": "We receive HL7 and FHIR feeds from Epic, and we want to land that data in Snowflake for reporting.",
+        "speaker": "Mei Strand",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not integrate ShipStation in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Phase one release has Epic to Snowflake only."
+      ],
+      "source": {
+        "quote": "We also have ShipStation for supply shipments, but that is phase two.",
+        "speaker": "Mei Strand",
+        "timestamp": "00:00:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall cover patient census, referrals, visits and scheduling events in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Census, referral, visit and scheduling event data is loaded to Snowflake."
+      ],
+      "source": {
+        "quote": "Phase one should cover patient census, referrals, visits, and scheduling events.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SAML single sign-on through the customer's identity provider.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users sign in through the customer's identity provider with SAML."
+      ],
+      "source": {
+        "quote": "we need SAML single sign-on through our identity provider",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall require MFA for anyone with broad access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A user with broad access cannot sign in without MFA."
+      ],
+      "source": {
+        "quote": "MFA for anyone with broad access",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply role-based permissions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Access to data is granted by role; admin rights are limited to the admin role."
+      ],
+      "source": {
+        "quote": "MFA for anyone with broad access, and role-based permissions",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall support roughly forty users in the first release, about six with admin rights.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "About 40 users have access, about 6 of them as admins."
+      ],
+      "source": {
+        "quote": "We expect roughly forty users in the first release, with about six of those needing admin rights.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand messages a day with fast spikes during morning intake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A morning intake spike is processed without loss; exact figures to come from the data-volume worksheet."
+      ],
+      "source": {
+        "quote": "It’s a few thousand messages a day, and during morning intake it can spike pretty fast.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 active patients.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data for about 2,500 active patients is loaded."
+      ],
+      "source": {
+        "quote": "We have about two thousand five hundred active patients",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh reporting data at least every fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Reporting data in Snowflake is no more than 15 minutes old."
+      ],
+      "source": {
+        "quote": "reporting can tolerate a fifteen-minute refresh",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall update the operational view in near real time.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The operational view reflects new Epic messages in near real time; the figure is to be defined."
+      ],
+      "source": {
+        "quote": "the operational view should update near real time",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a transient failure occurs, the system shall retry automatically.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A transient failure is retried with no manual step."
+      ],
+      "source": {
+        "quote": "We want automatic retries for transient failures",
+        "speaker": "Mei Strand",
+        "timestamp": "00:01:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message still fails after retries, the system shall place it in a dead-letter queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A message that fails after retries is in the dead-letter queue."
+      ],
+      "source": {
+        "quote": "a dead-letter queue for anything that still fails",
+        "speaker": "Mei Strand",
+        "timestamp": "00:01:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall alert the integration on-call and the data platform team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Both the integration on-call and the data platform team receive the alert."
+      ],
+      "source": {
+        "quote": "an alert to our integration on-call and the data platform team",
+        "speaker": "Mei Strand",
+        "timestamp": "00:01:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall include the source message identifier and a short error reason in each alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each alert has the Epic source message identifier and an error reason."
+      ],
+      "source": {
+        "quote": "The alert should include the source message identifier and a short error reason so we can trace it in Epic.",
+        "speaker": "Mei Strand",
+        "timestamp": "00:01:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure is a mapping issue, the system shall list it in a daily exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Mapping failures appear in an exception report produced each day."
+      ],
+      "source": {
+        "quote": "If it is a mapping issue, we need a daily exception report rather than waiting for someone to notice a missing record.",
+        "speaker": "Mei Strand",
+        "timestamp": "00:01:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall provide curated Snowflake tables for census, referrals, visits and supply usage.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Curated tables exist for census, referrals, visits and supply usage."
+      ],
+      "source": {
+        "quote": "We need curated tables for census, referrals, visits, and supply usage",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall support a daily operational dashboard and a weekly executive summary.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data for a daily operational dashboard and a weekly executive summary is available in Snowflake."
+      ],
+      "source": {
+        "quote": "plus a daily operational dashboard and a weekly executive summary",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain raw and curated data for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Raw and curated data is retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "We need to retain raw and curated data for seven years",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep lineage from each Snowflake record back to the Epic message identifier.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every Snowflake record carries or resolves to its Epic message identifier."
+      ],
+      "source": {
+        "quote": "with lineage from each Snowflake record back to the Epic message identifier",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall have its refresh schedule documented for the reporting team.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A document states the refresh schedule of each curated table."
+      ],
+      "source": {
+        "quote": "they need the refresh schedule documented",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Phase one go-live in the first quarter of next year, ideally the first week of March.",
+      "source": {
+        "quote": "Phase one should go live in the first quarter of next year, ideally the first week of March.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:02:31",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Estimate of four to six weeks for build and two weeks for validation.",
+      "source": {
+        "quote": "We estimate four to six weeks for build and two weeks for validation.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:02:31",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Phase two (ShipStation into Snowflake) starts after phase one is stable, probably in the second quarter, and not in the same release.",
+      "source": {
+        "quote": "We don’t want both in the same release.",
+        "speaker": "Elena Oyelaran",
+        "timestamp": "00:02:31",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "The reporting team owns the dashboards.",
+      "source": {
+        "quote": "The reporting team will own the dashboards",
+        "speaker": "Mei Strand",
+        "timestamp": "00:03:01",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Supply usage curated tables depend on ShipStation data and so arrive with phase two.",
+      "risk_if_wrong": "Phase one scope would grow if supply usage is expected in the first release."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What are the exact daily message counts and the morning intake peak rate?",
+      "why_it_matters": "Only 'a few thousand' and 'spike pretty fast' were given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What does near real time mean for the operational view, in seconds or minutes?",
+      "why_it_matters": "No figure was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "Which regulations and controls apply to the patient data (for example privacy rules, encryption, audit)?",
+      "why_it_matters": "Only retention and lineage were stated.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable result defines phase one as successful and stable?",
+      "why_it_matters": "Phase two depends on it and it was not defined.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "Where does supply usage data come from in phase one, given ShipStation is phase two?",
+      "why_it_matters": "Curated tables include supply usage but phase one scope does not.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Epic HL7/FHIR to Snowflake; ShipStation in phase two."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Phase one domains and curated tables named."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "A few thousand messages a day and 2,500 active patients; no peak figure."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen-minute reporting refresh; near real time not defined."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "SAML SSO, MFA, role-based permissions."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "Retries, dead-letter queue, alerts, daily exception report."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Seven-year retention and lineage only."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "First quarter, ideally first week of March; phase two in second quarter."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,629 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ashgrove Alliance",
+    "date": "2026-10-21",
+    "participants": [
+      {
+        "name": "Tomasz Mbeki",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Osei",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Oyelaran",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Duarte",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Sandoval",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ashgrove Alliance keeps members and paid web-store orders in Salesforce and keys dues, discounts and chapter allocations into NetSuite by hand, about 40 hours a month in renewal season. They want member sync and order-to-invoice automation into NetSuite with audit trail, reconciliation and reporting. It must be live before the January to March renewal peak, but the go-live date is disputed.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use Salesforce as the membership system of record and NetSuite as the target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Member and order data flows from Salesforce to NetSuite."
+      ],
+      "source": {
+        "quote": "Salesforce is our membership system of record: accounts, contacts, memberships, renewals, and chapter affiliations.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:01:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a member is created or updated in Salesforce, the system shall create or update the customer in NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new or changed Salesforce member, the NetSuite customer is created or updated."
+      ],
+      "source": {
+        "quote": "We need new and updated members to create or update customers in NetSuite.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:01:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a paid renewal order is written to Salesforce, the system shall create a NetSuite sales order and invoice.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a paid renewal order in Salesforce, a NetSuite sales order and invoice exist."
+      ],
+      "source": {
+        "quote": "We need paid renewal orders to create NetSuite sales orders and invoices.",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:02:11",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry dues revenue, discounts and chapter allocations into NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Dues revenue, discounts and chapter allocations are posted in NetSuite with no manual keying."
+      ],
+      "source": {
+        "quote": "Finance needs dues revenue, discounts, and chapter allocations.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:02:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle peak-day renewal volume of around 1,400 paid renewal orders, or about 2,800 transactions once chapter add-ons and adjustments are counted.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A peak day in January to March is processed without backlog; the figure (1,400 or 2,800) is to be reconciled."
+      ],
+      "source": {
+        "quote": "We see around 1,400 paid renewal orders per day at peak.",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle the member base of about 18,000 Salesforce accounts, or about 24,000 if lapsed members who can renew online are counted.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All member accounts sync; the official count (18,000 or 24,000) is to be settled."
+      ],
+      "source": {
+        "quote": "We have about 18,000 member accounts in Salesforce.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:03:42",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for every financial posting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every NetSuite posting made by the integration has an audit record."
+      ],
+      "source": {
+        "quote": "We need an audit trail for every financial posting.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:04:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall make membership dues and chapter allocations traceable back to the Salesforce record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each dues or allocation posting in NetSuite references its Salesforce record."
+      ],
+      "source": {
+        "quote": "Membership dues and chapter allocations must be traceable back to the Salesforce record.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:04:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain sync logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Sync logs are retrievable for 7 years."
+      ],
+      "source": {
+        "quote": "Retain sync logs for seven years.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:04:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not send contractor salary or personal data to NetSuite, only vendor bill information.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a contractor record, only vendor bill information reaches NetSuite."
+      ],
+      "source": {
+        "quote": "we can’t send salary or personal data to NetSuite",
+        "speaker": "Pavel Duarte",
+        "timestamp": "00:04:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not pass card numbers to the integration layer or NetSuite; only the payment token and last four digits.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No full card number is present in the integration layer or NetSuite.",
+        "Only payment token and last four are carried."
+      ],
+      "source": {
+        "quote": "No card numbers should hit the integration layer or NetSuite.",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:05:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry three times and then place it in an exception queue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing record, 3 retries occur and then it is in the exception queue."
+      ],
+      "source": {
+        "quote": "Retry three times, then put it in an exception queue.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:06:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall send a daily summary of failures to the integration ops email list.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "One summary a day is sent to the integration ops email list."
+      ],
+      "source": {
+        "quote": "Send a daily summary to the integration ops email list.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:06:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall allow manual reprocessing of failed records without opening a ticket.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A user can reprocess a record from the exception queue with no ticket."
+      ],
+      "source": {
+        "quote": "We need manual reprocess without opening a ticket.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:06:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a reconciliation report by 7 a.m. showing Salesforce order total against NetSuite invoice total.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The report is available by 7 a.m. and shows both totals."
+      ],
+      "source": {
+        "quote": "Also a reconciliation report by 7 a.m. showing Salesforce order total versus NetSuite invoice total.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:06:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the reconciliation variance is over $100, the system shall alert finance.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a variance above $100, finance receives an alert."
+      ],
+      "source": {
+        "quote": "If variance is over $100, alert finance.",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:06:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync renewal invoices every two hours on business days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "On a business day, a paid renewal order is invoiced in NetSuite within two hours."
+      ],
+      "source": {
+        "quote": "actually make it every two hours during business days for renewals",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:06:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily failed-records report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed-records report is produced each day."
+      ],
+      "source": {
+        "quote": "We need a daily failed-records report",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:07:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly membership revenue by chapter report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A revenue by chapter report is produced each week."
+      ],
+      "source": {
+        "quote": "a weekly membership revenue by chapter report",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:07:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a monthly reconciliation pack for the finance committee.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A reconciliation pack is produced each month."
+      ],
+      "source": {
+        "quote": "a monthly reconciliation pack for the finance committee",
+        "speaker": "Isabel Oyelaran",
+        "timestamp": "00:07:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-5",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall report contractor vendor records that fail to create, if contractor records are in phase one.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Depends on whether contractor records are in phase one."
+      ],
+      "source": {
+        "quote": "I only need a report of contractor vendor records that fail to create, if that ends up in phase one.",
+        "speaker": "Pavel Duarte",
+        "timestamp": "00:07:42",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Peak renewal season is January through March.",
+      "source": {
+        "quote": "Peak renewal season is January through March.",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Target go-live is March 15 per the integration lead; e-commerce wants February 20. Not decided.",
+      "source": {
+        "quote": "Target go-live is March 15, before the main renewal push.",
+        "speaker": "Tomasz Mbeki",
+        "timestamp": "00:08:19",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "compliance",
+      "statement": "The web store is in PCI scope, so card-related data is kept to a minimum.",
+      "source": {
+        "quote": "We’re in PCI scope for the web store, so keep it minimal.",
+        "speaker": "Nadia Osei",
+        "timestamp": "00:05:32",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Contractor and employee records are not in phase one until the HR question is answered.",
+      "risk_if_wrong": "HR data rules would need design work if they are in scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which peak-day figure is right for sizing: 1,400 paid renewal orders or 2,800 renewal transactions?",
+      "why_it_matters": "Two speakers gave different figures.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which member count is official: 18,000 accounts or 24,000 including lapsed members?",
+      "why_it_matters": "The customer has not settled it.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "Is go-live February 20 or March 15?",
+      "why_it_matters": "Two dates were stated and no decision was made.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-4",
+      "question": "Are contractor and employee records in Salesforce in scope for phase one?",
+      "why_it_matters": "It decides the HR data rules and the contractor report.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-5",
+      "question": "How will the integration authenticate to Salesforce and NetSuite?",
+      "why_it_matters": "Authentication was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-6",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "What measurable result defines success, for example a cut in the 40 hours of manual keying?",
+      "why_it_matters": "No target was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Salesforce to NetSuite."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Members, orders, dues, discounts and allocations named; contractor scope open."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Peak and member counts given but disputed."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Every two hours on business days; reconciliation by 7 a.m."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Three retries, exception queue, daily summary, manual reprocess, variance alert."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5"
+      ],
+      "note": "Audit trail, traceability, seven-year logs, PCI and HR data limits."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Two go-live dates stated."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Peak-day volume: e-commerce says about 1,400 paid renewal orders, finance says closer to 2,800 renewal transactions.",
+      "sources": [
+        {
+          "quote": "We see around 1,400 paid renewal orders per day at peak.",
+          "speaker": "Nadia Osei",
+          "timestamp": "00:03:05",
+          "call_number": 1
+        },
+        {
+          "quote": "finance sees closer to 2,800 renewal transactions on peak days once you include chapter add-ons and adjustments",
+          "speaker": "Isabel Oyelaran",
+          "timestamp": "00:03:23",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Member count: about 18,000 Salesforce accounts versus about 24,000 active e-commerce members.",
+      "sources": [
+        {
+          "quote": "We have about 18,000 member accounts in Salesforce.",
+          "speaker": "Tomasz Mbeki",
+          "timestamp": "00:03:42",
+          "call_number": 1
+        },
+        {
+          "quote": "Active e-commerce members are closer to 24,000 because we include lapsed members who can renew online.",
+          "speaker": "Nadia Osei",
+          "timestamp": "00:04:00",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Invoice sync frequency changed from daily at 6 a.m. to every two hours on business days (final position).",
+      "sources": [
+        {
+          "quote": "I initially thought daily invoice sync at 6 a.m. was enough",
+          "speaker": "Nadia Osei",
+          "timestamp": "00:06:46",
+          "call_number": 1
+        },
+        {
+          "quote": "actually make it every two hours during business days for renewals",
+          "speaker": "Nadia Osei",
+          "timestamp": "00:06:46",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Go-live date: March 15 versus February 20.",
+      "sources": [
+        {
+          "quote": "Target go-live is March 15, before the main renewal push.",
+          "speaker": "Tomasz Mbeki",
+          "timestamp": "00:08:19",
+          "call_number": 1
+        },
+        {
+          "quote": "Wait, I thought we agreed February 20 so we’re ready for the early renewal campaign.",
+          "speaker": "Nadia Osei",
+          "timestamp": "00:08:37",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

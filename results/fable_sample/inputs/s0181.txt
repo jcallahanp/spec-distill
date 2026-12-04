@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Grevatt Dining Co. (fictional event venues). Date: 2026-06-07. Call 1.
+# Participants: Jonah Tanaka (CIO, Grevatt Dining Co.), Felix Mbeki (Compliance Officer, Grevatt Dining Co.), Maren Varga (Solutions Engineer, vendor)
+
+[00:00:10] Maren Varga: Hi Jonah, hi Felix. Thanks for making time. I know Sunday afternoons can be a little hectic for venue teams, so I’ll keep us focused.
+[00:00:27] Jonah Tanaka: No problem. We just wrapped a wedding tasting, so this is actually the quiet part of the day.
+[00:00:41] Felix Mbeki: I’m joining from the compliance side, so I may jump in if I hear something that affects audit or retention.
+[00:00:58] Maren Varga: Perfect. My goal today is to understand the ServiceNow to Jira flow, the users involved, security constraints, service expectations, and your target timeline. Then I’ll send a draft integration outline.
+[00:01:17] Jonah Tanaka: Good. Short version: our event operations team logs incidents and service requests in ServiceNow, but the kitchen, AV, and venue engineering teams live in Jira.
+[00:01:35] Maren Varga: Got it. So ServiceNow is the source and Jira is the target. What kind of records need to move?
+[00:01:58] Jonah Tanaka: Mostly incidents and some service requests. Things like a chafing dish warmer failing, AV panel not switching, or a venue room setup change. We’d push a Jira issue when it reaches the right assignment group.
+[00:02:14] Felix Mbeki: Sorry, Jonah, can I add one thing? We also need the audit trail to show who approved any sensitive event changes, not just the ticket status.
+[00:02:31] Maren Varga: That’s helpful. When you say sensitive event changes, is that tied to client data, financial approvals, or both?
+[00:02:52] Jonah Tanaka: Both, sometimes. But for volume, let’s keep it simple. We’re probably around 1,600 to 1,800 incidents a month across the venues.
+[00:03:18] Felix Mbeki: I have to push back on that. Last quarter’s compliance reporting showed closer to 3,600 open and closed service records per month once you include the catering and temporary-event queues. I don’t know where 1,800 is coming from.
+[00:03:39] Maren Varga: Okay, I’m hearing two different volume baselines, so I’ll capture both for now and we can reconcile against a report export later.
+[00:03:58] Jonah Tanaka: Fine. I’ll pull the ServiceNow report. But yes, it could be higher than my gut number.
+[00:04:19] Maren Varga: What about the systems themselves? Which ServiceNow modules and which Jira setup are in scope?
+[00:04:44] Jonah Tanaka: ServiceNow ITSM, mainly incident and request. Jira Cloud, with separate projects for AV, kitchen operations, and venue facilities. We use SAML SSO for both.
+[00:05:03] Felix Mbeki: And from a security standpoint, we need role-based access, audit logs for every sync, and no attachment movement unless it’s explicitly approved.
+[00:05:24] Maren Varga: Understood. On retention, what do you need the integration logs and copied records to follow?
+[00:05:45] Jonah Tanaka: Seven years feels right for us. That matches our internal event records policy.
+[00:06:03] Felix Mbeki: I’d say ten years for anything tied to compliance incidents. Seven is not enough for the audit window I’m accountable for.
+[00:06:21] Maren Varga: Noted. I’ll keep both requirements visible rather than guessing. What about the user workflow after a Jira issue is created?
+[00:06:44] Jonah Tanaka: The Jira assignee should get the issue with a link back to ServiceNow. Status changes in Jira need to reflect back into ServiceNow, but comments probably stay in Jira only.
+[00:07:02] Felix Mbeki: Comments may need to be retained in ServiceNow for audit, at least for restricted incidents. I’d want that reviewed.
+[00:07:23] Maren Varga: Okay. And what latency are you expecting between a ServiceNow update and the Jira issue?
+[00:07:44] Jonah Tanaka: Near real-time would be nice, but honestly within fifteen minutes is fine for most of this.
+[00:08:02] Felix Mbeki: No, for priority-one incidents compliance expects under two minutes, and five minutes for everything else. Fifteen is too loose.
+[00:08:22] Maren Varga: I’m noting the two latency targets. What availability or SLA should the integration itself meet?
+[00:08:45] Jonah Tanaka: I’d say 99.5% during business hours, with retries if Jira is unavailable.
+[00:09:10] Felix Mbeki: For audit-critical flows I need 99.9%, twenty-four seven, with alerting and a monthly exception report. That’s a different bar from business-hours support.
+[00:09:31] Maren Varga: Understood. I’ll treat those as open SLA questions. On timeline, what are you aiming for?
+[00:09:55] Jonah Tanaka: I’d like a pilot by September 15, then full rollout by mid-October.
+[00:10:16] Felix Mbeki: September is not realistic if validation and retention review are in scope. I’d target November 1 for go-live. We should not promise September.
+[00:10:39] Maren Varga: Okay, I’ll capture both timeline views and we can align on a phased plan. Next step from me is a draft architecture and a list of field mappings, then we’ll book a follow-up with your ServiceNow and Jira admins.

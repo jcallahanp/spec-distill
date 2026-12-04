@@ -1,0 +1,683 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Quillfield Fabrication",
+    "date": "2026-05-15",
+    "participants": [
+      {
+        "name": "Yuki Varga",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Abernathy",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Tomasz Okafor",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Quillfield Fabrication runs its B2B portal on Adobe Commerce, ERP on SAP Business One and order status SMS on Twilio, with a lot of manual CSV between them. They want orders, invoices, customers and inventory integrated under SOX and PCI controls with all data in the US. Go-live is targeted for September 30, before fiscal audit testing.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Adobe Commerce (B2B portal), SAP Business One (ERP) and Twilio (order status SMS).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Orders flow between Adobe Commerce and SAP B1.",
+        "Order status SMS is sent through Twilio."
+      ],
+      "source": {
+        "quote": "Adobe Commerce is our B2B portal, SAP B1 is ERP, Twilio sends order status SMS.",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:00:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail and segregation of duties for order-to-cash changes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every order-to-cash change has an audit trail entry.",
+        "Segregation of duties is enforced on those changes."
+      ],
+      "source": {
+        "quote": "order-to-cash changes need audit trail and segregation of duties",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not write card data to SAP B1.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No card data field exists in SAP B1 records written by the integration."
+      ],
+      "source": {
+        "quote": "no card data should land in SAP B1",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep all data in the US.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All data is stored and processed in the US."
+      ],
+      "source": {
+        "quote": "Also all data stays US.",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,300 orders a month with a peak of about 160 a day in Q4.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 160 orders is processed."
+      ],
+      "source": {
+        "quote": "about 2,300 orders a month, peak maybe 160 a day in Q4",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle 4,800 active SKUs and 12,000 customer ship-to records across five plants.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "4,800 SKUs and 12,000 ship-to records are synced."
+      ],
+      "source": {
+        "quote": "4,800 active SKUs, 12,000 customer ship-to records",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync customer master, orders, invoices and inventory by warehouse.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the four data objects is synced."
+      ],
+      "source": {
+        "quote": "Data is customer master, orders, invoices, inventory by warehouse.",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall match customers by account number and email, and items by SKU plus revision.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A customer is matched on account number and email.",
+        "An item is matched on SKU plus revision."
+      ],
+      "source": {
+        "quote": "by account number and email; and item by SKU plus revision",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall respect the Quillfield Fabrication Standard (QFS) for item naming.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Item names written by the integration follow QFS."
+      ],
+      "source": {
+        "quote": "QFS is our Quillfield Fabrication Standard for item naming, so that matters.",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years and support quarterly access reviews.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit logs are kept 7 years.",
+        "Access lists can be reviewed each quarter."
+      ],
+      "source": {
+        "quote": "audit logs retained seven years, access reviews quarterly",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not bypass SAP approvals.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No record is posted in SAP without its required SAP approval."
+      ],
+      "source": {
+        "quote": "The integration can't bypass SAP approvals.",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-6",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not implement GDPR or EU data residency controls, as no EU customer data is in scope.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No EU customer data is processed."
+      ],
+      "source": {
+        "quote": "we are not doing GDPR or EU data residency; no EU customer data in scope",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-7",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not carry card numbers in the integration.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No card number passes through the integration."
+      ],
+      "source": {
+        "quote": "And no card numbers in the integration, hard no.",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use SAML SSO for admin access, OAuth client credentials or API keys in a vault for system calls, IP allowlisting, TLS and field-level encryption for sensitive values.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Vendor proposal; the customer wants the exact flow before agreeing."
+      ],
+      "source": {
+        "quote": "we'd use SAML SSO for admin access, OAuth client credentials or API keys in a vault for system calls, IP allowlisting, TLS, and field-level encryption for sensitive values",
+        "speaker": "Tomasz Okafor",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall provide central secrets rotation and alerting.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Not committed until the customer's security review."
+      ],
+      "source": {
+        "quote": "I don't want to commit to another secrets tool until security review.",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall include inventory sync in the first release.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Inventory by warehouse is synced at go-live, not in a later phase."
+      ],
+      "source": {
+        "quote": "inventory has to be in the first release, or finance can't reconcile",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync order status and invoice posting in real time.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An order status change or invoice posting is synced in real time, not in a batch."
+      ],
+      "source": {
+        "quote": "Real-time for order status and invoice posting",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall sync inventory in batch about every 15 minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Inventory is refreshed every 15 minutes; interval at peak to be confirmed."
+      ],
+      "source": {
+        "quote": "batch for inventory maybe every 15 minutes",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an order is edited or cancelled, the system shall sync the change.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An order edit or cancellation appears in the other system."
+      ],
+      "source": {
+        "quote": "order edits and cancellations need to sync",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall take credit holds from SAP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A credit hold set in SAP is reflected for the order."
+      ],
+      "source": {
+        "quote": "credit holds come from SAP",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a message fails, the system shall place it in an error queue that supports replay.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed message is in the error queue.",
+        "It can be replayed from the queue."
+      ],
+      "source": {
+        "quote": "We need error queue with replay",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall create no duplicate customers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No two customer records share the same email and account number."
+      ],
+      "source": {
+        "quote": "we need no duplicate customers—email and account number matching",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:03:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not send marketing SMS through Twilio; only transactional order status.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Only order status messages are sent through Twilio."
+      ],
+      "source": {
+        "quote": "Twilio is only for transactional order status—no marketing SMS, that's out of scope",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-8",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall record who, what and when for every sync.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each sync log entry has actor, action and timestamp."
+      ],
+      "source": {
+        "quote": "every sync needs who/what/when",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall make failed records available for review.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every failed record can be reviewed."
+      ],
+      "source": {
+        "quote": "failed records need review",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-9",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall leave tokenized payments in Adobe Commerce and send SAP order totals only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "SAP receives order totals and no payment token."
+      ],
+      "source": {
+        "quote": "tokenized payments stay in Adobe Commerce; SAP gets order totals only",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:03:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall create credit-hold tasks in SAP and notify finance through the vendor's workflow builder.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Not in phase one unless easy."
+      ],
+      "source": {
+        "quote": "could be nice, but not in phase one unless easy",
+        "speaker": "Yuki Varga",
+        "timestamp": "00:04:28",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "The customer is SOX-scoped.",
+      "source": {
+        "quote": "We're SOX-scoped, so order-to-cash changes need audit trail and segregation of duties.",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "PCI DSS applies because Adobe Commerce handles card payments.",
+      "source": {
+        "quote": "Adobe Commerce handles card payments, so PCI DSS applies",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "About $60k in year one including implementation, plus 15% support after.",
+      "source": {
+        "quote": "we have about $60k year one including implementation, plus 15% support after",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Target go-live September 30, before fiscal audit testing.",
+      "source": {
+        "quote": "Target go-live September 30, before fiscal audit testing.",
+        "speaker": "Chloe Abernathy",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Existing controls stay in place: MFA for Adobe Commerce admins, SSO for SAP B1 through the identity provider, Twilio keys in a vault.",
+      "risk_if_wrong": "Security design would need to change if these differ."
+    },
+    {
+      "id": "A-2",
+      "statement": "Orders flow from Adobe Commerce to SAP B1, and invoices, inventory and credit holds from SAP B1 to Adobe Commerce.",
+      "risk_if_wrong": "Mappings and system of record would be wrong."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the exact authentication flow for each system, and is the vendor's secrets rotation accepted after security review?",
+      "why_it_matters": "The customer wants the exact flow before agreeing.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-2",
+      "question": "Is a 15-minute inventory batch acceptable at peak?",
+      "why_it_matters": "The customer hesitated about peak.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "What measurable result defines success at go-live?",
+      "why_it_matters": "Not stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-4",
+      "question": "How many plants and warehouses are in scope, and which system is master for customers and items?",
+      "why_it_matters": "Plant count was corrected mid-call and system of record was not stated.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Adobe Commerce, SAP Business One, Twilio."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7"
+      ],
+      "note": "Objects, matching keys, edits, cancellations, credit holds."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Orders, peak, SKUs, ship-to records."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Real time for order status and invoices; inventory interval not firm."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Vendor proposal not confirmed; current controls described."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Error queue with replay; failed records reviewed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5",
+        "R-CMP-6",
+        "R-CMP-7",
+        "R-CMP-8",
+        "R-CMP-9"
+      ],
+      "note": "SOX, PCI, US-only data, seven-year logs, quarterly access reviews."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "About $60k year one plus 15% support."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Go-live September 30."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Number of plants: six, then corrected to five (final position).",
+      "sources": [
+        {
+          "quote": "12,000 customer ship-to records, six plants?",
+          "speaker": "Yuki Varga",
+          "timestamp": "00:01:16",
+          "call_number": 1
+        },
+        {
+          "quote": "No, five plants.",
+          "speaker": "Yuki Varga",
+          "timestamp": "00:01:16",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

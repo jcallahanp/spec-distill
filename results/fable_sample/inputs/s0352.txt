@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Outfitters (fictional outdoor gear retail). Date: 2026-07-09. Call 1.
+# Participants: Ingrid Mbeki (Operations Manager, Embervale Outfitters), Femi Lindgren (Director of IT, Embervale Outfitters), Omar Ruiz (Solutions Architect, vendor)
+
+[00:00:13] Omar Ruiz: Hi Ingrid, Femi, thanks for making time. I’m Omar from the integration platform team—before we dive in, I’d like to spend maybe thirty minutes on the current Workday-to-ADP flow, the legacy SQL Server piece, and what a good outcome looks like.
+[00:00:21] Ingrid Mbeki: Morning, Omar. Yeah, we’re still waking up a little—retail week. Thanks for setting this up.
+[00:00:26] Femi Lindgren: Sorry, I was on another call. Femi, IT director. I’ll jump in when we get to the technical bits.
+[00:00:35] Omar Ruiz: No problem. So how are you handling employee changes from Workday into ADP today?
+[00:00:47] Ingrid Mbeki: Right now it’s mostly a manual export. Workday produces a file, somebody in ops does some cleanup in a spreadsheet, and then we key or upload into ADP. It’s, um, not great.
+[00:00:59] Femi Lindgren: And we have a legacy SQL Server database in the middle that holds old employee IDs and cost center mappings. It was supposed to be retired two years ago, but payroll still depends on it.
+[00:01:12] Omar Ruiz: Okay. So the scope is new hires, terminations, and changes like address, tax, bank details?
+[00:01:24] Ingrid Mbeki: New hires, terms, address changes, cost center, pay rate changes. Weekly volume is usually 150 to 250 records, maybe higher during seasonal ramp.
+[00:01:38] Femi Lindgren: Actually for the spring seasonal hiring we saw closer to 450 changes in a week. We should plan for spikes.
+[00:01:52] Omar Ruiz: Got it. And what’s the employee population we’re talking about?
+[00:02:04] Ingrid Mbeki: About 1,400 active employees. Seasonal folks are mostly handled by store managers and then ADP.
+[00:02:19] Femi Lindgren: Hold on—ADP has about 2,100 active records because it includes seasonal and some leave-of-absence people. Workday only has 1,400 right now, so the counts don’t match.
+[00:02:33] Omar Ruiz: Okay, that’s important. So is the integration supposed to reconcile to Workday as the source of truth, or to ADP’s population?
+[00:02:47] Ingrid Mbeki: Workday is the source for HR data. ADP is payroll. But we know there are exceptions for seasonal.
+[00:03:01] Femi Lindgren: We’ll have to revisit the exact number—there’s a reconciliation gap we’ve been chasing. I don’t want to lock it down on this call.
+[00:03:14] Omar Ruiz: Understood. Let’s talk authentication. How would you expect the platform to connect to Workday and ADP?
+[00:03:29] Femi Lindgren: Workday side, we use SAML SSO for users, but for the integration we’d want a dedicated integration user and probably OAuth or certificate-based auth. ADP wants mTLS with their API and an IP allowlist. We also need MFA on any admin access.
+[00:03:43] Ingrid Mbeki: And compliance needs an audit trail. Every change to employee data, who approved it, when it moved to payroll—we need to show that for audits.
+[00:03:57] Omar Ruiz: Makes sense. What about error handling when a record fails—say an invalid employee ID or missing tax setup?
+[00:04:12] Ingrid Mbeki: We cannot have silent failures. If a record fails, ops needs an alert and a way to see the payload, but payroll shouldn’t process a partial batch.
+[00:04:27] Femi Lindgren: Retry three times over fifteen minutes, then put it in a dead-letter queue and notify a shared mailbox. We’d rather stop and fix than send bad data.
+[00:04:41] Omar Ruiz: Good. What does success look like for the first payroll cycle?
+[00:04:53] Ingrid Mbeki: First clean payroll with no manual rekeying. Error rate under 0.5 percent, and a reconciliation report that ties Workday changes to ADP results.
+[00:05:07] Femi Lindgren: And I’d add—no custom code in ADP. If we need transformations, they live in the integration layer or the SQL Server mapping tables.
+[00:05:19] Omar Ruiz: Okay. Timeline—what dates are you working toward?
+[00:05:34] Ingrid Mbeki: We’d like UAT by September 15 and go-live October 1, before the holiday hiring push.
+[00:05:49] Femi Lindgren: I can’t commit to October 1. Realistically November 2—we still have the ADP API sandbox and the SQL mapping cleanup.
+[00:06:04] Ingrid Mbeki: But the payroll vendor cutoff is—sorry, Femi—if we miss October, we’re doing holiday season manually again.
+[00:06:18] Omar Ruiz: Let’s capture both dates and come back to it. What’s the legacy SQL Server doing in the flow, exactly?
+[00:06:33] Femi Lindgren: It maps old employee IDs to Workday IDs, plus cost center and pay group translations. We’d need it for history and exceptions, not as a system of record.
+[00:06:47] Ingrid Mbeki: And reporting—we need a weekly exception report and a monthly audit report, not just logs.
+[00:07:02] Omar Ruiz: Great. Next steps: I’ll send a questionnaire, you’ll get me the exact headcount and the timeline decision, and we’ll set up a technical session with your ADP and Workday admins. Thanks both.

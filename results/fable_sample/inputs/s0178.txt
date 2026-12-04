@@ -1,0 +1,17 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Pellbrook Transit Authority (fictional transit authority). Date: 2026-07-11. Call 1.
+# Participants: Marcus Novak (Director of IT, Pellbrook Transit Authority), Ken Nair (CIO, Pellbrook Transit Authority), Sam Petrov (Sales Engineer, vendor)
+
+[00:00:08] Sam Petrov: Morning, Marcus, Ken—thanks for making time. Can you hear me okay?
+[00:00:13] Marcus Novak: Yep, loud and clear. Sorry, traffic was brutal—took me 42 minutes instead of the usual 25. So—procurement side: Coupa's our requisition-to-PO front end, SAP S/4HANA is financial system of record. We need POs, receipts, invoices, supplier master changes. Volume—maybe 1,200 requisitions a month, around 2,800 PO line items, 2,100 invoices a month. Peak could hit 3,000 invoices.
+[00:00:27] Ken Nair: And it's already 84 degrees outside, so—yeah, we're all here. Anyway.
+[00:00:33] Sam Petrov: No worries. On latency for Coupa into SAP S/4HANA—and Microsoft Teams for notifications—do you have an SLA in mind, like near-real-time, 15 minutes, overnight batch? And we should cover error handling.
+[00:00:44] Marcus Novak: PO and receipt under five minutes, ideally. Invoices can be 15-minute windows. For errors—three retries max, then manual queue, audit logs. Don't retry validation failures, only transport or timeout. That's a hard requirement.
+[00:00:59] Ken Nair: And budget—$180,000 implementation this fiscal year, maybe $45,000 annual run rate. But that's not a blank check. Supplier bank details are the sensitive one—if that fails, no silent retry. Alert procurement and AP within five minutes. Sorry—quick tangent, my son's baseball team won 7–3 last night, so I'm running on donuts. But yes, those are hard requirements.
+[00:01:15] Sam Petrov: Got it. Our platform can do a dead-letter queue with automated retry and route exceptions to Teams as adaptive cards—so failed invoices get an owner and you can see the queue. Could that fit?
+[00:01:29] Marcus Novak: Maybe. Let's see how the demo looks. We already have Teams, but I don't know if we want that much noise. The queue and audit logs matter more. And—sorry, Ken, go ahead.
+[00:01:45] Ken Nair: No—I was just—if a supplier bank detail fails, that alert has to go to procurement and AP, not a general Teams channel. Within five minutes. That's non-negotiable.
+[00:02:02] Sam Petrov: Understood. So to confirm: 1,200 requisitions a month, 2,800 PO lines, 2,100 invoices, peak 3,000; PO and receipt under five minutes, invoices 15-minute windows; $180,000 implementation and $45,000 annual run rate. I'll send a rough architecture and SLA options, and we can walk through Teams alerting and the exception queue next call. Does Tuesday work?
+[00:02:14] Marcus Novak: Tuesday's okay. Ken?
+[00:02:20] Ken Nair: Tuesday, yes. Send the invite. Thanks, Sam.
+[00:02:27] Sam Petrov: Great, thanks both. Talk Tuesday.

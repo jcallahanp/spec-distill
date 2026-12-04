@@ -1,0 +1,592 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Quillfield Trading",
+    "date": "2026-08-28",
+    "participants": [
+      {
+        "name": "Zara Strand",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Kwame Yilmaz",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Kaur",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Quillfield Trading runs EDI 850 purchase orders and 856 ship notices through an on-prem translator and is moving to SAP S/4HANA Cloud; failed 850s go to a shared mailbox and are rekeyed by hand. They want automated order creation with retries, a searchable exception queue, alerting, OAuth and audit logging. First-year budget is capped at $110,000; the latency target for inbound 850s is disputed.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate the EDI translator (850 purchase orders and 856 ASNs) with SAP S/4HANA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 850 received by the translator, then a sales order exists in SAP S/4HANA; given a shipment confirmed in SAP, then an 856 is sent."
+      ],
+      "source": {
+        "quote": "We’ve been running EDI 850 purchase orders and 856 ASNs through a translator for years, and we’re moving to SAP S/4HANA.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:00:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an inbound 850 arrives from a trading partner, the system shall map it to an SAP sales order.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a valid 850, then a matching SAP sales order is created."
+      ],
+      "source": {
+        "quote": "Inbound 850s come from our trading partners into the EDI translator, then we map them to SAP sales orders.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:00:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When SAP confirms a shipment, the system shall send an outbound 856 to the trading partner.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a shipment confirmed in SAP, then an 856 is sent to the trading partner."
+      ],
+      "source": {
+        "quote": "Outbound 856s go the other way after SAP confirms shipment.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:00:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall stage the 856 ASN before the truck leaves for the clinical customers that need it.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a clinical customer that needs it, then the ASN is staged before the truck leaves."
+      ],
+      "source": {
+        "quote": "Some clinical customers need the ASN staged before the truck leaves, so timing on outbound matters too.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an 850 fails, the system shall place it in an exception queue with the raw EDI payload, the SAP error and a retry button.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed 850, then the exception queue entry shows the raw EDI payload and the SAP error and can be retried from the queue."
+      ],
+      "source": {
+        "quote": "I’d want a proper exception queue with the raw EDI payload, the SAP error, and a retry button.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:01:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a document fails, the system shall retry three times spread over fifteen minutes, then park it in the exception queue and send an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing document, then three retries are spread over fifteen minutes, not used up within two minutes, before it is parked and an alert is sent."
+      ],
+      "source": {
+        "quote": "I’d say three retries over fifteen minutes, then park it in the exception queue and alert both of us.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:02:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When one trading partner has more than five failures in an hour, the system shall send a separate alert.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given six failures for one trading partner within an hour, then a separate alert is sent."
+      ],
+      "source": {
+        "quote": "I’d also want a separate alert if the same trading partner has more than, say, five failures in an hour.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:02:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to SAP S/4HANA Cloud with OAuth client credentials, not basic auth.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the connection to SAP, then it uses OAuth client credentials and basic auth is not used."
+      ],
+      "source": {
+        "quote": "For SAP, we’re using S/4HANA Cloud, and our security team wants OAuth client credentials, not basic auth.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:02:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rotate secrets on a schedule of about every 90 days and keep audit logs of who changed what.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any secret, then it is rotated about every 90 days.",
+        "Given a change, then the audit log shows who changed what."
+      ],
+      "source": {
+        "quote": "Secrets need to rotate on a schedule—probably every 90 days—and we need audit logs of who changed what.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:02:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not store trading-partner SFTP credentials in plain text in a config file.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the stored SFTP credentials, then none is readable in plain text in a config file."
+      ],
+      "source": {
+        "quote": "I don’t want those sitting in plain text in a config file.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:03:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use IP allowlisting for the EDI translator connections.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a connection to the translator from an IP not on the allowlist, then it is refused."
+      ],
+      "source": {
+        "quote": "IP allowlisting for the translator, yes.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:03:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-5",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support mutual TLS for the top two clinical distributors.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Let’s put it as a nice-to-have, not a blocker.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:03:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an 850 is received, the system shall create the sales order in S/4HANA within fifteen minutes for standard orders; a five-minute target for clinical customers is unresolved.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a standard 850, then the SAP sales order exists within fifteen minutes of receipt (target to be confirmed)."
+      ],
+      "source": {
+        "quote": "For standard EDI orders, I’d say within fifteen minutes of receipt.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:04:08",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall send outbound 856s within fifteen minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a confirmed shipment, then the 856 is sent within fifteen minutes (target to be confirmed)."
+      ],
+      "source": {
+        "quote": "The fifteen-minute number was for 856 outbound, not inbound 850s.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:04:21",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall connect the on-prem translator to cloud SAP over a secure outbound connection, with no inbound ports into the distribution network.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the network path, then the translator opens an outbound connection to SAP and no inbound port into the distribution network is open."
+      ],
+      "source": {
+        "quote": "So we’ll need a secure outbound connection from the translator to SAP, probably through our DMZ.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall make the exception queue searchable by trading partner and document number.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a trading partner or a document number, then the matching failed documents are found in the exception queue."
+      ],
+      "source": {
+        "quote": "And for error handling, please make the exception queue searchable by trading partner and document number.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:06:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a document finally fails, the system shall alert a distribution ops group and, if the alert is not acknowledged within fifteen minutes, escalate to Zara and Kwame.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a final failure, then the distribution ops group is alerted; given no acknowledgement after fifteen minutes, then Zara and Kwame are alerted."
+      ],
+      "source": {
+        "quote": "A distribution ops group for the first-level alert, then escalate to Kwame and me after fifteen minutes if it’s not acknowledged.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:06:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-6",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall send one alert per failed document, only after the final failure, and none per retry.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a document that fails after three retries, then exactly one alert is sent."
+      ],
+      "source": {
+        "quote": "One alert per failed document, not one per retry.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:07:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-6",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall protect data with transport encryption and SAP authorization; field-level encryption is not required for now.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given data in transit, then it is encrypted in transport."
+      ],
+      "source": {
+        "quote": "Transport encryption plus SAP authorization is enough for now.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:07:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-7",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall record every payload access in the audit log.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user opening a payload, then the audit log shows that access."
+      ],
+      "source": {
+        "quote": "But the audit log needs to show every payload accessed.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:07:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-8",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict access to the raw payload by role.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without the payload role, when they try to open or download a raw EDI payload, then it is refused."
+      ],
+      "source": {
+        "quote": "And access to the raw payload should be role-based.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:07:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "First-year implementation and subscription has a ceiling of about $110,000; under $95,000 preferred.",
+      "source": {
+        "quote": "For the first year, including implementation and subscription, I have approval for about $110,000.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:05:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "The exception queue and audit logging are must-haves and take priority over nice-to-haves.",
+      "source": {
+        "quote": "The exception queue and audit logging are must-haves, so I’d rather protect those than add nice-to-haves.",
+        "speaker": "Kwame Yilmaz",
+        "timestamp": "00:05:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "technology",
+      "statement": "The EDI translator is on-prem in the distribution center; SAP is cloud.",
+      "source": {
+        "quote": "The translator is on-prem in our distribution center.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "technology",
+      "statement": "No inbound ports into the distribution network.",
+      "source": {
+        "quote": "No inbound ports into the distribution network.",
+        "speaker": "Zara Strand",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "856s carry no patient data, only product and shipment details.",
+      "risk_if_wrong": "Field-level encryption and health-data controls would be needed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many 850s and 856s are processed per day or month, and at peak?",
+      "why_it_matters": "Only last month's 40 failed 850s were mentioned; sizing needs totals.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Is the inbound 850 target fifteen minutes or under five minutes, and does five minutes apply only to clinical customers?",
+      "why_it_matters": "Zara and Kwame disagreed and left it open for the technical deep dive.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "Do any regulations or retention periods apply to the audit logs and EDI payloads?",
+      "why_it_matters": "Audit logging is required but no regulation or retention was named.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "What are the target dates for pilot and go-live?",
+      "why_it_matters": "No timeline was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable outcome defines success?",
+      "why_it_matters": "Not discussed beyond a demo.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "EDI translator (on-prem) and SAP S/4HANA Cloud."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Inbound 850 to sales order; outbound 856 after shipment."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Only about 40 failed 850s last month; no totals."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "850 target disputed (fifteen versus under five minutes); 856 fifteen minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4",
+        "R-SEC-5",
+        "R-SEC-6",
+        "R-SEC-7",
+        "R-SEC-8"
+      ],
+      "note": "OAuth client credentials, 90-day rotation, vaulted credentials, IP allowlisting, role-based payload access."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5",
+        "R-ERR-6"
+      ],
+      "note": "Three retries over fifteen minutes, exception queue, alerts and escalation."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Audit logs required; no regulation or retention named."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$110,000 ceiling, under $95,000 preferred."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Latency for inbound 850s: Zara says within fifteen minutes; Kwame says under five minutes and that fifteen was for outbound 856s. Left unresolved.",
+      "sources": [
+        {
+          "quote": "For standard EDI orders, I’d say within fifteen minutes of receipt.",
+          "speaker": "Zara Strand",
+          "timestamp": "00:04:08",
+          "call_number": 1
+        },
+        {
+          "quote": "For 850s we agreed under five minutes, because the clinical customers expect near-real-time order confirmation.",
+          "speaker": "Kwame Yilmaz",
+          "timestamp": "00:04:21",
+          "call_number": 1
+        },
+        {
+          "quote": "I still think fifteen is realistic for standard orders.",
+          "speaker": "Zara Strand",
+          "timestamp": "00:04:53",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Alert recipients changed from Zara and Kwame directly to a distribution ops group first, escalating to them after fifteen minutes; the later position is used.",
+      "sources": [
+        {
+          "quote": "I’d say three retries over fifteen minutes, then park it in the exception queue and alert both of us.",
+          "speaker": "Zara Strand",
+          "timestamp": "00:02:14",
+          "call_number": 1
+        },
+        {
+          "quote": "A distribution ops group for the first-level alert, then escalate to Kwame and me after fifteen minutes if it’s not acknowledged.",
+          "speaker": "Zara Strand",
+          "timestamp": "00:06:59",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

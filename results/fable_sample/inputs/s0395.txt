@@ -1,0 +1,20 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ostlund Supply (fictional food service supply). Date: 2026-05-27. Call 1.
+# Participants: Elena Strand (Supply Chain Manager, Ostlund Supply), Chloe Ferreira (Solutions Engineer, vendor)
+
+[00:00:10] Chloe Ferreira: Hi Elena, thanks for making time. Chloe from the integration platform team. How's your week going?
+[00:00:23] Elena Strand: Pretty hectic—food service supply never slows down. We're trying to get EDI orders cleaner into SAP before peak season.
+[00:00:35] Chloe Ferreira: Makes sense. So today is discovery: current EDI 850 and 856 flows with trading partners into SAP S/4HANA, right? Can you walk me through the systems as they stand?
+[00:00:49] Elena Strand: Yes. Our EDI provider handles 850 purchase orders and 856 ASNs from trading partners. Right now most 850s land in a legacy order tool and we key some into SAP S/4HANA. It's messy.
+[00:01:05] Chloe Ferreira: Got it. And is SAP S/4HANA cloud or on-prem? Any middleware today?
+[00:01:18] Elena Strand: S/4HANA private cloud. We have an older middleware layer, but it's mostly file drops and some manual checks. Sorry—one quick interruption—we do not want to boil the ocean.
+[00:01:35] Chloe Ferreira: No problem. What would phase one look like?
+[00:01:47] Elena Strand: Phase one is inbound 850s from our top 20 trading partners into SAP sales orders. Phase two would add outbound 856 ASNs and maybe more partners.
+[00:02:05] Chloe Ferreira: That helps. On volume, what are we talking for phase one—orders or EDI messages?
+[00:02:18] Elena Strand: It's a few thousand a month, maybe closer to ten thousand at peak. I don't have the exact split between 850 and 856 in front of me.
+[00:02:34] Chloe Ferreira: Fine. For latency, how close to real time do the 850s need to hit SAP?
+[00:02:48] Elena Strand: Pretty fast—ideally within a few minutes. Our planners want to see orders before the next cut, not overnight batches.
+[00:03:05] Chloe Ferreira: Understood. And because we're touching order data, what security or audit requirements should we design for?
+[00:03:19] Elena Strand: SOX is the big one. We need audit trail for every EDI-to-SAP order change, role-based access, and no shared service accounts. The EDI partner IDs and credentials have to be tied to named integration users.
+[00:03:38] Chloe Ferreira: Good to know. On data, I'd want to map partner item numbers to SAP material masters, plus sold-to and ship-to. Do you have a mapping source?
+[00:03:55] Elena Strand: We have spreadsheets for the top partners, but they're not consistent. Next step, send over your mapping template and we'll line up the right folks for a deeper session.

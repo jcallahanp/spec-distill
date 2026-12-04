@@ -1,0 +1,44 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Hollisford Logistics (fictional freight brokerage). Date: 2026-02-18. Call 1.
+# Participants: Marcus Nair (Supply Chain Manager, Hollisford Logistics), Sam Castillo (Operations Manager, Hollisford Logistics), Dev Quinlan (Solutions Architect, vendor)
+
+[00:00:07] Dev Quinlan: Thanks for joining, Marcus and Sam. I want to use this call to understand your Coupa to SAP S/4HANA integration needs, covering workflow, volume, timeline, compliance, reporting, security, and budget, so we can shape a realistic implementation plan.
+[00:00:21] Marcus Nair: Glad to be here. Hollisford Logistics is a freight brokerage, and today procurement runs in Coupa while finance runs in SAP S/4HANA. We currently move purchase order and invoice data with manual spreadsheet exports twice a day.
+[00:00:37] Sam Castillo: The operations pain is real. Three coordinators key approved purchase orders into SAP, and finance reconciles invoices by hand, so we see duplicate entries and accrual timing problems almost every week.
+[00:00:55] Dev Quinlan: Which objects are in scope, and which system should be the source of truth for each object?
+[00:01:12] Marcus Nair: The primary flow is Coupa to SAP. We need approved requisitions, purchase orders, receipts, and matched invoices sent from Coupa into SAP. Supplier master is mostly maintained in SAP, so I would treat that as a separate workstream for now.
+[00:01:30] Sam Castillo: In Coupa, an operations coordinator creates a requisition for carrier linehaul or accessorial services, procurement approves it, and Coupa issues the purchase order. The integration should send the approved PO to SAP so commitments and accruals are visible, then send receipts and matched invoices to SAP for AP posting.
+[00:01:50] Dev Quinlan: What monthly and peak volumes should we design for?
+[00:02:08] Marcus Nair: I do not have exact counts in front of me, but it is a few thousand purchase orders a month, maybe three to five thousand, and invoices are somewhere in the eight to ten thousand range. The counts move with produce season, so we need headroom.
+[00:02:27] Dev Quinlan: What does peak look like, and how many line items per document?
+[00:02:47] Sam Castillo: Peak is March through June. On a heavy day we see about 250 purchase orders and 600 invoices, and a purchase order usually has one to twelve line items, with some accessorial-heavy orders reaching twenty lines.
+[00:03:06] Dev Quinlan: What is your target timeline?
+[00:03:28] Marcus Nair: We want phase one live by June 1, before the worst of peak. That means Coupa purchase orders, receipts, and invoices flowing into SAP S/4HANA with audit-ready approvals.
+[00:03:46] Dev Quinlan: What compliance requirements should the integration satisfy?
+[00:04:07] Sam Castillo: We are subject to SOX controls, so every approval, change, and posting needs an audit trail. We need approval evidence retained for seven years, segregation of duties preserved, and no silent edits to posted documents.
+[00:04:29] Dev Quinlan: I would suggest field-level audit logging, reconciliation reports, and controlled reprocessing so every failed message is traceable. Would that align with your control environment?
+[00:04:48] Marcus Nair: Yes, and the logs need to be immutable from the business user's perspective. Our auditors will ask who approved a PO, when it crossed into SAP, and whether the SAP document matches the Coupa record.
+[00:05:08] Dev Quinlan: What reporting do finance and operations need from the integrated data?
+[00:05:30] Sam Castillo: We need daily accrual reporting by 7:00 a.m., purchase order status by carrier and lane, and a weekly spend view by cost center and carrier. We also need an exception report showing Coupa documents that failed to post to SAP.
+[00:05:49] Dev Quinlan: What are your authentication and security requirements?
+[00:06:11] Marcus Nair: We require SAML SSO through our corporate identity provider, MFA for administrators, role-based access with least privilege, and an IP allowlist for production. Certificates need to rotate every ninety days, and production access must be logged.
+[00:06:30] Dev Quinlan: Who are the users, and what workflow should they see when something fails?
+[00:06:51] Sam Castillo: We have about twenty-five procurement users, eight operations coordinators, and three finance approvers. If a message fails, a business user should see the error queue, correct the data, and retry without opening a ticket with a developer.
+[00:07:11] Dev Quinlan: What budget range has been approved for phase one?
+[00:07:33] Marcus Nair: We have one hundred forty thousand dollars approved for phase one implementation and thirty thousand dollars annual for platform and support. I need the design to stay within that envelope, excluding internal staff time.
+[00:07:53] Dev Quinlan: How should we handle duplicates, out-of-order messages, and exceptions?
+[00:08:14] Sam Castillo: The integration needs idempotency by Coupa document number, retry logic with exponential backoff, and an alert if a document sits failed for more than fifteen minutes. Finance wants a manual release step for blocked invoices.
+[00:08:35] Dev Quinlan: Our platform can provide a monitored error queue, retry policies, and reference dashboards. We would also map Coupa status values to SAP document statuses so operations sees one consistent state.
+[00:08:56] Marcus Nair: That consistency matters. Today a PO can look approved in Coupa but not exist in SAP, and our coordinators discover it only when a carrier calls about payment.
+[00:09:17] Dev Quinlan: Should invoices post immediately in SAP, or should they be parked for finance review?
+[00:09:38] Sam Castillo: Please park them as blocked in SAP and let finance release them after the three-way match check. That gives AP a clear control point and keeps the approval evidence tied to the Coupa invoice.
+[00:10:02] Marcus Nair: Before we go further, I need to correct the June 1 date I mentioned earlier. Our compliance review will not finish until June 12, so the realistic phase one go-live is July 15, not June 1.
+[00:10:24] Dev Quinlan: Understood, July 15 is workable. I would plan design in April, build and unit test in May, UAT in June, and a controlled cutover by July 15, with a read-only reconciliation window during the first week.
+[00:10:44] Sam Castillo: That sequencing works for operations, but we need the error queue and invoice parking behavior included in UAT, not added after go-live. Finance will not sign off without those controls.
+[00:11:05] Dev Quinlan: Agreed. For security review, we should document SAML attributes, role mapping, certificate rotation, and production IP allowlisting. Who owns the security questionnaire on your side?
+[00:11:26] Marcus Nair: Our security team owns it, and they will want the questionnaire back within ten business days. The board already approved the one hundred forty thousand dollar phase one budget, so we are not asking for new funding.
+[00:11:47] Dev Quinlan: What sample data can you provide for a mapping workshop?
+[00:12:08] Sam Castillo: We can provide anonymized Coupa export files for purchase orders, receipts, and invoices by February 20, plus our SAP chart of accounts and cost center list. We should also include a few failed invoice examples.
+[00:12:30] Dev Quinlan: I will send a workshop invite for February 25, a draft integration plan by March 6, and a security questionnaire package. Does that give your teams enough time?
+[00:12:51] Marcus Nair: Yes, that works. Please include the July 15 go-live assumption, the seventy-two-hour cutover window, and the daily accrual report in the draft plan.
+[00:13:15] Dev Quinlan: I will do that. Next steps are the mapping workshop on February 25, sample files by February 20, security questionnaire returned within ten business days, and a draft plan by March 6. Thanks, Marcus and Sam, this was a useful discovery call.

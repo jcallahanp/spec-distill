@@ -1,0 +1,27 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kestrelline Machine Works (fictional auto parts manufacturer). Date: 2026-10-09. Call 1.
+# Participants: Anika Petrov (Clinical Systems Analyst, Kestrelline Machine Works), Marcus Whitfield (Director of IT, Kestrelline Machine Works), Beatriz Achebe (Registrar, Kestrelline Machine Works), Grace Kowalski (Solutions Engineer, vendor)
+
+[00:00:15] Grace Kowalski: Thanks for making time, everyone. Before we dive in—how's the weather out at Kestrelline? I saw 52 and rainy on my drive.
+[00:00:24] Marcus Whitfield: It's 64 and overcast at the plant. My commute was about 38 minutes, so not bad. Did you catch the Riverton game? 24-17, wild finish.
+[00:00:35] Grace Kowalski: I missed it, but that sounds like a good one. Okay—today I want to understand the current Salesforce-to-NetSuite flow and where Teams fits. Can you walk me through quote to order today?
+[00:00:53] Anika Petrov: Sure. Sales creates the opportunity and quote in Salesforce, including customer account, ship-to, part number, quantity, and requested date. Then order entry manually rekeys it into NetSuite as a sales order. We also have custom fields for program code and territory that need to land on the right NetSuite customer record.
+[00:01:08] Marcus Whitfield: And just to be clear—the quote is not the order. Finance checks credit in NetSuite before order entry releases it. So we don't want a straight-through create that ignores credit hold.
+[00:01:19] Grace Kowalski: Got it. On the data side, which Salesforce objects are in scope—accounts, contacts, opportunities, quotes, maybe custom objects?
+[00:01:35] Anika Petrov: Accounts, contacts, opportunities, and quote line items. The line items carry the part number and revision. We also need the Salesforce opportunity owner mapped to the NetSuite sales rep field, if that field is populated.
+[00:01:57] Beatriz Achebe: Sorry, Anika—just to add from the records side. The part master in NetSuite is the source of truth for revision levels, and our document-control process needs an audit trail when a customer or ship-to changes. We can't have the integration overwrite a revision without a log.
+[00:02:12] Grace Kowalski: That's helpful. What happens today when a handoff fails—say a part number isn't found or the customer is on credit hold?
+[00:02:32] Anika Petrov: Usually someone emails the order-entry group and it sits in a queue. We'd want an exception record in Salesforce, a Teams post to the order-desk channel, and a task assigned to the rep. If it's a credit hold, don't create the order—just flag it.
+[00:02:48] Marcus Whitfield: Right. And if NetSuite rejects it for a missing ship-to, the Salesforce record should show the exact error message. We don't want a generic "failed" status.
+[00:03:00] Grace Kowalski: Okay. What's the timeline you're hoping for?
+[00:03:15] Marcus Whitfield: We'd like to start build in late October, run a pilot with a few order-entry users in mid-January, and go live for the rest of the plant by early February. That's tight but doable if we keep scope to the quote-to-order path.
+[00:03:28] Grace Kowalski: And budget—has that been approved for phase one?
+[00:03:42] Marcus Whitfield: We have about eighteen thousand for phase one, and maybe up to twenty-five if contingency is needed. That covers platform subscription and internal time, not a big custom build.
+[00:03:56] Grace Kowalski: Understood. What about compliance requirements we need to design for?
+[00:04:14] Beatriz Achebe: We're ISO 9001 and we get customer audits, so every create or update needs a timestamped audit trail, and we need retention for seven years. No hard deletes from the integration.
+[00:04:28] Grace Kowalski: For authentication, how do you want the integration to connect to Salesforce and NetSuite?
+[00:04:47] Marcus Whitfield: SSO through our identity provider for users, and for the integration we want OAuth or token-based credentials—no shared admin passwords. Role-based access, and the NetSuite role should only see what it needs.
+[00:05:02] Grace Kowalski: Who are the users, and what does their workflow look like around exceptions and approvals—and what reporting do you need after go-live?
+[00:05:21] Anika Petrov: Order entry is a dozen or so people, maybe fifteen during quarter-end. Sales reps work in Salesforce, finance works in NetSuite, and Beatriz's team handles record changes. We'd like Teams approvals for credit exceptions and a link back to the Salesforce record.
+[00:05:43] Beatriz Achebe: For reporting, we need a daily exception report, a weekly Salesforce-to-NetSuite reconciliation, and a Teams summary for the order desk. The error log should be exportable for audits.
+[00:06:02] Grace Kowalski: That gives me a lot to work with. Next step, I'll send a discovery summary with the object mapping, exception flow, and open questions—especially credit-hold behavior and audit retention. Can we meet Thursday to review it with your team?

@@ -1,0 +1,636 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Grevatt Dining Co.",
+    "date": "2026-06-07",
+    "participants": [
+      {
+        "name": "Jonah Tanaka",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Felix Mbeki",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Maren Varga",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Grevatt Dining Co.'s event operations team logs incidents and service requests in ServiceNow while the kitchen, AV and venue engineering teams work in Jira. They want ServiceNow records pushed to Jira with status flowing back, role-based access and audit logs for every sync. The CIO and the Compliance Officer disagree on volume, retention, latency, availability and go-live date, so those remain open.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send records from ServiceNow, used by event operations, to Jira, used by the kitchen, AV and venue engineering teams.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an in-scope ServiceNow record, then a Jira issue exists for it."
+      ],
+      "source": {
+        "quote": "our event operations team logs incidents and service requests in ServiceNow, but the kitchen, AV, and venue engineering teams live in Jira",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:01:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall move incidents and some service requests.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an incident or an in-scope service request, then it is moved to Jira."
+      ],
+      "source": {
+        "quote": "Mostly incidents and some service requests.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a ServiceNow record reaches the right assignment group, the system shall create a Jira issue.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record assigned to a mapped assignment group, then a Jira issue is created."
+      ],
+      "source": {
+        "quote": "We’d push a Jira issue when it reaches the right assignment group.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:01:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall show in the audit trail who approved any sensitive event change, not only the ticket status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a sensitive event change, then the audit trail names the approver."
+      ],
+      "source": {
+        "quote": "We also need the audit trail to show who approved any sensitive event changes, not just the ticket status.",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:02:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle up to about 3,600 service records per month, pending a ServiceNow report that settles the baseline.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given 3,600 records in a month, then all in-scope records are synced."
+      ],
+      "source": {
+        "quote": "closer to 3,600 open and closed service records per month once you include the catering and temporary-event queues",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:03:18",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall work with ServiceNow ITSM incident and request modules.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a ServiceNow ITSM incident or request, then the integration can read it."
+      ],
+      "source": {
+        "quote": "ServiceNow ITSM, mainly incident and request.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:04:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall route issues to separate Jira Cloud projects for AV, kitchen operations and venue facilities.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record for AV, kitchen operations or venue facilities, then the issue is created in that team's Jira Cloud project."
+      ],
+      "source": {
+        "quote": "Jira Cloud, with separate projects for AV, kitchen operations, and venue facilities.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:04:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without the required role, then access is denied."
+      ],
+      "source": {
+        "quote": "we need role-based access, audit logs for every sync, and no attachment movement unless it’s explicitly approved",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall write an audit log for every sync.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync, then an audit log entry exists."
+      ],
+      "source": {
+        "quote": "we need role-based access, audit logs for every sync, and no attachment movement unless it’s explicitly approved",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not move attachments unless explicitly approved.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record with an attachment and no explicit approval, then the attachment is not moved."
+      ],
+      "source": {
+        "quote": "no attachment movement unless it’s explicitly approved",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain integration logs and copied records for seven years, and ten years for anything tied to compliance incidents, pending agreement.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a log or copied record, then it is retained for the agreed period."
+      ],
+      "source": {
+        "quote": "I’d say ten years for anything tied to compliance incidents.",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:06:03",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a Jira issue is created, the system shall give the Jira assignee the issue with a link back to ServiceNow.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a created Jira issue, then it holds a link to the ServiceNow record."
+      ],
+      "source": {
+        "quote": "The Jira assignee should get the issue with a link back to ServiceNow.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:06:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a status changes in Jira, the system shall reflect it back into ServiceNow.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Jira status change, then the ServiceNow record shows the new status."
+      ],
+      "source": {
+        "quote": "Status changes in Jira need to reflect back into ServiceNow",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:06:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall retain Jira comments in ServiceNow for restricted incidents, pending review.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Comments may need to be retained in ServiceNow for audit, at least for restricted incidents.",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:07:02",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a ServiceNow record is updated, the system shall update Jira in under two minutes for priority-one incidents and within five minutes for everything else, pending agreement.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a priority-one incident update, then Jira reflects it in under two minutes.",
+        "Given any other update, then Jira reflects it within five minutes."
+      ],
+      "source": {
+        "quote": "for priority-one incidents compliance expects under two minutes, and five minutes for everything else",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:08:02",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall be available 99.9% twenty-four seven for audit-critical flows, pending agreement.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a month, then audit-critical flows were available 99.9% of the time."
+      ],
+      "source": {
+        "quote": "For audit-critical flows I need 99.9%, twenty-four seven, with alerting and a monthly exception report.",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:09:10",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When Jira is unavailable, the system shall retry.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given Jira is unavailable, then the update is retried and delivered when Jira is back."
+      ],
+      "source": {
+        "quote": "with retries if Jira is unavailable",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:08:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an audit-critical flow fails, the system shall raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure in an audit-critical flow, then an alert is raised."
+      ],
+      "source": {
+        "quote": "with alerting and a monthly exception report",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:09:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a monthly exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month, then an exception report is produced."
+      ],
+      "source": {
+        "quote": "with alerting and a monthly exception report",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:09:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "The CIO wants a pilot by September 15 and full rollout by mid-October.",
+      "source": {
+        "quote": "I’d like a pilot by September 15, then full rollout by mid-October.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:09:55",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "The Compliance Officer targets November 1 for go-live because validation and retention review are in scope.",
+      "source": {
+        "quote": "I’d target November 1 for go-live.",
+        "speaker": "Felix Mbeki",
+        "timestamp": "00:10:16",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "technology",
+      "statement": "Both ServiceNow and Jira use SAML SSO.",
+      "source": {
+        "quote": "We use SAML SSO for both.",
+        "speaker": "Jonah Tanaka",
+        "timestamp": "00:04:44",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The vendor will carry both positions on each disputed item until the customer settles them.",
+      "risk_if_wrong": "Design to the looser target would fail compliance; design to the stricter one may cost more."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the monthly record volume from the ServiceNow report: 1,600 to 1,800 or about 3,600?",
+      "why_it_matters": "Two baselines were given; Jonah will pull the report.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which service requests, fields and sensitive event changes are in scope, and do comments sync to ServiceNow?",
+      "why_it_matters": "Scope of records and comments is not settled.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "Is the latency target fifteen minutes, or under two minutes for priority-one and five minutes otherwise?",
+      "why_it_matters": "The two customer speakers disagree.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is the availability target 99.5% during business hours or 99.9% twenty-four seven?",
+      "why_it_matters": "The two customer speakers disagree.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-5",
+      "question": "How does the integration authenticate to ServiceNow and Jira Cloud, and which roles may see restricted incidents?",
+      "why_it_matters": "Only SAML SSO and role-based access were stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-6",
+      "question": "How many retries, who is alerted and through which channel?",
+      "why_it_matters": "Retries and alerting were stated without detail.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-7",
+      "question": "Is retention seven years or ten years, and who approves attachment movement?",
+      "why_it_matters": "The two customer speakers disagree on retention.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-8",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-9",
+      "question": "Is go-live a September 15 pilot with mid-October rollout, or November 1?",
+      "why_it_matters": "The two customer speakers disagree.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-10",
+      "question": "How will success be measured?",
+      "why_it_matters": "No measure was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "ServiceNow ITSM to Jira Cloud with three projects."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4"
+      ],
+      "note": "Incidents and some requests, status back, no attachments; comments and fields open."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Two baselines: 1,600 to 1,800 or about 3,600 a month."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Latency and availability targets disputed."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "SAML SSO and role-based access; integration auth not stated."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Retries and alerting stated without detail."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Audit logs and approver trail agreed; retention disputed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "September 15 pilot and mid-October rollout versus November 1."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Monthly volume: the CIO estimates 1,600 to 1,800 incidents; the Compliance Officer cites about 3,600 service records.",
+      "sources": [
+        {
+          "quote": "We’re probably around 1,600 to 1,800 incidents a month across the venues.",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:02:52",
+          "call_number": 1
+        },
+        {
+          "quote": "Last quarter’s compliance reporting showed closer to 3,600 open and closed service records per month",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:03:18",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Retention: the CIO says seven years; the Compliance Officer says ten years for anything tied to compliance incidents.",
+      "sources": [
+        {
+          "quote": "Seven years feels right for us.",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:05:45",
+          "call_number": 1
+        },
+        {
+          "quote": "I’d say ten years for anything tied to compliance incidents.",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:06:03",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Comments: the CIO says comments stay in Jira only; the Compliance Officer says they may need to be retained in ServiceNow for restricted incidents.",
+      "sources": [
+        {
+          "quote": "but comments probably stay in Jira only",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:06:44",
+          "call_number": 1
+        },
+        {
+          "quote": "Comments may need to be retained in ServiceNow for audit, at least for restricted incidents.",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:07:02",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Latency: the CIO accepts fifteen minutes; the Compliance Officer requires under two minutes for priority-one and five minutes for the rest.",
+      "sources": [
+        {
+          "quote": "within fifteen minutes is fine for most of this",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:07:44",
+          "call_number": 1
+        },
+        {
+          "quote": "for priority-one incidents compliance expects under two minutes, and five minutes for everything else",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:08:02",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Availability: the CIO says 99.5% during business hours; the Compliance Officer needs 99.9% twenty-four seven for audit-critical flows.",
+      "sources": [
+        {
+          "quote": "I’d say 99.5% during business hours",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:08:45",
+          "call_number": 1
+        },
+        {
+          "quote": "For audit-critical flows I need 99.9%, twenty-four seven",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:09:10",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Timeline: the CIO wants a pilot by September 15 and rollout by mid-October; the Compliance Officer targets November 1.",
+      "sources": [
+        {
+          "quote": "I’d like a pilot by September 15, then full rollout by mid-October.",
+          "speaker": "Jonah Tanaka",
+          "timestamp": "00:09:55",
+          "call_number": 1
+        },
+        {
+          "quote": "I’d target November 1 for go-live.",
+          "speaker": "Felix Mbeki",
+          "timestamp": "00:10:16",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

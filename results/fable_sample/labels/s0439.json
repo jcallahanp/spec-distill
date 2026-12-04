@@ -1,0 +1,459 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Amberlane Institute",
+    "date": "2026-04-22",
+    "participants": [
+      {
+        "name": "Bruno Ruiz",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Rosa Larsen",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Delacroix",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "At Amberlane Institute the registrar exports course and section data from Banner and staff rekey much of it into Canvas. They want courses, sections, instructor assignments and enrollments to flow automatically from Banner to Canvas, with drop and withdraw data for finance, under FERPA controls. The aim is Canvas rosters the registrar can trust without manual rekeying; no budget or dates were given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Banner as the source with Canvas as the target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Banner data reaches Canvas without manual export and rekeying."
+      ],
+      "source": {
+        "quote": "Today the registrar exports course and section data from Banner, and our office rekeys a lot of it into Canvas.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:00:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync courses, sections, instructor assignments and student enrollments automatically.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A course, section, instructor assignment or enrollment in Banner appears in Canvas without manual steps."
+      ],
+      "source": {
+        "quote": "We need courses, sections, instructor assignments, and student enrollments to flow automatically.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:00:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall give finance the full enrollment feed with drop and withdraw flags.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Finance receives the full enrollment feed.",
+        "Each enrollment record carries drop and withdraw flags."
+      ],
+      "source": {
+        "quote": "And finance does need the full enrollment feed with drop and withdraw flags—not just the flags.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:04:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall treat Banner as the source of truth for course IDs, section IDs, term codes, instructor assignments and enrollment status, and Canvas shall match exactly.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Canvas course IDs, section IDs, term codes, instructor assignments and enrollment status equal the Banner values."
+      ],
+      "source": {
+        "quote": "Banner is the source of truth for course IDs, section IDs, term codes, instructor assignments, and enrollment status.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:01:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry the primary instructor flag and co-instructor role in the instructor assignment feed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Instructor assignments in Canvas show the primary instructor flag and co-instructor role."
+      ],
+      "source": {
+        "quote": "We also want the instructor assignment feed to carry the primary instructor flag and co-instructor role.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:01:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily summary and an exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A daily summary is produced.",
+        "An exception report is produced."
+      ],
+      "source": {
+        "quote": "We need a daily summary and an exception report.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep audit logs of who changed what, in line with FERPA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each change records the user and the change."
+      ],
+      "source": {
+        "quote": "We need audit logs for who changed what",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall limit directory information sent to Canvas to what Canvas needs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No directory information beyond the agreed Canvas field list is sent."
+      ],
+      "source": {
+        "quote": "directory information should be limited to what Canvas actually needs",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall protect roster data in transit and at rest and provide evidence of that protection.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Roster data is encrypted in transit and at rest.",
+        "Evidence of the protection can be given to the registrar."
+      ],
+      "source": {
+        "quote": "The registrar will want evidence that roster data is protected in transit and at rest.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall work with SAML single sign-on for users signing in to Canvas.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Users reach Canvas through SAML single sign-on."
+      ],
+      "source": {
+        "quote": "Users go through SAML single sign-on into Canvas.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall call Banner APIs with a service account whose credentials rotate every ninety days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Banner API calls use a service account.",
+        "Service account credentials are rotated every ninety days."
+      ],
+      "source": {
+        "quote": "The integration should call Banner APIs with a service account, and we rotate those credentials every ninety days.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict the exception report to the registrar and finance through role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Only registrar and finance roles can open the exception report."
+      ],
+      "source": {
+        "quote": "We also require role-based access so only the registrar and finance can see the exception report.",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a roster change is made in Banner during add and drop, the system shall reflect it in Canvas within ten minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "During add and drop a Banner roster change appears in Canvas within ten minutes."
+      ],
+      "source": {
+        "quote": "The latency should be ten minutes, not fifteen, for add and drop.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:04:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall normalize Banner term and section codes through a staging table and field mapping templates before pushing to Canvas.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Maybe—let’s see how the mapping looks.",
+        "speaker": "Bruno Ruiz",
+        "timestamp": "00:04:04",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall let the registrar trust Canvas rosters without manual rekeying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No manual rekeying of roster data into Canvas is needed."
+      ],
+      "source": {
+        "quote": "we want the registrar to trust Canvas rosters without manual rekeying",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall show in the daily summary that Banner and Canvas agree on sections and instructors.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The daily summary reports whether Banner and Canvas agree on sections and instructors."
+      ],
+      "source": {
+        "quote": "the daily summary to show that Banner and Canvas agree on sections and instructors",
+        "speaker": "Rosa Larsen",
+        "timestamp": "00:04:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Data flows one way, from Banner to Canvas.",
+      "risk_if_wrong": "Write-back to Banner would add scope and FERPA exposure."
+    },
+    {
+      "id": "A-2",
+      "statement": "The ten-minute latency applies to add and drop periods; other periods have no stated target.",
+      "risk_if_wrong": "Latency outside registration periods would be undefined."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many courses, sections and enrollments are there per term, and what is the peak change rate during add and drop?",
+      "why_it_matters": "Volume was not discussed.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should failed records be retried, and who is alerted beyond the exception report?",
+      "why_it_matters": "Only an exception report was requested.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the target go-live date, and which term must it serve?",
+      "why_it_matters": "No dates were given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What latency is required outside add and drop periods?",
+      "why_it_matters": "Only the add and drop target was given.",
+      "topic": "latency_sla"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Banner source, Canvas target."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Objects, authoritative fields and finance feed stated."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Ten minutes during add and drop, after correction."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "SAML SSO, service account with ninety-day rotation, RBAC, protection in transit and at rest."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Exception report only; no retry or alert behaviour."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "FERPA, audit logs, limited directory information."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-RPT-2"
+      ],
+      "note": "Trusted rosters without rekeying, finance data in the same feed, daily summary agreement."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Add and drop latency changed from fifteen minutes to ten minutes. Final position: ten minutes.",
+      "sources": [
+        {
+          "quote": "During add and drop, we need changes reflected within fifteen minutes.",
+          "speaker": "Bruno Ruiz",
+          "timestamp": "00:03:26",
+          "call_number": 1
+        },
+        {
+          "quote": "The latency should be ten minutes, not fifteen, for add and drop.",
+          "speaker": "Bruno Ruiz",
+          "timestamp": "00:04:04",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Finance data need changed from only the drop and withdraw flags to the full enrollment feed with those flags. Final position: full feed.",
+      "sources": [
+        {
+          "quote": "Finance only needs the drop and withdraw flags, not the full enrollment feed.",
+          "speaker": "Bruno Ruiz",
+          "timestamp": "00:01:38",
+          "call_number": 1
+        },
+        {
+          "quote": "And finance does need the full enrollment feed with drop and withdraw flags—not just the flags.",
+          "speaker": "Bruno Ruiz",
+          "timestamp": "00:04:04",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

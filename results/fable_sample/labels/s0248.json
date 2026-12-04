@@ -1,0 +1,345 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Embervale Insurance Partners",
+    "date": "2026-09-24",
+    "participants": [
+      {
+        "name": "Dev Achebe",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Jonah Osei",
+        "role": "E-commerce Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Grace Ng",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Arjun Moreau",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Embervale's partners push lease-batch CSV files to SFTP, and an hourly script loads them into Oracle EBS with manual retries and no visibility of failures. They want files loaded within minutes, with a status dashboard and a daily summary. The previous day's leases must be posted by 6 a.m. ET.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall pick up partner CSV files, one per lease batch, from the SFTP server and load them into Oracle EBS.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a partner CSV file on the SFTP server, its lease batch is loaded into Oracle EBS."
+      ],
+      "source": {
+        "quote": "partners push CSV files to our SFTP server, one per lease batch, and we pull them with a scheduled script into Oracle EBS through a custom concurrent program",
+        "speaker": "Grace Ng",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle 60 to 80 files on a normal day and more around quarter-end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "80 files in a day are loaded within the latency targets; total to be confirmed from 30 days of file counts."
+      ],
+      "source": {
+        "quote": "60 to 80 on a normal day, higher around quarter-end.",
+        "speaker": "Grace Ng",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall have the previous day's leases posted in EBS by 6 a.m. ET.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "All of the previous day's leases are posted in EBS at 6 a.m. ET."
+      ],
+      "source": {
+        "quote": "the previous day's leases need to be posted by 6 a.m. ET",
+        "speaker": "Dev Achebe",
+        "timestamp": "00:01:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard showing files received, validated and loaded, with error reasons.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each file shows received, validated and loaded status.",
+        "A failed file shows its error reason."
+      ],
+      "source": {
+        "quote": "I want a dashboard showing received, validated, loaded, with error reasons",
+        "speaker": "Jonah Osei",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall send a daily summary email to the leasing ops team.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "One summary email a day reaches the leasing ops team."
+      ],
+      "source": {
+        "quote": "plus a daily summary email to the leasing ops team",
+        "speaker": "Jonah Osei",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall support event-based file pickup in place of the hourly job.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Depends on partner contracts being updated."
+      ],
+      "source": {
+        "quote": "if we switch from the hourly job to event-based pickup, which would help that reporting, the partner contracts need updating",
+        "speaker": "Grace Ng",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a file arrives between 4 and 6 a.m., the system shall load it into EBS in under 5 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file arriving between 4 and 6 a.m., it is in EBS in under 5 minutes."
+      ],
+      "source": {
+        "quote": "Between 4 and 6 a.m. we'd want under 5 minutes.",
+        "speaker": "Dev Achebe",
+        "timestamp": "00:02:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a file arrives outside the 4 to 6 a.m. window, the system shall load it into EBS within 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a file arriving outside 4 to 6 a.m., it is in EBS within 15 minutes."
+      ],
+      "source": {
+        "quote": "Outside that window, 15 is fine.",
+        "speaker": "Dev Achebe",
+        "timestamp": "00:02:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Moving to event-based pickup needs partner contracts to be updated.",
+      "source": {
+        "quote": "the partner contracts need updating",
+        "speaker": "Grace Ng",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The 6 a.m., 4 a.m. and window times are all in ET.",
+      "risk_if_wrong": "Latency windows would be set for the wrong hours."
+    },
+    {
+      "id": "A-2",
+      "statement": "The load into Oracle EBS keeps using the existing custom concurrent program.",
+      "risk_if_wrong": "A new EBS interface would add scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the total daily file count across all partners, and the quarter-end peak?",
+      "why_it_matters": "60 to 80 and 30 to 40 were both stated; 30 days of file counts are to be sent.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What fields and validation rules do the lease-batch CSV files have?",
+      "why_it_matters": "No data detail was given; samples and the EBS interface spec are to be sent.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when a file fails validation: automatic retry, quarantine, who is told?",
+      "why_it_matters": "Only today's manual retries and lack of notice were described.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "How will the integration authenticate to the SFTP server and Oracle EBS?",
+      "why_it_matters": "Security was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "Are there audit or retention requirements for lease data?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "When must this go live?",
+      "why_it_matters": "No dates were given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-8",
+      "question": "What measurable result defines success?",
+      "why_it_matters": "Not stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Partner SFTP CSV into Oracle EBS."
+    },
+    "data": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "File contents not described."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "60 to 80 files a day stated but disputed."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Posted by 6 a.m. ET; under 5 minutes 4 to 6 a.m., 15 minutes otherwise."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Current manual retries and no failure notice described; no target behaviour."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Daily file volume: 60 to 80 versus 30 to 40 (the latter said to be the e-commerce slice only).",
+      "sources": [
+        {
+          "quote": "60 to 80 on a normal day, higher around quarter-end.",
+          "speaker": "Grace Ng",
+          "timestamp": "00:01:03",
+          "call_number": 1
+        },
+        {
+          "quote": "I'd say more like 30 to 40, at least from what I see coming through on the e-commerce side.",
+          "speaker": "Jonah Osei",
+          "timestamp": "00:01:12",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Load latency changed from 15 minutes for all files to under 5 minutes between 4 and 6 a.m. and 15 minutes otherwise (final position).",
+      "sources": [
+        {
+          "quote": "So I'd say files should land within 15 minutes of hitting the SFTP.",
+          "speaker": "Dev Achebe",
+          "timestamp": "00:01:45",
+          "call_number": 1
+        },
+        {
+          "quote": "Between 4 and 6 a.m. we'd want under 5 minutes.",
+          "speaker": "Dev Achebe",
+          "timestamp": "00:02:48",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,592 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Bramblecrest Fabrication",
+    "date": "2026-05-22",
+    "participants": [
+      {
+        "name": "Dana Larsen",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Mensah",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Mei Moreau",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Bramblecrest Fabrication runs order-to-cash mostly by hand: the Adobe Commerce storefront exports CSV, finance rekeys orders into SAP Business One and the warehouse uses ShipStation. Phase one should move web orders into SAP sales orders and on to ShipStation label printing, cutting manual entry while keeping finance in control of invoices and tax codes. They want it live by September 15, 2026, before the fall promo.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate the Adobe Commerce web storefront, the SAP Business One ERP and ShipStation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An order placed in Adobe Commerce reaches SAP Business One and ShipStation without CSV export or rekeying."
+      ],
+      "source": {
+        "quote": "Adobe Commerce is our web storefront.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall make anything that touches invoices or tax codes visible to finance.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Finance can see every integration action that creates or changes an invoice or tax code."
+      ],
+      "source": {
+        "quote": "anything that touches invoices or tax codes has to be visible to us",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:01:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle around 1,600 web orders a month with peaks near 140 orders a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "140 orders in one day are processed without backlog.",
+        "1,600 orders in a month are processed."
+      ],
+      "source": {
+        "quote": "we’re around 1,600 web orders a month, with peaks near 140 a day during promo weeks",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:02:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall move customer and ship-to, SKU, quantity, unit price, tax code, PO number and requested ship date for each order.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed field on a web order is present on the SAP sales order."
+      ],
+      "source": {
+        "quote": "Customer and ship-to, SKU, quantity, unit price, tax code, PO number, requested ship date.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry the carrier service level from ShipStation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The carrier service level chosen in ShipStation is recorded against the order."
+      ],
+      "source": {
+        "quote": "And the carrier service level from ShipStation.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not handle the export commercial invoice reference in phase one; phase one is order and label data.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Let’s say phase one is order and label data.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:03:27",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall carry payment terms and the sales order number.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Payment terms and the SAP sales order number are present on the synced order."
+      ],
+      "source": {
+        "quote": "We also need payment terms, sales order number, and an audit trail for invoice changes.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for invoice changes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every invoice change made through the integration is recorded in an audit trail."
+      ],
+      "source": {
+        "quote": "an audit trail for invoice changes",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall support retaining export documentation for seven years and show who changed tax codes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Export documentation is retained for seven years.",
+        "Each tax code change records the user who made it."
+      ],
+      "source": {
+        "quote": "we must retain export documentation for seven years and show who changed tax codes",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not carry customer PII beyond ship-to details.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No customer personal data other than ship-to details is present in integration payloads."
+      ],
+      "source": {
+        "quote": "No customer PII beyond ship-to, really.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall not touch the shared-drive archive of old bills of lading (the FGR folder) in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Phase one can leave that alone, I think.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:04:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a web order is placed, the system shall create a SAP sales order and then trigger label printing in ShipStation.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A web order produces a SAP sales order.",
+        "The order then appears in ShipStation ready for label print."
+      ],
+      "source": {
+        "quote": "Phase one: web order to SAP sales order, then label print in ShipStation.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:04:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall not include returns, credit memos, inventory sync or tracking writeback in phase one; these are phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Phase two: returns, credit memos, inventory sync, and maybe tracking writeback.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:04:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "non_functional",
+      "topic": "users_workflow",
+      "statement": "The system shall cut manual order entry by at least 80%.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Manual order entry effort falls by at least 80% against the current process."
+      ],
+      "source": {
+        "quote": "cut manual order entry by at least 80%",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:07:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "non_functional",
+      "topic": "reporting",
+      "statement": "The system shall let daily SAP-to-web reconciliation be completed in under 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Daily SAP-to-web reconciliation takes under 15 minutes."
+      ],
+      "source": {
+        "quote": "get daily SAP-to-web reconciliation under 15 minutes",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:07:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall ensure no invoice is posted without a matching web order.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Zero invoices are posted without a matching web order."
+      ],
+      "source": {
+        "quote": "no invoice posted without a matching web order",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:07:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall treat SAP as master for customer and material data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Customer and material records originate in SAP; no other system overwrites them."
+      ],
+      "source": {
+        "quote": "SAP is master for customer and material",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:08:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall provide Adobe Commerce with a read-only feed of master data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Adobe Commerce receives master data and cannot write it back."
+      ],
+      "source": {
+        "quote": "Adobe Commerce gets a read-only feed.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:08:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send ShipStation only order and address data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "ShipStation receives order and address data and nothing else."
+      ],
+      "source": {
+        "quote": "ShipStation just consumes order and address data.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:08:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-8",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync master data in both directions in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No master data flows from Adobe Commerce or ShipStation into SAP."
+      ],
+      "source": {
+        "quote": "Please, no two-way master data in phase one; that would be a headache.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:08:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-9",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall use SAP customer and item IDs as the source of truth and keep a mapping table for web SKUs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each web SKU resolves to a SAP item ID through the mapping table."
+      ],
+      "source": {
+        "quote": "I’d suggest phase one uses SAP customer and item IDs as the source of truth, with a mapping table in our platform for web SKUs.",
+        "speaker": "Mei Moreau",
+        "timestamp": "00:08:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall not leave orders stuck in a queue during month-end close.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "During month-end close no order remains stuck in the integration queue."
+      ],
+      "source": {
+        "quote": "We can’t have orders stuck in a queue during close.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:09:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "The customer's two analysts are mostly committed to the ERP upgrade.",
+      "source": {
+        "quote": "My team has two analysts, but they’re mostly on the ERP upgrade.",
+        "speaker": "Callum Mensah",
+        "timestamp": "00:05:40",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Phase one budget is 40 to 55 thousand, including platform subscription and implementation.",
+      "source": {
+        "quote": "Phase one budget is 40 to 55 thousand, including platform subscription and implementation.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:06:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Phase two would be a separate budget request in Q4.",
+      "source": {
+        "quote": "Phase two would be a separate ask in Q4.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:06:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Phase one must be live by September 15, 2026, before the fall promo.",
+      "source": {
+        "quote": "We want phase one live by September 15, 2026, before our fall promo.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:06:45",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "timeline",
+      "statement": "Phase two, if approved, would be first quarter 2027.",
+      "source": {
+        "quote": "Phase two, if approved, would be first quarter 2027.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:06:45",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "organizational",
+      "statement": "Board approval for phase one is June 12.",
+      "source": {
+        "quote": "Board approval for phase one is June 12.",
+        "speaker": "Dana Larsen",
+        "timestamp": "00:06:45",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The budget of 40 to 55 thousand is in the customer's local currency; no currency was named.",
+      "risk_if_wrong": "The proposal could be priced in the wrong currency."
+    },
+    {
+      "id": "A-2",
+      "statement": "Seven-year export document retention stays in SAP and the existing archive, not in the integration platform.",
+      "risk_if_wrong": "The platform would need long-term document storage."
+    },
+    {
+      "id": "A-3",
+      "statement": "Export orders (about 40% of volume) follow the same phase-one flow as domestic orders.",
+      "risk_if_wrong": "Export orders may need document handling that phase one excludes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How quickly must a web order appear in SAP and in ShipStation?",
+      "why_it_matters": "No sync latency was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should the integration authenticate to Adobe Commerce, SAP Business One and ShipStation?",
+      "why_it_matters": "Authentication and security were not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "How should failed orders be retried and who is alerted, especially during month-end close?",
+      "why_it_matters": "Only the outcome (no stuck orders during close) was stated.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Where must the seven-year export documentation be retained, and is the commercial invoice reference needed in phase one for export orders?",
+      "why_it_matters": "The customer was unsure and the current archive is described as messy.",
+      "topic": "compliance"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Adobe Commerce, SAP Business One, ShipStation; phase scope set."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7",
+        "R-DAT-8",
+        "R-DAT-9"
+      ],
+      "note": "Fields, master-data ownership and SKU mapping stated."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "1,600 orders a month, peaks near 140 a day."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No sync latency given."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Only: no orders stuck during close."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "Seven-year export retention and tax code audit stated; where it lives is unclear."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "40 to 55 thousand for phase one."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Live by September 15, 2026."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-USR-2",
+        "R-RPT-1",
+        "R-DAT-5"
+      ],
+      "note": "80% less manual entry, reconciliation under 15 minutes, no invoice without web order."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,31 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Thistlewood Industries (fictional industrial pumps). Date: 2026-07-19. Call 1.
+# Participants: Femi Kaur (Finance Lead, Thistlewood Industries), Dana Mbeki (Sales Engineer, vendor)
+
+[00:00:12] Dana Mbeki: Thanks for making time, Femi. I understand Thistlewood receives EDI 850 purchase orders and sends 856 advance ship notices, and you want those connected with SAP S/4HANA plus ShipStation. Is that the right starting point?
+[00:00:23] Femi Kaur: Yes, that is correct. We receive 850s from trading partners, send 856s after shipment, and ShipStation is where our warehouse team prints parcel labels. SAP S/4HANA is our system of record for orders and deliveries.
+[00:00:35] Dana Mbeki: What timeline are you working toward for the first release?
+[00:00:50] Femi Kaur: We want a pilot by 30 September 2026 for two trading partners, then full rollout by 15 December 2026. Finance close in January is the hard date we are protecting.
+[00:01:03] Dana Mbeki: Understood. What compliance requirements should we design for—audit trail, retention, EDI standards, or internal controls?
+[00:01:19] Femi Kaur: We need a full audit trail for every inbound 850 and outbound 856, seven-year retention, and evidence for our SOX controls because finance signs off on order-to-cash. Please, also keep the original EDI payload and the SAP mapping version.
+[00:01:33] Dana Mbeki: On systems, are you using SAP S/4HANA Cloud or on-premise, and does ShipStation have a separate middleware today?
+[00:01:51] Femi Kaur: S/4HANA is private cloud. ShipStation connects through a small custom service now, but it is not reliable. We use our TPM—trading partner matrix—to store partner-specific EDI settings, and we want that logic centralized.
+[00:02:06] Dana Mbeki: What data fields do you need mapped for 850 and 856, and are there master-data dependencies?
+[00:02:24] Femi Kaur: For 850 we need PO number, line items, material number, quantity, unit price, requested date, ship-to, and partner IDs. For 856 we need shipment ID, carrier, tracking number, and line-level quantities. Plant codes and units of measure must match SAP master data.
+[00:02:40] Dana Mbeki: How many transactions are we talking about per month, and what are peak volumes?
+[00:02:58] Femi Kaur: It is a few thousand 850s per month, and 856s are in the same range. Peak season is maybe much more, and quarter close is pretty fast. I do not have exact counts with me, but we can pull them.
+[00:03:14] Dana Mbeki: What latency or SLA do you expect for order acknowledgments, ASNs, and tracking updates?
+[00:03:35] Femi Kaur: An 850 should reach SAP within 15 minutes and get an acknowledgment within 30 minutes. The 856 must post within 30 minutes of shipment, and ShipStation tracking updates should come back every 15 minutes. If a label is voided, we need the status corrected within 5 minutes.
+[00:03:50] Dana Mbeki: Who uses the integration day to day, and how do they handle exceptions?
+[00:04:10] Femi Kaur: Two order administrators and I use it. They watch the exception queue and use our RAG status—red, amber, green—to prioritize. Finance only steps in when OTD, on-time delivery, is at risk or when pricing does not match.
+[00:04:25] Dana Mbeki: We can provide an exception dashboard with retry, reprocess, and alerting. Would that fit your workflow?
+[00:04:45] Femi Kaur: Yes, but the alert must include the trading partner and the PWT—our pump work ticket—so the team knows which production order is affected. PWT is the internal job ticket we create from the 850 line.
+[00:05:00] Dana Mbeki: For data validation, should we reject bad orders at the EDI layer or create them in SAP with a hold status?
+[00:05:22] Femi Kaur: Reject at EDI for missing partner IDs, invalid material numbers, or bad units of measure. For price mismatches, create the order on hold in SAP and notify the two order admins. We have three plants in Ohio, Indiana, and Texas, so plant code validation matters.
+[00:05:37] Dana Mbeki: Which EDI versions and partner-specific requirements are in scope?
+[00:06:00] Femi Kaur: Most partners are on X12 004010, and one retail partner is on 005010. We need the mapping to be version-aware, with full audit logs and seven-year retention.
+[00:06:16] Dana Mbeki: For ShipStation, do you need tracking written back to the 856 only, or also to the SAP delivery and customer portal?
+[00:06:38] Femi Kaur: Both. The tracking number must go on the 856 and the SAP delivery. If the carrier status changes, we need it reflected within 15 minutes so our customer service team does not give wrong information.
+[00:06:54] Dana Mbeki: Next steps from our side: I will send a summary with assumptions, a draft interface list, and a request for sample 850 and 856 files. Can you also confirm the security review owner?
+[00:07:18] Femi Kaur: Yes, our IT security lead will own that review. I can send two sample 850s, two 856s, and the current SAP mapping spreadsheet by Wednesday. Please include the pilot date of 30 September in the plan.
+[00:07:35] Dana Mbeki: Great. I will circulate the summary today and propose a technical deep dive next week with the mapping and ShipStation flow. Thank you, Femi.

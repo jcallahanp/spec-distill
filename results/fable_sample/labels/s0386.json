@@ -1,0 +1,430 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Hollisford Venues",
+    "date": "2026-11-22",
+    "participants": [
+      {
+        "name": "Rafael Novak",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Noor Haddad",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Hiro Ng",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Hollisford Venues gets OPERA PMS data into Snowflake through brittle manual CSV exports and spends too much time reconciling them. It wants an automated OPERA PMS to Snowflake integration with a clear latency SLA and Slack alerts for operations and finance. Pricing must fit an approved annual budget and a two-venue proof of concept is wanted first.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load bookings, folios and event space usage from Oracle OPERA PMS (cloud) into the existing Snowflake warehouse automatically.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a booking, folio or event space record in OPERA PMS, then it appears in Snowflake without a manual export."
+      ],
+      "source": {
+        "quote": "OPERA PMS is our property management source for bookings, folios, and event space usage.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall deliver revenue, deposits and event cost data to Snowflake for margin reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a folio with revenue and deposit, then both values are in Snowflake."
+      ],
+      "source": {
+        "quote": "From finance, we want revenue, deposits, and event cost data in Snowflake for margin reporting.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:00:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a record changes in OPERA PMS, the system shall make the change visible in Snowflake within fifteen minutes for operational reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change in OPERA PMS at time T, then it is queryable in Snowflake by T + 15 minutes."
+      ],
+      "source": {
+        "quote": "For operational reporting, we need changes visible in Snowflake within fifteen minutes.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:02:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall complete the daily finance load by six in the morning.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a normal day, then the finance load is complete by 06:00."
+      ],
+      "source": {
+        "quote": "For finance close, a daily load by six in the morning is enough.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:02:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 event bookings per month and roughly 40,000 reservation and folio records per day in peak season.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 40,000 reservation and folio records in one day, then the latency targets still hold."
+      ],
+      "source": {
+        "quote": "About two thousand five hundred event bookings per month across the venues, and roughly forty thousand reservation and folio records per day during peak season.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:03:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load seven years of historical data initially.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the initial load, then Snowflake holds 7 years of history for year-over-year comparison."
+      ],
+      "source": {
+        "quote": "We also need seven years of historical data loaded initially, so the finance dashboards can compare year over year.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When the sync is delayed or a venue's data has not refreshed, the system shall alert the twelve venue operations managers in Slack.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a delayed sync, then a Slack alert reaches the operations managers without them logging into the integration tool."
+      ],
+      "source": {
+        "quote": "Twelve venue operations managers need Slack alerts when the sync is delayed or when a venue's data has not refreshed.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When the finance load completes, the system shall post a daily summary in Slack for the five finance analysts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a completed finance load, then a summary message is posted in Slack that day."
+      ],
+      "source": {
+        "quote": "They want a daily summary in Slack after the finance load completes, plus a failure alert if the load misses the six a.m. deadline.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the finance load misses the six a.m. deadline, the system shall send a failure alert in Slack.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a load not complete at 06:00, then a failure alert is posted in Slack."
+      ],
+      "source": {
+        "quote": "plus a failure alert if the load misses the six a.m. deadline",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall send one consolidated alert message per venue group and send critical failures to a separate channel.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given failures at several venues in one group, then one message is sent; given a critical failure, then it goes to the separate channel."
+      ],
+      "source": {
+        "quote": "One consolidated message per venue group is fine, but critical failures should go to a separate channel.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall push a Snowflake summary digest with revenue and deposit totals into Slack for finance.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We are non-committal on extra digests until the base workflow is proven.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:06:00",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall meet the fifteen-minute target, measured from the change in OPERA PMS to availability in Snowflake, for ninety five percent of changes, with the rest within thirty minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given one day of changes, then at least 95% are in Snowflake within 15 minutes and 100% within 30 minutes."
+      ],
+      "source": {
+        "quote": "Yes, and we need that for ninety five percent of changes.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:06:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails to load, the system shall send the operations team a Slack alert within five minutes with a link to the failed record in Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record at time T, then a Slack alert with a link to it arrives by T + 5 minutes."
+      ],
+      "source": {
+        "quote": "If a record fails to load, the operations team needs a Slack alert within five minutes and a link to the failed record in Snowflake.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:08:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall cover OPERA PMS folios and event bookings, not only reservations.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a folio and an event booking, then both object types are synced."
+      ],
+      "source": {
+        "quote": "Can you support the Oracle OPERA PMS connector for folios and event bookings, not just reservations?",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:09:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "Snowflake is already the warehouse; no additional reporting store is wanted.",
+      "source": {
+        "quote": "Snowflake is already our warehouse, and the finance team has several dashboards there, so we do not want another reporting store.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:01:20",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Approved annual integration budget is between eighteen thousand and twenty two thousand dollars, covering platform and implementation in the first year; Slack is licensed separately.",
+      "source": {
+        "quote": "We have an approved annual budget for integration between eighteen thousand and twenty two thousand dollars.",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "technology",
+      "statement": "Transformations stay in the integration for now; the finance team is not ready to own Snowflake tasks.",
+      "source": {
+        "quote": "The finance team is not ready to own Snowflake tasks yet, so let's keep transformations in the integration for now.",
+        "speaker": "Rafael Novak",
+        "timestamp": "00:08:59",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "organizational",
+      "statement": "A proof of concept with two venues is wanted before rolling out to all venues.",
+      "source": {
+        "quote": "And can we run a proof of concept with two venues before rolling out to all of them?",
+        "speaker": "Noor Haddad",
+        "timestamp": "00:10:26",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The exact OPERA fields will be mapped in a design session, as the vendor said.",
+      "risk_if_wrong": "Missing fields surface late and delay the build."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which OPERA fields are needed for bookings, folios, deposits and event costs?",
+      "why_it_matters": "Only data categories were named; field mapping is deferred.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should the integration authenticate to OPERA PMS, Snowflake and Slack, and what security controls are required?",
+      "why_it_matters": "Security was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "Do any compliance or retention rules apply to the guest and financial data?",
+      "why_it_matters": "Compliance was not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "When must the proof of concept and full rollout be live?",
+      "why_it_matters": "No dates were given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What result from the two-venue proof of concept would justify the full rollout?",
+      "why_it_matters": "Only SLA targets were stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-6",
+      "question": "Which failures count as critical and which Slack channel receives them?",
+      "why_it_matters": "Rafael said this would be defined later.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Oracle OPERA PMS (cloud), Snowflake, Slack."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Data categories and seven-year history stated; fields not mapped."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Monthly bookings and peak daily records given."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Fifteen minutes for 95%, thirty minutes for the rest, daily by six a.m."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Alerts defined; critical failure routing to be defined later."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "18k to 22k dollars a year, platform and implementation."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No dates given."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "SLA targets stated; proof-of-concept exit criteria not."
+    }
+  },
+  "conflicts": []
+}

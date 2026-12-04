@@ -1,0 +1,23 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Selkirk Bay County (fictional transit authority). Date: 2026-07-23. Call 1.
+# Participants: Hannah Calloway (Integration Lead, Selkirk Bay County), Tomasz Kaur (Operations Manager, Selkirk Bay County), Dev Nair (Clinical Systems Analyst, Selkirk Bay County), Marcus Whitfield (Sales Engineer, vendor)
+
+[00:00:08] Marcus Whitfield: Thanks for making time—I’m Marcus, sales engineer. So, just to frame it, you’re looking at Workday as the source into ADP for payroll, right? Can you walk me through the high-level scope?
+[00:00:27] Hannah Calloway: Yeah, um—so Workday is our HR system of record, and ADP handles payroll. Phase one is active employees and pay rates, new hires, terminations, that kind of thing. Phase two would be retirees and maybe seasonal... we’re not trying to boil the ocean. Volume-wise it’s a few thousand records, give or take.
+[00:00:48] Tomasz Kaur: And from ops, we need this pretty fast—like, end of Q4 would be great—because right now we’re re-keying stuff, and—sorry, go ahead.
+[00:01:03] Marcus Whitfield: No, that’s helpful. What about reporting? After the sync, what reports do you need to see, and how often?
+[00:01:22] Hannah Calloway: Reporting is, uh—we need a daily reconciliation, kind of a status report, and then an exception report for failed records. A handful of reports, not a huge list. Tomasz probably has stronger opinions.
+[00:01:44] Dev Nair: Can I jump in—because the exception report can’t show medical leave reason codes. We have HIPAA obligations for the occupational health side, so any Workday fields tied to leave or accommodations need masking in ADP and in the logs. That’s a hard requirement for us.
+[00:02:03] Marcus Whitfield: Got it, that’s important. On auth and security—how do you want the integration to authenticate? SSO, service accounts, IP restrictions, that sort of thing?
+[00:02:22] Hannah Calloway: So we’d want—um, SSO for admins, and the integration itself should use a service account with—
+[00:02:45] Tomasz Kaur: —role-based access, yeah. Sorry, this reminds me of the ferry terminal project where everyone had admin rights and—oh, that was a mess. Anyway, we can’t have that here.
+[00:03:07] Dev Nair: Right, and back to HIPAA—audit logs need to capture who touched the medical leave fields, with retention aligned to our records schedule. Not just ADP; our side too.
+[00:03:27] Marcus Whitfield: Okay. Let me make sure I’ve got phase one. Active employees, pay rates, new hires, terminations, daily reconciliation, exception reporting—and HIPAA masking on leave fields. Is that phase one?
+[00:03:45] Hannah Calloway: Phase one, yes—active employees. Phase two is retirees, seasonal staff, and maybe some historical reconciliation. We’re trying to keep phase one tight.
+[00:04:05] Tomasz Kaur: And volume is—I mean, a few thousand, like I said. Seasonal spikes make it fuzzy. Could be a couple hundred extra in the summer, but I don’t have exact numbers.
+[00:04:24] Marcus Whitfield: Understood. Timeline—what’s driving the end-of-Q4 target? Is there a payroll calendar or audit date?
+[00:04:42] Hannah Calloway: Pretty fast, honestly—we’d like phase one live before January payroll. We have a state audit in the spring, so the sooner the better.
+[00:05:03] Dev Nair: And the audit will ask for field-level access logs. So auth and reporting need to line up—encryption in transit, at rest, and the HIPAA retention rule. Sorry, I keep circling back.
+[00:05:24] Marcus Whitfield: No, that’s good. So next step from me: I’ll draft a phase-one scope summary, include the HIPAA masking and audit requirements, and send a security questionnaire. Can we get a sample reconciliation report?
+[00:05:44] Hannah Calloway: Yes—I’ll send the current template. And, um, can you include the phased-scope assumptions in the doc? We don’t want phase two creeping in.
+[00:06:03] Marcus Whitfield: Will do. I’ll send that over tomorrow, and we can review with your security team next week. Thanks, everyone.

@@ -1,0 +1,43 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Quillfield Trading (fictional medical supply). Date: 2026-08-28. Call 1.
+# Participants: Zara Strand (Director of IT, Quillfield Trading), Kwame Yilmaz (Clinical Systems Analyst, Quillfield Trading), Elena Kaur (Solutions Engineer, vendor)
+
+[00:00:04] Elena Kaur: Hi Zara, hi Kwame—thanks for making time. I know mornings are busy on the distribution side. Before we dig in, I’ll keep this to discovery: current EDI and SAP flow, where it breaks, security expectations, and budget shape. Sound okay?
+[00:00:16] Zara Strand: Morning, Elena. Yes, that works. Quick context: Quillfield Trading supplies medical products to clinics and long-term care. We’ve been running EDI 850 purchase orders and 856 ASNs through a translator for years, and we’re moving to SAP S/4HANA.
+[00:00:30] Kwame Yilmaz: I’m the analyst on the clinical systems side, so I care a lot about the 856 ship notices and anything that touches order accuracy. I’ll jump in if I hear something that doesn’t match what we see operationally.
+[00:00:45] Elena Kaur: Perfect. What does the current flow look like between your trading partners and S/4HANA today?
+[00:00:54] Zara Strand: Inbound 850s come from our trading partners into the EDI translator, then we map them to SAP sales orders. Outbound 856s go the other way after SAP confirms shipment. It’s mostly batch, with some manual intervention when a mapping fails.
+[00:01:12] Kwame Yilmaz: Sorry—one interruption. The 856 side is not just “after shipment” for us. Some clinical customers need the ASN staged before the truck leaves, so timing on outbound matters too.
+[00:01:26] Elena Kaur: Good to know. Where do errors get handled today—what happens when an 850 fails to create an order in SAP?
+[00:01:36] Zara Strand: The translator throws an error, sends an email to a shared mailbox, and someone rekeys it into SAP if it’s urgent. Last month we had about 40 failed 850s that needed manual touch. It’s not scalable.
+[00:01:52] Kwame Yilmaz: And the shared mailbox is the problem. I’d want a proper exception queue with the raw EDI payload, the SAP error, and a retry button. Not just an email that gets buried.
+[00:02:06] Elena Kaur: So error handling is a real requirement. Would you want automatic retries before it hits the exception queue?
+[00:02:14] Zara Strand: Yes. I’d say three retries over fifteen minutes, then park it in the exception queue and alert both of us. If SAP is down for maintenance, don’t burn all the retries in two minutes.
+[00:02:30] Kwame Yilmaz: Agreed on three retries. I’d also want a separate alert if the same trading partner has more than, say, five failures in an hour. That usually means a mapping issue, not a one-off.
+[00:02:45] Elena Kaur: That’s helpful. Let’s talk security and access. How do you expect the integration to authenticate to SAP S/4HANA and to the EDI side?
+[00:02:55] Zara Strand: For SAP, we’re using S/4HANA Cloud, and our security team wants OAuth client credentials, not basic auth. Secrets need to rotate on a schedule—probably every 90 days—and we need audit logs of who changed what.
+[00:03:12] Kwame Yilmaz: And the EDI translator has trading-partner-specific SFTP credentials. I don’t want those sitting in plain text in a config file. We had an audit finding about that at another company I worked at.
+[00:03:28] Elena Kaur: Understood. Our platform can store credentials in a vault, support OAuth to SAP, and keep an audit trail. Would IP allowlisting or mutual TLS be required for the EDI connections?
+[00:03:42] Zara Strand: IP allowlisting for the translator, yes. Mutual TLS is probably overkill for the legacy partners, but for the top two clinical distributors I’d consider it. Let’s put it as a nice-to-have, not a blocker.
+[00:03:59] Elena Kaur: Got it. Now on latency—when an 850 arrives, how quickly does it need to become a sales order in S/4HANA?
+[00:04:08] Zara Strand: For standard EDI orders, I’d say within fifteen minutes of receipt. That gives the ops team time to catch exceptions before the next planning cycle.
+[00:04:21] Kwame Yilmaz: Hmm, I don’t think that’s right. For 850s we agreed under five minutes, because the clinical customers expect near-real-time order confirmation. The fifteen-minute number was for 856 outbound, not inbound 850s.
+[00:04:39] Elena Kaur: Okay, I’m hearing a discrepancy: Zara, you’re saying fifteen minutes for standard 850s; Kwame, you’re saying under five for 850s and fifteen for 856s. Which should I use for the SLA?
+[00:04:53] Zara Strand: I still think fifteen is realistic for standard orders. The five-minute target may apply to a subset, but I don’t want to commit to that across the board.
+[00:05:06] Kwame Yilmaz: And I’m telling you the clinical subset is the one that matters. If we design to fifteen, we’ll miss the expectation. We can leave it open for now, but I don’t want to pretend we agree.
+[00:05:23] Elena Kaur: Fair enough—I’ll note it as unresolved and we can bring it to the technical deep dive. Let’s shift to budget. What range are you working with for the integration platform and implementation?
+[00:05:37] Zara Strand: For the first year, including implementation and subscription, I have approval for about $110,000. I’d prefer to stay under $95,000 if we can, but $110,000 is the ceiling.
+[00:05:52] Kwame Yilmaz: That lines up with what finance told me. The exception queue and audit logging are must-haves, so I’d rather protect those than add nice-to-haves.
+[00:06:05] Elena Kaur: Good. Are there any constraints on how the EDI translator and SAP communicate—on-premises, cloud, network zones?
+[00:06:15] Zara Strand: The translator is on-prem in our distribution center. SAP is cloud. So we’ll need a secure outbound connection from the translator to SAP, probably through our DMZ. No inbound ports into the distribution network.
+[00:06:32] Kwame Yilmaz: And for error handling, please make the exception queue searchable by trading partner and document number. When we’re on the phone with a customer, we need to find the failed 850 fast.
+[00:06:47] Elena Kaur: Noted. Searchable by partner, document number, and SAP error code. For the exception queue, who should get alerts—just you two, or a distribution ops group?
+[00:06:59] Zara Strand: A distribution ops group for the first-level alert, then escalate to Kwame and me after fifteen minutes if it’s not acknowledged. And please don’t send alerts for every retry—only after the final failure.
+[00:07:15] Kwame Yilmaz: Right. One alert per failed document, not one per retry. Otherwise people will mute the channel.
+[00:07:25] Elena Kaur: That’s a good point. On the security side, would you need field-level encryption for any clinical data in the 856, or is transport encryption plus SAP authorization enough?
+[00:07:39] Zara Strand: Transport encryption plus SAP authorization is enough for now. The 856s don’t contain patient data, just product and shipment details. But the audit log needs to show every payload accessed.
+[00:07:54] Kwame Yilmaz: And access to the raw payload should be role-based. I don’t want everyone in ops downloading EDI files.
+[00:08:04] Elena Kaur: Understood. I’ll capture role-based access and payload-level audit logging. Anything else that would make this integration a no-go?
+[00:08:14] Zara Strand: No major no-gos beyond what we covered. I’d want to see the error queue and the SAP authentication flow in a demo. And I’ll need a summary of the open latency question for our architecture review.
+[00:08:29] Kwame Yilmaz: Same here. If you can show the retry logic and the alerting in the demo, that will answer a lot. I’ll pull a couple of recent failed 850s so we can walk through them.
+[00:08:43] Elena Kaur: Great. I’ll send a recap today with the requirements we discussed, flag the latency SLA as unresolved, and propose a technical deep dive with a demo of error handling and SAP auth. Thanks, both.

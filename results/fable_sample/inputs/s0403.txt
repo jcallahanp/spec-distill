@@ -1,0 +1,32 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Larkspur Industries (fictional industrial pumps). Date: 2026-08-17. Call 1.
+# Participants: Marcus Larsen (CIO, Larkspur Industries), Jonah Kaur (Director of IT, Larkspur Industries), Omar Abernathy (Solutions Engineer, vendor)
+
+[00:00:06] Omar Abernathy: Thanks for making time today. I want to understand your current Workday-to-ADP process, the volumes and latency you need, security and compliance constraints, error handling, reporting, budget, and then we can align on next steps.
+[00:00:23] Marcus Larsen: Happy to do it. I'm the CIO at Larkspur Industries. We manufacture industrial pumps, and we have about one thousand two hundred employees across three plants. Workday is our HR system of record, and ADP handles payroll and tax filing.
+[00:00:39] Jonah Kaur: I'm Jonah, Director of IT. Today our integration is mostly manual CSV extracts twice a day, and the payroll team loads them into ADP. It is brittle, and exceptions are handled through email.
+[00:00:55] Omar Abernathy: That gives me a good baseline. How many new hires, terminations, and employee changes do you process in a typical week?
+[00:01:14] Marcus Larsen: About forty new hires a month, twenty-five terminations, and maybe one hundred eighty employee changes. We see a peak before the plant shutdown periods, but those are the normal volumes.
+[00:01:31] Omar Abernathy: What latency do you need for each type of change, and is there a formal SLA you want us to meet?
+[00:01:50] Jonah Kaur: New hires need to be in ADP within fifteen minutes of approval. Terminations need to reach ADP within five minutes so payroll and access cutoffs can happen quickly. Other employee changes need to sync within thirty minutes.
+[00:02:07] Omar Abernathy: Our platform is event-driven, so near-real-time is achievable, with a scheduled fallback poll every ten minutes if an event is missed. Does that align with what you are expecting?
+[00:02:28] Marcus Larsen: It is close, but we need guaranteed latency, not best effort. If a Workday event is delayed or dropped, we need an alert and a visible queue rather than a silent exception.
+[00:02:45] Omar Abernathy: Understood. Let's talk authentication and security. How do you want the platform to connect to Workday and ADP, and what controls are mandatory?
+[00:03:05] Jonah Kaur: We require OAuth with two-legged service authentication for Workday and ADP, no stored passwords, IP allowlisting, TLS one point two or higher, and secrets kept in our vault with quarterly rotation.
+[00:03:22] Omar Abernathy: That is supported. Are there specific compliance rules that will drive audit, retention, or data residency requirements?
+[00:03:45] Marcus Larsen: Yes. Because we are SOX in-scope, every change to payroll-affecting fields needs an immutable audit trail for seven years, showing who changed what and when. We also need segregation of duties, and for our small EU sales office, GDPR means EU employee data must stay in the EU region.
+[00:04:03] Omar Abernathy: So we need field-level audit logging, immutable retention, role separation, and regional data handling for US and EU employees. Is any cardholder data in scope?
+[00:04:23] Jonah Kaur: No card data, but bank account changes for direct deposit are sensitive. We need dual approval before a bank account change syncs to ADP, and every approval step must be in the audit trail.
+[00:04:40] Omar Abernathy: Let's move to error handling. What should happen when a transaction fails validation or ADP rejects it?
+[00:05:02] Marcus Larsen: No silent failures. We want three retries with backoff, then quarantine with a ticket to IT and payroll. We also need a daily error report by six a.m. local time and the ability to replay from quarantine after correction.
+[00:05:19] Omar Abernathy: That is clear. What reporting and reconciliation do you need beyond operational error reports?
+[00:05:39] Jonah Kaur: We need weekly reconciliation of active employees between Workday and ADP, with exceptions under one percent. We also want a monthly audit report and a dashboard showing failed transactions, latency, and open quarantine items.
+[00:05:59] Omar Abernathy: One suggestion: our platform has a prebuilt Workday-to-ADP connector with field mapping templates, anomaly detection on bank account changes, and a replay console. That could reduce build effort and give you a head start on the audit reporting.
+[00:06:23] Marcus Larsen: Maybe. Let's see it after we compare the field mapping against our requirements. I am interested, but I am not committing to the prebuilt connector until we finish the security review.
+[00:06:41] Omar Abernathy: Fair enough. What budget range and target timeline should I factor into the proposal?
+[00:07:04] Jonah Kaur: We have an implementation budget between thirty thousand and forty thousand dollars, and the annual subscription target is twenty-five thousand dollars. We want to go live by December first, before the year-end payroll freeze.
+[00:07:22] Omar Abernathy: For a December first go-live, I would plan discovery and field mapping in September, build and unit testing in early October, UAT by October fifteenth, and a parallel run for two pay cycles before cutover. Does that sequence work?
+[00:07:45] Marcus Larsen: That works if UAT starts on time. We need a parallel run for two pay cycles, production cutover before the year-end freeze, and a clear rollback plan if reconciliation does not meet the exception threshold.
+[00:08:07] Jonah Kaur: Please also include vendor support during UAT, an operations runbook, and training for two admins on our side.
+[00:08:29] Omar Abernathy: I will send a requirements summary, our security questionnaire, the Workday-to-ADP field mapping template, and preliminary pricing. Then we can schedule a technical deep dive with your security and payroll leads.
+[00:08:52] Marcus Larsen: Good. Send that to Jonah, and we will review it by Friday and decide the next step.

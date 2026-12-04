@@ -1,0 +1,180 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Pennywhistle & Crane Roasters",
+    "date": "2026-08-14",
+    "participants": [
+      {
+        "name": "Gus Tamberlane",
+        "role": "Owner",
+        "side": "customer"
+      },
+      {
+        "name": "Odette Marsh",
+        "role": "Office Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Kofi Renner",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Pennywhistle & Crane Roasters types daily sales into the books by hand. They want each day's Square sales posted to QuickBooks Online every night as one summary journal entry, with an email if it fails. No budget, date or volume was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall post each day's Square sales to QuickBooks Online every night as one summary journal entry.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day of Square sales, when the nightly run completes, then QuickBooks Online holds exactly one summary journal entry for that day."
+      ],
+      "source": {
+        "quote": "Every night the day's Square sales need to land in QuickBooks Online as one summary journal entry.",
+        "speaker": "Odette Marsh",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the nightly entry fails, the system shall send an email to the office address.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a nightly run that fails, when the failure is detected, then an email is sent to the office address."
+      ],
+      "source": {
+        "quote": "I'd like an email to the office address if it fails.",
+        "speaker": "Odette Marsh",
+        "timestamp": "00:03:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [],
+  "assumptions": [],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which QuickBooks Online accounts should the summary journal entry post to, and how are tax, tips, discounts and refunds split?",
+      "why_it_matters": "Only 'one summary journal entry' was stated; the entry's content is undefined.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many Square transactions are processed per day?",
+      "why_it_matters": "The customer would not guess; needed for sizing.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "By what time each night or morning must the entry be in QuickBooks Online?",
+      "why_it_matters": "Only 'every night' was stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "How should the integration authenticate to Square and QuickBooks Online, and who owns those accounts?",
+      "why_it_matters": "Not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "Should a failed nightly entry be retried automatically before or after the email, and what is the office email address?",
+      "why_it_matters": "Only an email on failure was requested.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-6",
+      "question": "Are there any tax, record-keeping or privacy requirements for the sales data?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-7",
+      "question": "What is the budget?",
+      "why_it_matters": "The owner deferred the question to next quarter.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-8",
+      "question": "When should the integration be running?",
+      "why_it_matters": "The owner has no date in mind.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-9",
+      "question": "How will success be judged?",
+      "why_it_matters": "Not discussed.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Square sales to QuickBooks Online."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "One summary journal entry per day; accounts and breakdown not discussed."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Customer declined to guess the daily transaction count."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Nightly, no time of day or deadline."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Email to the office address on failure; retries not discussed."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Deferred; ask next quarter."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No date in mind."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": []
+}

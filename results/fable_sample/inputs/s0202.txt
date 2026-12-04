@@ -1,0 +1,43 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Northvale City Services (fictional county utilities). Date: 2026-04-11. Call 1.
+# Participants: Theo Yilmaz (Security Architect, Northvale City Services), Maren Novak (Controller, Northvale City Services), Marcus Brennan (E-commerce Manager, Northvale City Services), Tomasz Nair (Integration Lead, Northvale City Services), Noor Calloway (Sales Engineer, vendor)
+
+[00:00:12] Noor Calloway: Thanks, everyone—Noor from the platform team. I want to map the HubSpot-to-QuickBooks Online flow, plus Slack alerts. Can each of you give me your role and what you need?
+[00:00:21] Tomasz Nair: Tomasz, integration lead. Right now we export HubSpot deals as CSV and Maren's team rekeys into QuickBooks Online. It's—yeah, it's not great. About 1,200 deals a month, maybe 300 become invoices.
+[00:00:39] Maren Novak: Controller. And I spend probably two days a month reconciling payment status. We need invoices and payments aligned, but I also need a clean audit trail for the county.
+[00:00:54] Marcus Brennan: Marcus, e-commerce manager. I own the public forms and the HubSpot deal pipeline for utility service requests. We get spikes—storm season, maybe 400 submissions in a day.
+[00:01:08] Theo Yilmaz: Theo, security architect. Before we go too far—PCI DSS is going to drive some of this. No card data in HubSpot fields, no card data in Slack. Full stop.
+[00:01:22] Noor Calloway: Understood. So systems are HubSpot as source, QuickBooks Online as target, Slack for notifications. Can we talk timeline first, then latency and reporting?
+[00:01:35] Tomasz Nair: Target go-live is July 15. We have a board update before then, so we need at least two weeks of parallel testing. So really end of June for the build.
+[00:01:49] Maren Novak: And July 15 is not flexible because of fiscal close—well, it's not a hard legal deadline, but it's hard for us. Sorry, Theo, go ahead.
+[00:02:00] Theo Yilmaz: I was going to say we also have the state records retention schedule. Audit logs need to be retained seven years, and integration logs can't leave US data centers. That's a legal requirement for us.
+[00:02:17] Noor Calloway: Got it. US-only logging, seven-year retention. Does that apply to Slack messages too, or just system records?
+[00:02:29] Theo Yilmaz: Slack is—hmm. Slack is not the system of record. But if we put customer names or invoice details in Slack, that becomes a record. So we need to minimize what goes into Slack.
+[00:02:45] Marcus Brennan: Right, and on workflow—when a service request comes in, I create a deal in HubSpot, set the service type, address, maybe meter number. Then Maren's team needs an invoice in QuickBooks Online.
+[00:03:01] Maren Novak: But not every deal becomes an invoice. Some are just inspections. So the integration can't blindly create invoices. It needs a trigger—maybe a stage change or a checkbox.
+[00:03:16] Noor Calloway: Makes sense. What latency do you need between the trigger and the QuickBooks invoice?
+[00:03:26] Tomasz Nair: For invoice creation, under five minutes. Payment status back to HubSpot, also five minutes. Contact and company sync can be nightly—that's fine.
+[00:03:40] Maren Novak: Wait, payment status under five minutes? I'd love that, but—okay, yes, if it's reliable. The reconciliation report can be daily. I don't need real-time reporting, just accurate by 6 a.m.
+[00:03:56] Noor Calloway: So mixed SLAs: five-minute invoice and payment status, nightly contacts, daily reconciliation by 6 a.m. What about failures—who gets alerted?
+[00:04:09] Tomasz Nair: Slack channel, #utility-integrations. But not every retry—only after three failures or if something's stuck more than fifteen minutes.
+[00:04:23] Theo Yilmaz: And the Slack alert can't include the customer's full address or any payment details. Just record ID and error code. Sorry—off topic, but we had a raccoon open a meter box last week, so I'm a little distracted by field issues.
+[00:04:41] Marcus Brennan: That's amazing. Did it—okay, no, we should stay on track. But yes, alert payload needs to be sanitized.
+[00:04:52] Noor Calloway: Noted. Let's go back to reporting. Maren, what reports do you need out of this?
+[00:05:05] Maren Novak: I need a monthly reconciliation: HubSpot deal ID, QuickBooks invoice number, invoice date, amount, payment status, and variance. If the amounts don't match, I need to know before close.
+[00:05:20] Marcus Brennan: And I need a HubSpot dashboard that shows pipeline by service type and whether an invoice exists. Right now I'm joining spreadsheets manually—it's terrible.
+[00:05:33] Noor Calloway: So reporting is both operational in HubSpot and financial in QuickBooks Online. Do you need the integration to create a separate reporting database?
+[00:05:45] Tomasz Nair: No—well, maybe not. We're not going to stand up a new warehouse for this. That's out of scope. Use the platform's logs plus native reports.
+[00:05:58] Maren Novak: And we are not syncing invoice PDFs or attachments. I know that sounds basic, but legal said no. QuickBooks keeps the PDF; HubSpot just needs the invoice number and status.
+[00:06:13] Noor Calloway: Clear—no PDFs, no attachments. What about historical data? Do we backfill old deals?
+[00:06:24] Maren Novak: Only current year and open items. We're not going to backfill 2019 through 2024. That's a hard no. It's too much cleanup.
+[00:06:37] Theo Yilmaz: And no direct database connections. The vendor—sorry, our platform—has to use APIs. We won't open firewall ports to QuickBooks or HubSpot databases.
+[00:06:52] Noor Calloway: Understood. API-only, no direct DB. For users—who touches this day to day?
+[00:07:04] Marcus Brennan: I do the deal stage changes. Maren's team approves invoice creation. Tomasz monitors the Slack channel. Theo reviews access quarterly.
+[00:07:17] Maren Novak: And we have two AP clerks, one backup. They need a simple exception queue—if something fails, they should see it without opening the integration platform.
+[00:07:31] Noor Calloway: Could Slack be the exception queue, or do you need a screen in HubSpot?
+[00:07:40] Marcus Brennan: Slack is fine for alerts, but—hold on, Tomasz, you were going to say something?
+[00:07:48] Tomasz Nair: I was going to say we need a retry button. Not for AP clerks—for me. If a sync fails, I need to replay that one record without duplicating the invoice.
+[00:08:03] Noor Calloway: Idempotency by deal ID, then. That's important. Any other compliance rule that changes the design?
+[00:08:15] Theo Yilmaz: PCI DSS means card data never leaves the payment page. We tokenize before HubSpot. Also—state data residency: logs in US, seven years. If your platform can't do that, we can't sign.
+[00:08:32] Noor Calloway: That's clear. Next steps: I'll draft an interface spec with five-minute invoice latency, nightly contacts, Slack sanitized alerts, API-only, no PDFs, no backfill before 2025, and US logging. Then we review with Theo and Maren.
+[00:08:50] Maren Novak: Perfect. And please include the reconciliation report mockup—that's the part my auditors will ask about first. Thanks, everyone.

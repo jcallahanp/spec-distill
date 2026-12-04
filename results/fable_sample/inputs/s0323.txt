@@ -1,0 +1,21 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Harrowgate Industries (fictional industrial pumps). Date: 2026-11-01. Call 1.
+# Participants: Maren Osei (Operations Manager, Harrowgate Industries), Chloe Ferreira (Integration Lead, Harrowgate Industries), Aisha Moreau (CIO, Harrowgate Industries), Lucia Haddad (Account Executive, vendor)
+
+[00:00:02] Lucia Haddad: Hi everyone, thanks for making time. I’m Lucia from the integration platform team—how’s the week going over at Harrowgate?
+[00:00:14] Maren Osei: Busy, honestly. We’re an industrial pump manufacturer, and right now our partner order and inventory files come in as CSV drops over SFTP—about six partners, roughly forty files a day, maybe twenty thousand lines. We stitch those into Oracle EBS mostly by hand. It’s... not fun.
+[00:00:29] Chloe Ferreira: And I’m Chloe, I own the integration side. Today there’s a scheduled job that pulls from SFTP, but it’s brittle—if a file format shifts or a partner renames a column, someone’s paged. We also post failures into a Microsoft Teams channel, but it’s manual.
+[00:00:44] Aisha Moreau: Sorry—I was jumping off another call. Aisha, CIO. From my side, let’s target five-minute end-to-end latency from file arrival to EBS posting. That’s the bar I’d like.
+[00:01:01] Lucia Haddad: Got it. And on security—how are you handling SFTP authentication today? Are these key-based, any PGP encryption, IP allowlisting?
+[00:01:18] Chloe Ferreira: It’s SSH keys per partner, rotated quarterly, and most partners PGP-encrypt the CSVs. We’d want the platform to keep keys in a vault, not in scripts, and restrict production access. Oracle EBS credentials definitely can’t be shared across users.
+[00:01:36] Aisha Moreau: And because we’re SOX-scoped, the integration needs an immutable audit trail—who changed a mapping, which file posted, any reprocessing. Seven-year retention, segregation of duties, and no direct production edits without approval. That’s not optional.
+[00:01:52] Lucia Haddad: Understood. Who touches this day to day, and what’s their workflow when something fails?
+[00:02:12] Maren Osei: Our ops coordinators—three of them—watch the Teams channel and the exception queue. If a partner file fails validation, they need to see the row-level error, maybe correct the partner mapping, and resubmit. They should not have to log into EBS for routine retries.
+[00:02:29] Lucia Haddad: What reporting do you need? Daily success/failure, reconciliation counts, that kind of thing?
+[00:02:48] Chloe Ferreira: Yes—a daily report by partner with file counts, accepted/rejected rows, and EBS posting totals. We also need a reconciliation report that matches source line counts to EBS receipt lines, because finance asks. Ideally visible in Teams or a dashboard, not just email.
+[00:03:07] Maren Osei: Actually, let me walk back the five-minute SLA. The partner batches are hourly, so fifteen minutes from arrival to EBS is more realistic for us. But failure alerts should still hit Teams within five minutes.
+[00:03:25] Lucia Haddad: That helps. What does success look like in the first ninety days?
+[00:03:42] Aisha Moreau: Ninety-nine-point-five percent of files processed without manual intervention, zero shared production credentials, and every SOX-relevant action searchable in audit. If we’re still manually reconciling weekly, we’ve missed it.
+[00:03:59] Lucia Haddad: And timeline—what are you aiming for?
+[00:04:18] Chloe Ferreira: Pilot with two partners by mid-January, then all six by end of March. We’d need a test EBS environment and a Teams webhook set up early. If the pilot proves the audit trail and reconciliation, we can move fast.
+[00:04:39] Lucia Haddad: Perfect. Next steps from me: I’ll send a short requirements summary, a security questionnaire, and a proposed pilot plan by Wednesday. Can we book a follow-up with Chloe and Aisha end of next week to validate the mapping and SOX controls?

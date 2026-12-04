@@ -1,0 +1,541 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Larkspur Credit Union",
+    "date": "2026-01-01",
+    "participants": [
+      {
+        "name": "Mateo Achebe",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Ishikawa",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Larkspur Credit Union's equipment leasing arm moves employee and contractor changes from Workday to ADP with heavy manual work, mostly around terminations and rehires. Phase one is an accurate, on-time Workday-to-ADP sync with error handling, reporting and compliance controls; Mailchimp is phase two. Phase one must be live by April 15, 2026, before the next benefits cycle.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send employee and contractor changes from Workday to ADP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee or contractor change in Workday, when the sync runs, then it is in ADP."
+      ],
+      "source": {
+        "quote": "success is getting employee and contractor changes from Workday into ADP accurately and on time",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:00:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall cover the full employee and contractor population.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 850 employees and 120 contractors (970 people), when synced, then all are covered."
+      ],
+      "source": {
+        "quote": "We have about 850 employees and 120 contractors, so roughly 970 people total",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:00:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle weekly change volume, including peaks.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 15 to 30 changed records in a week, when processed, then all sync.",
+        "Given 100 or more changed records in a week, when processed, then all sync."
+      ],
+      "source": {
+        "quote": "Weekly changes are usually 15 to 30 records",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:00:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include Mailchimp in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one go-live, when scope is reviewed, then no Mailchimp sync is included."
+      ],
+      "source": {
+        "quote": "Phase two would be Mailchimp, but I don't want to mix that into the first go-live",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:00:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync core employee data: legal name, employee ID, department, cost center, location, job code, manager, pay rate, tax setup and status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Workday record, when synced, then each listed field is in ADP.",
+        "Given the field mapping, when counted, then it covers about 38 fields, some conditional."
+      ],
+      "source": {
+        "quote": "Core employee data: legal name, employee ID, department, cost center, location, job code, manager, pay rate, tax setup, and status",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:02:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall handle terminations and rehires without manual work.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination or rehire in Workday, when synced, then ADP is correct without manual correction."
+      ],
+      "source": {
+        "quote": "We also need terminations and rehires handled cleanly",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:02:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall place it in an error queue with the reason.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record rejected by ADP, when it fails, then the error queue shows the record and the reason."
+      ],
+      "source": {
+        "quote": "We need an error queue with the reason, not just a failed status",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry up to three times and then alert HR ops and the project lead.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing record, when 3 retries fail, then HR ops and Mateo Achebe are alerted."
+      ],
+      "source": {
+        "quote": "Retry up to three times, then alert HR ops and me",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a failure occurs near payroll cutoff, the system shall hard stop and raise a clear alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure near the cutoff of noon two business days before a pay run, when it occurs, then processing stops and an alert is sent."
+      ],
+      "source": {
+        "quote": "If it's near payroll cutoff, we need a hard stop and a clear alert",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall deliver a daily reconciliation report by 7 a.m. showing records sent, accepted, failed and pending.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day, when it is 7 a.m., then a CSV report with sent, accepted, failed and pending counts is available."
+      ],
+      "source": {
+        "quote": "Daily reconciliation report by 7 a.m. showing records sent, accepted, failed, and pending",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:04:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard view of the reconciliation data.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given the dashboard, when opened, then it shows the same counts as the CSV report."
+      ],
+      "source": {
+        "quote": "CSV is fine, plus a dashboard view would help",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:04:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall record who changed what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change, when audited, then the user, the change and the time are recorded."
+      ],
+      "source": {
+        "quote": "we need a record of who changed what and when",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:04:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, when 7 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "we need to retain those logs for seven years",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:04:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt PII in transit and at rest and enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given PII, when moved or stored, then it is encrypted.",
+        "Given a user, when accessing data, then access follows their role."
+      ],
+      "source": {
+        "quote": "PII has to be encrypted in transit and at rest, role-based access, audit logs, and data residency in the US",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep data resident in the US.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given employee data, when stored or processed, then it stays in the US."
+      ],
+      "source": {
+        "quote": "data residency in the US",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall support quarterly access reviews with evidence for auditors.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a quarter, when it ends, then access review evidence can be produced for auditors."
+      ],
+      "source": {
+        "quote": "we also need quarterly access reviews and evidence for auditors",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall process at least 99.5 percent of records without manual intervention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a period of syncs, when measured, then at least 99.5% of records needed no manual intervention.",
+        "Given go-live, when payroll prep is measured, then it takes three hours instead of about two days."
+      ],
+      "source": {
+        "quote": "At least 99.5 percent of records processed without manual intervention",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:07:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall cause zero missed pay runs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given pay runs after go-live, when counted, then 0 were missed due to integration errors."
+      ],
+      "source": {
+        "quote": "zero missed pay runs due to integration errors",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:07:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall run daily at 6 a.m. and at 6 p.m. for same-day changes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a normal day, when checked, then runs occurred at 6 a.m. and 6 p.m."
+      ],
+      "source": {
+        "quote": "Daily at 6 a.m., plus a 6 p.m. run for same-day changes",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When it is payroll week, the system shall add a 10 p.m. run.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given payroll week, when checked, then a 10 p.m. run occurred each day."
+      ],
+      "source": {
+        "quote": "During payroll week, add a 10 p.m. run",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an emergency correction is needed at a weekend, the system shall allow a run with an audit trail.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a weekend emergency run, when audited, then it has an audit trail entry.",
+        "Given a normal weekend, when checked, then no run occurred."
+      ],
+      "source": {
+        "quote": "Weekends only if there's an emergency correction, but we need an audit trail for those",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:08:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Payroll runs twice a month; cutoff is noon two business days before each pay run.",
+      "source": {
+        "quote": "Our payroll cutoff is noon two business days before each pay run",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase one must be live by April 15, 2026.",
+      "source": {
+        "quote": "Phase one needs to be live by April 15, 2026",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Phase two (Mailchimp) is targeted for Q3, maybe September 30, 2026, and must not delay payroll.",
+      "source": {
+        "quote": "Phase two, honestly, is Q3",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "compliance",
+      "statement": "As a financial institution, employee tax data must not sit in a shared folder.",
+      "source": {
+        "quote": "We can't have employee tax data sitting in some shared folder",
+        "speaker": "Mateo Achebe",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Phase two would sync about 970 contacts with 5 to 10 updates a day to Mailchimp.",
+      "risk_if_wrong": "Only a high-level estimate; it is to be scoped after phase one."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How should the integration authenticate to Workday and ADP?",
+      "why_it_matters": "Encryption and role-based access were given, no authentication method.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-2",
+      "question": "What budget is available for phase one?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-3",
+      "question": "How close to the cutoff counts as near payroll cutoff for the hard stop?",
+      "why_it_matters": "The trigger window was not defined.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Workday to ADP; Mailchimp in phase two."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Core fields listed, about 38."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "970 people; 15 to 30 changes a week, 100 or more at peak."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Runs at 6 a.m. and 6 p.m., 10 p.m. in payroll week."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Encryption and role-based access; no auth method."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Error queue, three retries, alerts, hard stop near cutoff."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "Seven-year logs, US residency, quarterly access reviews."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "April 15, 2026 for phase one."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-OTH-2"
+      ],
+      "note": "99.5 percent automatic, zero missed pay runs."
+    }
+  },
+  "conflicts": []
+}

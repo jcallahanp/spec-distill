@@ -1,0 +1,43 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Hotels (fictional event venues). Date: 2026-04-25. Call 1.
+# Participants: Noor Okafor (Compliance Officer, Embervale Hotels), Zara Whitfield (Integration Lead, Embervale Hotels), Ken Bianchi (Clinical Systems Analyst, Embervale Hotels), Maren Nair (Sales Engineer, vendor)
+
+[00:00:15] Maren Nair: Hi everyone, thanks for making time. I’m Maren Nair, sales engineer on the integration platform side. How’s everyone doing today?
+[00:00:27] Zara Whitfield: Good, thanks. Zara Whitfield, integration lead here at Embervale Hotels. It’s been a busy morning—my commute was 42 minutes because of construction.
+[00:00:37] Noor Okafor: Noor Okafor, compliance officer. I’m well. The weather outside is 68 and sunny, which is nice for a change.
+[00:00:49] Ken Bianchi: Ken Bianchi, clinical systems analyst. I’m doing fine. The baseball game last night ended 7-4, so that was exciting.
+[00:00:57] Maren Nair: Great to meet you all. I understand you’re looking to integrate Oracle OPERA PMS with Snowflake. Can you walk me through the current setup and what you’re hoping to achieve?
+[00:01:12] Zara Whitfield: Sure. We use OPERA PMS across our 12 event venues and 3 hotels. It handles bookings, room assignments, and event space scheduling. We want to pull that data into Snowflake for consolidated reporting.
+[00:01:22] Maren Nair: Got it. So OPERA is the source of truth for bookings and events. What volume are we talking about—how many events or transactions per day?
+[00:01:40] Zara Whitfield: On average, we process about 1,800 event bookings per month across all venues. That translates to roughly 60 to 80 new or updated records per day. Plus room stays: about 450 rooms per night, so around 1,200 check-in/out transactions daily.
+[00:01:52] Ken Bianchi: And from the reporting side, we also need to capture changes to event status—like when a booking moves from tentative to confirmed. That’s maybe another 200 updates per day.
+[00:02:02] Maren Nair: Thanks. Now, what latency do you need for the data to appear in Snowflake? Is real-time necessary, or would batch sync work?
+[00:02:17] Zara Whitfield: Our reporting team wants near real-time for occupancy and event revenue dashboards. We’d like data to land in Snowflake within 5 minutes of the change in OPERA. Can your platform support that SLA?
+[00:02:29] Maren Nair: Yes, we can do 5-minute latency with incremental syncs. We’ll need to configure change data capture on the OPERA side. Now, compliance—Noor, can you share any requirements around data privacy and retention?
+[00:02:47] Noor Okafor: Absolutely. We handle guest payment data, so PCI DSS compliance is mandatory. We also need GDPR compliance for European guests. That means data in Snowflake must be encrypted at rest and in transit, and we need audit logs for all access.
+[00:02:57] Maren Nair: Understood. We support encryption and detailed audit trails. Are there any data elements you explicitly want to exclude from the integration? For example, sensitive payment details?
+[00:03:17] Noor Okafor: Yes, we are not going to sync full credit card numbers or CVV codes into Snowflake. That’s out of scope. We’ll mask or tokenize payment fields before they leave OPERA. Also, we won’t include historical data prior to January 1, 2025—that’s a hard no.
+[00:03:29] Maren Nair: Clear. No historical data before 2025, and no raw payment data. Now, on authentication and security—how do you want to authenticate the integration? API keys, OAuth, or something else?
+[00:03:44] Zara Whitfield: We prefer OAuth 2.0 with client credentials for the OPERA API. And we need IP whitelisting on your platform side. Also, all connections must use TLS 1.3.
+[00:03:56] Ken Bianchi: And for Snowflake, we’ll use a dedicated service account with key-pair authentication. We rotate keys every 90 days.
+[00:04:05] Maren Nair: Perfect. Let’s talk reporting. What specific reports or dashboards will consume this data? That helps us design the schema.
+[00:04:17] Zara Whitfield: We need daily occupancy forecasts, event revenue by venue, and booking pace comparisons. The dashboards refresh every 15 minutes during business hours.
+[00:04:27] Ken Bianchi: Also a compliance report that shows data lineage—which OPERA records fed into Snowflake and when. That’s for audit purposes.
+[00:04:42] Maren Nair: Got it. So you need both transformed data and lineage metadata. Now, what about the volume of historical data you do want—since you’re excluding pre-2025, what’s the starting volume from January 2025 onward?
+[00:04:56] Zara Whitfield: From Jan 2025 to now, we have about 15,000 event records and 120,000 room-night records. That’s a one-time backfill. After that, it’s incremental.
+[00:05:04] Noor Okafor: And we need the backfill to complete within 48 hours. Is that feasible?
+[00:05:14] Maren Nair: Yes, with parallel loading. Let’s confirm the source system details. OPERA PMS—which version and deployment? On-prem or cloud?
+[00:05:26] Zara Whitfield: We’re on OPERA Cloud, version 5.6. It’s a multi-tenant cloud instance. We have API access enabled for our properties.
+[00:05:38] Ken Bianchi: One thing: OPERA Cloud has rate limits on its API—about 10 requests per second per tenant. Can your platform handle throttling and retries?
+[00:05:53] Maren Nair: Yes, we have built-in rate limiting and exponential backoff. We’ll configure it to stay under 10 RPS. Now, any other systems involved? The scenario says extra is null, but I’ll ask anyway—any other data sources?
+[00:06:03] Zara Whitfield: Not for phase one. We’re keeping it to OPERA to Snowflake. We might add POS later, but that’s not in scope now.
+[00:06:15] Noor Okafor: And just to be clear, we are not going to include any guest personally identifiable information like email addresses or phone numbers in the Snowflake dataset unless it’s hashed. That’s a privacy requirement.
+[00:06:25] Maren Nair: Understood—hashed or excluded. Let’s talk about error handling and monitoring. What’s your expectation for failed records?
+[00:06:37] Ken Bianchi: We need alerts if any record fails to sync for more than 15 minutes. And a dead-letter queue where we can inspect and replay failed records.
+[00:06:46] Maren Nair: We can do that. What about data transformation—do you want raw data in Snowflake or pre-aggregated tables?
+[00:07:00] Zara Whitfield: Both. Raw landing tables in a staging schema, then we’ll build transformation models in Snowflake. Your platform should handle the extraction and loading; we’ll do transformation in Snowflake.
+[00:07:08] Maren Nair: Perfect. So ELT pattern. Now, timeline. When do you need this live?
+[00:07:18] Noor Okafor: We’d like to go live by June 15, 2026—that’s before our peak summer event season. Can you meet that?
+[00:07:33] Maren Nair: That’s about seven weeks from now. With your team’s availability, yes. Next steps: I’ll send a technical requirements document and a proposed architecture by Wednesday. Can we schedule a follow-up call for Friday at 10 AM?
+[00:07:43] Zara Whitfield: Friday at 10 works. Please include the SLA details for the 5-minute latency and the security controls in the doc.
+[00:07:49] Maren Nair: Will do. Thanks everyone, talk soon.

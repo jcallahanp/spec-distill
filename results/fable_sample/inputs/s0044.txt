@@ -1,0 +1,38 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Hollisford Components (fictional auto parts). Date: 2026-11-23. Call 1.
+# Participants: Mei Moreau (Supply Chain Manager, Hollisford Components), Femi Kowalski (Registrar, Hollisford Components), Arjun Ruiz (HR Systems Manager, Hollisford Components), Grace Varga (Sales Engineer, vendor)
+
+[00:00:12] Grace Varga: Hi everyone, thanks for making time. I’m Grace Varga, sales engineer. I think we have Mei, Femi, and Arjun? Can you each say a quick word on your role?
+[00:00:25] Mei Moreau: Hi Grace, Mei Moreau, Supply Chain Manager. I own order flow and the planning handoff into NetSuite.
+[00:00:39] Femi Kowalski: Femi Kowalski, Registrar. I handle compliance records and master data governance, so I’ll probably ask about audit trail.
+[00:00:52] Arjun Ruiz: Arjun Ruiz, HR Systems Manager. I’m covering integration access and user provisioning with our IT team today.
+[00:01:06] Grace Varga: Perfect. So the goal is Salesforce to NetSuite for Hollisford Components, auto parts. What’s driving this now?
+[00:01:24] Mei Moreau: We’re getting more OEM programs, and the quote-to-order handoff is too manual. Sales closes in Salesforce, then we re-key into NetSuite. We need accounts, contacts, quotes, and orders to flow.
+[00:01:42] Grace Varga: Got it. Which Salesforce objects are in scope? Accounts, contacts, opportunities, quotes, orders?
+[00:02:00] Mei Moreau: Accounts and contacts, definitely. Quote-to-order, yes. Opportunities maybe phase two. Our PDS—product data sheet—is not in Salesforce yet, so don’t include that.
+[00:02:15] Grace Varga: Okay. For volume, what are we talking about for orders and accounts?
+[00:02:37] Mei Moreau: Orders are a few thousand a month. Let’s say 3,000 sales orders, plus lines. Account changes are maybe a few hundred a month, not huge.
+[00:02:55] Grace Varga: That helps. And latency—how fast do orders need to appear in NetSuite?
+[00:03:10] Mei Moreau: Orders need to be pretty fast. Under 15 minutes is fine. Account and contact updates can be hourly, honestly.
+[00:03:24] Femi Kowalski: Wait, Mei, for credit holds we said near real-time, right? Sorry, I’m jumping in.
+[00:03:42] Mei Moreau: Yes, good catch. If a credit hold is released in Salesforce, NetSuite should see it in five minutes or less. The new order itself can be 15 minutes.
+[00:04:00] Grace Varga: So split SLAs: order creation 15 minutes, credit status five minutes, account and contact hourly. Is that right?
+[00:04:15] Mei Moreau: That’s right. Also, I should correct my volume—3,000 was order lines, not sales orders. Sales orders are closer to 1,200 a month. Credit holds are maybe 200.
+[00:04:30] Grace Varga: Understood. Error handling—what should happen if a record fails?
+[00:04:55] Mei Moreau: Don’t create partial orders in NetSuite. If it fails, put it in an exception queue, retry maybe three times over 15 minutes, then alert supply chain and IT. We need to see the Salesforce ID and the error.
+[00:05:17] Femi Kowalski: And the exception log needs to be retained. We call that the CIL—compliance incident log—internally. It’s basically our audit evidence for who touched what.
+[00:05:37] Arjun Ruiz: Can I add access? The exception queue should be role-based. We use SSO, so no shared credentials. We need least privilege and admin actions logged.
+[00:05:55] Grace Varga: Yes. We can map roles and log admin changes. For compliance, what retention period are we designing for?
+[00:06:16] Femi Kowalski: Seven years for order and audit records. We’re IATF 16949, so traceability matters. Also field-level mapping documentation—we need to show how Salesforce fields become NetSuite fields.
+[00:06:36] Arjun Ruiz: And no employee HR data in this flow. Just business contacts. If any personal data comes over, it should be limited to name, email, phone.
+[00:06:51] Grace Varga: Good. Timeline? When do you want phase one live?
+[00:07:12] Mei Moreau: Phase one by mid-February 2027. We have a model launch in March, so we can’t have re-keying then. Phase two, maybe July, would add opportunity sync and returns.
+[00:07:30] Grace Varga: So phase one accounts, contacts, quote-to-order, credit status; phase two opportunities and returns. Does that match?
+[00:07:52] Mei Moreau: Yes, that matches. Keep opportunity sync in phase two. Phase one is just quote-to-order, not opportunity-to-quote.
+[00:08:12] Femi Kowalski: We also need a dry-run period. Two weeks of parallel validation before cutover, with a reconciliation report.
+[00:08:29] Grace Varga: That’s reasonable. What about NetSuite duplicate prevention? Match on customer number or external ID?
+[00:08:48] Mei Moreau: Use Salesforce ID as external ID. But our customer number is the ERP account number. We call it the CAN—customer account number. Use both if possible.
+[00:09:06] Arjun Ruiz: One more thing—user provisioning. When someone changes roles in Salesforce, do we need that to affect NetSuite access? I’d say no for phase one; keep access separate.
+[00:09:24] Grace Varga: Okay, so phase one excludes user provisioning. I’ll draft an outline: objects, SLAs, error queue, compliance retention, phase plan, and timeline. Can you send sample field mappings and a few anonymized order payloads?
+[00:09:44] Mei Moreau: Yes, I’ll send order samples and the credit-hold status list. Femi can send the retention policy. Arjun, can you send the SSO roles?
+[00:10:02] Grace Varga: Great. I’ll follow up with a discovery summary and a proposed workshop for next week. Thanks everyone.

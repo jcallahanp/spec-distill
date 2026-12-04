@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Fenmarrow Home Goods (fictional home goods retail). Date: 2026-02-13. Call 1.
+# Participants: Ingrid Ishikawa (HR Systems Manager, Fenmarrow Home Goods), Zara Ishikawa (E-commerce Manager, Fenmarrow Home Goods), Sofia Oyelaran (Solutions Engineer, vendor)
+
+[00:00:08] Sofia Oyelaran: Hi Ingrid, hi Zara. Thanks for making time. I’ve got us down for a discovery chat on Salesforce to NetSuite, and I know Microsoft Teams is in the mix too. Before we dig in, how’s your week going?
+[00:00:21] Ingrid Ishikawa: Busy, but good. We’re in the middle of performance reviews, so I’m juggling that and this integration intake.
+[00:00:35] Zara Ishikawa: Same here. We just wrapped a Valentine’s promotion, so order volume is a little spiky right now.
+[00:00:49] Sofia Oyelaran: Got it. Let’s keep this practical, then. Can you walk me through the current flow from Salesforce to NetSuite today? What gets entered where, and roughly what volume are we talking about?
+[00:01:10] Zara Ishikawa: Today, e-commerce orders land in Salesforce through our storefront connector, and then finance rekeys a lot into NetSuite. It’s not great. We’re doing about two thousand five hundred orders a month on average, but peak is a few thousand, and it’s hard to pin down because returns and exchanges get messy.
+[00:01:35] Ingrid Ishikawa: Sorry, Zara, just to jump in—can I add that Teams is where a lot of the handoffs happen now? People post order exceptions in a channel, and someone manually fixes them.
+[00:01:53] Sofia Oyelaran: That’s helpful, thank you. So Teams is an alerting and handoff layer today. I’d like to come back to error handling in a minute. First, reporting—what do you need to see after orders sync?
+[00:02:14] Zara Ishikawa: We need a daily order summary by channel, and we need to know when an order fails to create in NetSuite. Right now I’m pulling a Salesforce report and comparing it to a NetSuite saved search, which is painful.
+[00:02:36] Ingrid Ishikawa: And from my side, I need reporting on who changed what. If we’re syncing customer or order data, I need an audit view. HR isn’t the owner of orders, but I get pulled into access reviews and compliance questions.
+[00:02:59] Sofia Oyelaran: Understood. On auth and security, how do you handle access to Salesforce and NetSuite today? Are you using SSO, and do you have separate integration users?
+[00:03:20] Ingrid Ishikawa: We use SSO for people, but integration accounts are separate. We can’t use a named person’s credentials. We need a dedicated integration user with least privilege. And we need to rotate secrets on a schedule—probably every ninety days.
+[00:03:44] Zara Ishikawa: Also, please don’t ask us to give admin access. We had a vendor do that before and security pushed back hard.
+[00:04:02] Sofia Oyelaran: Completely fair. We’d recommend scoped API roles and OAuth where available. I’ll need to confirm the exact NetSuite role permissions, but we can map that. On compliance, are there specific retention or audit requirements?
+[00:04:24] Ingrid Ishikawa: Yes. Audit logs need to be retained for seven years, and we need to be able to show field-level changes for order status and customer email. We also have a privacy review because customer email is personal data.
+[00:04:48] Zara Ishikawa: And no, we are not going to sync historical orders in phase one. That’s out of scope. We only want new orders from the go-live date forward.
+[00:05:05] Sofia Oyelaran: Noted—no historical backfill in phase one. That helps narrow the mapping. For error handling, what should happen when an order fails to sync? Who needs to know, and how fast?
+[00:05:27] Zara Ishikawa: A few people need to know. The e-commerce ops team and finance. Post it to a Teams channel, maybe with a link to the Salesforce record. And it needs to retry automatically a couple of times before it gives up.
+[00:05:49] Ingrid Ishikawa: We need a clear error queue, not just a chat message. Teams is fine for notification, but the source of truth should be a dashboard or log with status. And we need to see the error reason in plain language.
+[00:06:12] Sofia Oyelaran: Agreed. In our platform we typically do automatic retries, then route to an error queue with a Teams notification. Would you want a separate channel for NetSuite sync failures, or use an existing one?
+[00:06:33] Zara Ishikawa: A separate channel, please. Something like “NetSuite Order Sync Alerts.” And only the ops and finance leads should be in it.
+[00:06:50] Ingrid Ishikawa: We’ll need to confirm membership through Teams groups, not manual adds. Security won’t want a channel where anyone can invite themselves.
+[00:07:08] Sofia Oyelaran: That makes sense. Let me ask about timing—how quickly does an order need to appear in NetSuite after it’s created in Salesforce?
+[00:07:26] Zara Ishikawa: Pretty fast. Within an hour is fine for most orders, but during promotions we’d like closer to fifteen minutes. We don’t need real-time.
+[00:07:45] Ingrid Ishikawa: And for the audit trail, we need to know the timestamp of each attempt, the user or system that made the change, and the before-and-after value. That’s a compliance requirement.
+[00:08:07] Sofia Oyelaran: Good. I’m also thinking about reporting on sync health—success rate, failure count, average latency. Would that be useful?
+[00:08:25] Zara Ishikawa: Yes, definitely. We need a weekly summary for the ops meeting. Nothing fancy—just order count, failures, and unresolved items. Maybe emailed or posted in Teams.
+[00:08:44] Ingrid Ishikawa: I’d prefer Teams for the weekly summary, but the audit log needs to be exportable. Our compliance team won’t accept screenshots.
+[00:09:02] Sofia Oyelaran: Understood. So next steps from my side: I’ll draft a high-level mapping for new orders only, note the scoped integration users and OAuth, and come back with a proposed error-handling flow with Teams notifications. Can you send me your current Salesforce order fields and a sample NetSuite sales order?
+[00:09:27] Zara Ishikawa: Yes, I’ll send the field list and a sample by Monday. I’ll also include the Teams channel names we use now.
+[00:09:41] Ingrid Ishikawa: I’ll loop in security for the auth and retention review. Let’s aim to have that before the next call.
+[00:09:55] Sofia Oyelaran: Perfect. Thanks both—I’ll send a recap and a short question list today. Talk soon.

@@ -1,0 +1,335 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ostlund Supply",
+    "date": "2026-05-27",
+    "participants": [
+      {
+        "name": "Elena Strand",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Chloe Ferreira",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ostlund Supply receives EDI 850 orders into a legacy order tool and keys some into SAP S/4HANA by hand, which is messy. It wants inbound 850s from its top 20 trading partners to become SAP sales orders within minutes, under SOX controls, with 856 ASNs and more partners in a later phase. The aim is cleaner EDI orders in SAP before peak season.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall turn inbound EDI 850 purchase orders from the top 20 trading partners into SAP S/4HANA sales orders (phase one).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 850 from one of the top 20 partners, then a matching sales order exists in SAP S/4HANA without manual keying."
+      ],
+      "source": {
+        "quote": "Phase one is inbound 850s from our top 20 trading partners into SAP sales orders.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:01:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall add outbound 856 ASNs and possibly more trading partners in phase two.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given phase two, then 856 ASNs flow for the agreed partners."
+      ],
+      "source": {
+        "quote": "Phase two would add outbound 856 ASNs and maybe more partners.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:01:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand EDI messages a month, closer to ten thousand at peak.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 10,000 messages in a peak month, then all are processed."
+      ],
+      "source": {
+        "quote": "It's a few thousand a month, maybe closer to ten thousand at peak.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an 850 is received, the system shall create the SAP order within a few minutes, not in overnight batches.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 850 received at time T, then the SAP sales order exists within a few minutes, before the next planning cut."
+      ],
+      "source": {
+        "quote": "Pretty fast—ideally within a few minutes.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:02:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail for every EDI-to-SAP order change, for SOX.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any order created or changed through the integration, then an audit entry records it."
+      ],
+      "source": {
+        "quote": "We need audit trail for every EDI-to-SAP order change, role-based access, and no shared service accounts.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without the required role, then access to the integration is refused."
+      ],
+      "source": {
+        "quote": "role-based access, and no shared service accounts",
+        "speaker": "Elena Strand",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use no shared service accounts and tie EDI partner IDs and credentials to named integration users.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each EDI partner credential, then it maps to one named integration user and no shared account exists."
+      ],
+      "source": {
+        "quote": "The EDI partner IDs and credentials have to be tied to named integration users.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map partner item numbers to SAP material masters, plus sold-to and ship-to.",
+      "priority": "should",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We have spreadsheets for the top partners, but they're not consistent.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:03:55",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "SAP S/4HANA runs in private cloud; an older middleware layer of file drops and manual checks exists.",
+      "source": {
+        "quote": "S/4HANA private cloud.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:01:18",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "Scope must stay small: the customer does not want to boil the ocean.",
+      "source": {
+        "quote": "Sorry—one quick interruption—we do not want to boil the ocean.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:01:18",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Cleaner EDI orders in SAP are wanted before peak season.",
+      "source": {
+        "quote": "We're trying to get EDI orders cleaner into SAP before peak season.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:00:23",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "compliance",
+      "statement": "SOX is the main compliance driver.",
+      "source": {
+        "quote": "SOX is the big one.",
+        "speaker": "Elena Strand",
+        "timestamp": "00:03:19",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The existing EDI provider stays in place and hands 850s to the integration.",
+      "risk_if_wrong": "A different entry point changes the design."
+    },
+    {
+      "id": "A-2",
+      "statement": "The legacy order tool is bypassed for the top 20 partners in phase one.",
+      "risk_if_wrong": "Orders may be double-entered."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which fields are needed, and can the customer supply a consistent mapping of partner item numbers, sold-to and ship-to to SAP master data?",
+      "why_it_matters": "Existing spreadsheets are not consistent.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the split between 850 and 856 messages, and the volume for the top 20 partners alone?",
+      "why_it_matters": "Elena did not have the split.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many minutes is 'a few', and when are the planners' cut times?",
+      "why_it_matters": "No number was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What should happen when an 850 fails mapping or SAP rejects the order?",
+      "why_it_matters": "Not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "When does peak season start and what is the go-live date?",
+      "why_it_matters": "Only 'before peak season' was said.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-7",
+      "question": "What measurable result defines success for phase one?",
+      "why_it_matters": "Not stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-8",
+      "question": "Are 856 ASNs inbound from trading partners or outbound to them?",
+      "why_it_matters": "Elena described 856s as coming from trading partners and later as outbound.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "EDI provider, legacy order tool, SAP S/4HANA private cloud, old middleware; 856 direction unclear."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Mapping need raised by vendor; source spreadsheets inconsistent."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Rough monthly range, no 850/856 split."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "'Within a few minutes', no number."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Role-based access, no shared accounts, named integration users."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "SOX audit trail."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Before peak season, no date."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

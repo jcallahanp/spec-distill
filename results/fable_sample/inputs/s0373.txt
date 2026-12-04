@@ -1,0 +1,38 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Harrowgate Labs (fictional field service app SaaS). Date: 2026-07-02. Call 1.
+# Participants: Callum Mbeki (Security Architect, Harrowgate Labs), Beatriz Oyelaran (Director of IT, Harrowgate Labs), Chloe Delacroix (Solutions Engineer, vendor)
+
+[00:00:08] Chloe Delacroix: Thanks for making time, Beatriz and Callum. I have us down for a discovery call on connecting Stripe to NetSuite, with the on-prem FTP server as an additional source. Before we dive in, can you confirm the systems and the high-level goal?
+[00:00:20] Beatriz Oyelaran: Happy to. It is already thirty-two degrees outside, so I am glad we are on video. Yes, the goal is to get Stripe payment activity into NetSuite accurately and then bring the FTP settlement files into the same reconciliation flow.
+[00:00:34] Callum Mbeki: And the match last night ended two to one, which was a nice distraction. From my side, the high-level goal is fewer manual touches and a clear audit trail across those systems.
+[00:00:42] Chloe Delacroix: Understood. Let us start with timeline. What dates are you working toward for phase one and phase two?
+[00:01:04] Beatriz Oyelaran: Phase one is Stripe to NetSuite for customers, invoices, and payments. We need that live by the first of September. Phase two is the on-prem FTP settlement file ingestion and reconciliation, and we would like that by the middle of November.
+[00:01:11] Chloe Delacroix: That is clear. What volumes should we design for in each phase?
+[00:01:31] Callum Mbeki: For phase one, we see about two thousand five hundred Stripe events per day at peak, and roughly seventy-five thousand per month. Phase two has twelve settlement files per day, each under twenty megabytes.
+[00:01:37] Chloe Delacroix: Thank you. What budget range has been approved for this work?
+[00:02:01] Beatriz Oyelaran: We have forty thousand dollars approved for phase one, and another twenty-five thousand reserved for phase two, subject to a business case review. My commute this morning was forty-five minutes, so I have had time to think about that review.
+[00:02:07] Chloe Delacroix: Helpful. Let us make the phased scope explicit so we can size each part correctly.
+[00:02:25] Callum Mbeki: Phase one should sync Stripe customers, invoices, and payment status into NetSuite. Phase two should read the on-prem FTP settlement files and create the matching reconciliation records in NetSuite.
+[00:02:30] Chloe Delacroix: Which fields and objects matter most in phase one?
+[00:02:50] Beatriz Oyelaran: We need the Stripe customer identifier, the NetSuite customer record, invoice number, payment status, amount, currency, and the payment date. We also need a source reference so we can trace every record back.
+[00:02:55] Chloe Delacroix: What are your error handling expectations?
+[00:03:17] Callum Mbeki: Retry transient failures three times with backoff, then place the message in a dead-letter queue. We need an alert to the operations inbox, and a daily reconciliation report that shows any unmatched records.
+[00:03:22] Chloe Delacroix: And what does success look like for phase one and phase two?
+[00:03:46] Beatriz Oyelaran: For phase one, ninety-nine percent of payment events should reach NetSuite within five minutes, with zero duplicate invoices. For phase two, every settlement file should reconcile within two hours of arrival, and the daily matched total should be complete.
+[00:03:51] Chloe Delacroix: How should we access the on-prem FTP server securely?
+[00:04:13] Callum Mbeki: It is internal only. We can provide a secure tunnel, IP allowlisting, and a dedicated service account. The files contain settlement details, so we also need encryption at rest and a full access log.
+[00:04:18] Chloe Delacroix: Do you have NetSuite sandbox and production environments ready for testing?
+[00:04:38] Beatriz Oyelaran: Yes, we have a sandbox and production. We need the phase one test cycle complete by the fifteenth of August so we can do user acceptance before the September go-live.
+[00:04:57] Chloe Delacroix: I suggest a hybrid deployment for this: our platform handles the cloud APIs for Stripe and NetSuite, and a lightweight agent sits inside your network for the FTP server.
+[00:05:15] Callum Mbeki: That works if the agent supports outbound-only connections and central logging. We do not want inbound firewall rules opened for this.
+[00:05:36] Chloe Delacroix: Yes, outbound-only is supported. We can keep credentials in the platform vault and stream logs to your security monitoring. Does phase two depend on phase one being live first?
+[00:05:54] Beatriz Oyelaran: Yes, phase two depends on phase one because the reconciliation records need the NetSuite invoice and payment data. We can build in parallel but cannot go live until phase one is stable.
+[00:05:59] Chloe Delacroix: What alerting and ownership model should we plan for error handling?
+[00:06:19] Callum Mbeki: Operations owns the dead-letter queue, and security owns access anomalies. We want alerts by email and a weekly error summary. Any failed file should be quarantined, not partially loaded.
+[00:06:27] Chloe Delacroix: Understood. For success criteria, should we measure the five-minute target from the Stripe event timestamp or from when our platform receives it?
+[00:06:47] Beatriz Oyelaran: From the Stripe event timestamp. That is the number our finance team cares about. For phase two, measure from file arrival on the FTP server to the completed NetSuite reconciliation.
+[00:07:04] Chloe Delacroix: That gives me what I need for the first pass. Next steps from my side are a draft solution outline, a field mapping template, and a phase one estimate by early next week.
+[00:07:20] Callum Mbeki: Please include the security questionnaire and the data flow diagram in that pack. We will need to review the FTP access path and the credential handling.
+[00:07:36] Beatriz Oyelaran: I can set up a follow-up with finance and operations for the week of July thirteenth. Please send the materials by that Monday.
+[00:07:52] Chloe Delacroix: Will do. I will send the outline and mapping template first, then we can confirm the phase one scope and budget before we move into phase two.
+[00:08:00] Beatriz Oyelaran: Perfect. Thanks for the clear conversation, Chloe. We will look for your materials.

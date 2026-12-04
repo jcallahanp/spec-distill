@@ -1,0 +1,19 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Duskfern Clinics (fictional home health agency). Date: 2026-09-14. Call 1.
+# Participants: Ingrid Ferreira (Controller, Duskfern Clinics), Elena Whitfield (Compliance Officer, Duskfern Clinics), Jonah Whitfield (HR Systems Manager, Duskfern Clinics), Marcus Delacroix (Sales Engineer, vendor)
+
+[00:00:09] Marcus Delacroix: Thanks for making time. I’d like to confirm the scope: connecting SAP S/4HANA to Salesforce, with Box as the document repository, and understand your data, workflow, error handling, latency, reporting, timeline, and budget requirements.
+[00:00:27] Ingrid Ferreira: That’s right. Our referral and intake team works in Salesforce, finance and billing work in SAP S/4HANA, and compliance keeps signed documents in Box. Today we move a few thousand referral records a month by hand, and it’s error-prone.
+[00:00:43] Marcus Delacroix: When you say a few thousand referrals a month, which fields need to land in Salesforce, and what should be linked back to Box?
+[00:00:58] Jonah Whitfield: For caregiver assignment, we need employee master data, license expiration dates, and availability from SAP to Salesforce. That’s about two thousand five hundred caregiver records, with nightly updates.
+[00:01:16] Elena Whitfield: Compliance needs every consent and physician order stored in Box with an audit trail. If a document fails to attach, the record must not proceed silently; it needs to go to an exception queue for review.
+[00:01:32] Marcus Delacroix: So for error handling, would a failed document attachment hold the Salesforce record in a pending state and alert the compliance queue?
+[00:01:51] Ingrid Ferreira: Yes, and failed financial postings back to SAP should also land in a queue. We want retries automatic for transient errors, but compliance exceptions should require manual review.
+[00:02:08] Marcus Delacroix: What latency do you need for the nightly sync and for urgent referral updates?
+[00:02:27] Jonah Whitfield: Nightly sync can be pretty fast, ideally under five minutes for the full caregiver file. Urgent referral updates should reach Salesforce within two minutes so scheduling can respond.
+[00:02:45] Marcus Delacroix: Let’s talk users and workflow. Who touches the record after it arrives in Salesforce?
+[00:03:03] Ingrid Ferreira: Intake coordinators create the referral in Salesforce, schedulers assign caregivers, finance reviews billing in SAP, and compliance checks Box. Nobody should rekey data between systems.
+[00:03:23] Elena Whitfield: For reporting, we need a weekly exception report showing failed records, aging, and resolution notes, plus a monthly audit extract for compliance. Retention in Box must follow our seven-year policy.
+[00:03:42] Marcus Delacroix: On timeline and budget, what are you targeting for go-live and what approval range do we have?
+[00:04:00] Ingrid Ferreira: We want to go live in the first week of January, and we have approval for up to seventy-five thousand dollars for implementation.
+[00:04:21] Marcus Delacroix: Thank you. I’ll send a requirements summary today and propose a technical validation session next week. Please share a sample referral file and the Box folder structure so we can confirm the data mapping and error handling.

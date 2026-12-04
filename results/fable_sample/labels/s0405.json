@@ -1,0 +1,552 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Embervale Hotels",
+    "date": "2026-04-25",
+    "participants": [
+      {
+        "name": "Noor Okafor",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Whitfield",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Ken Bianchi",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Maren Nair",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Embervale Hotels runs Oracle OPERA PMS across 12 event venues and 3 hotels and wants that data in Snowflake for consolidated reporting. It needs near real-time loads within 5 minutes, PCI DSS and GDPR controls, and raw landing tables it will transform itself. Go-live is wanted by June 15, 2026, before the peak summer event season.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall extract bookings, room assignments and event space scheduling data from Oracle OPERA PMS and load it into Snowflake for consolidated reporting.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a booking in OPERA for any of the 12 venues or 3 hotels, then it is in Snowflake."
+      ],
+      "source": {
+        "quote": "We want to pull that data into Snowflake for consolidated reporting.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,800 event bookings per month (60 to 80 new or updated records per day) and around 1,200 check-in/out transactions daily.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 80 event records and 1,200 check-in/out transactions in a day, then all are loaded within the latency target."
+      ],
+      "source": {
+        "quote": "On average, we process about 1,800 event bookings per month across all venues.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:01:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall capture event status changes, such as tentative to confirmed, at about 200 updates per day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a booking moving from tentative to confirmed, then the status change is in Snowflake."
+      ],
+      "source": {
+        "quote": "we also need to capture changes to event status—like when a booking moves from tentative to confirmed",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:01:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When data changes in OPERA, the system shall land it in Snowflake within 5 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change in OPERA at time T, then it is in Snowflake by T + 5 minutes."
+      ],
+      "source": {
+        "quote": "We’d like data to land in Snowflake within 5 minutes of the change in OPERA.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:02:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall comply with PCI DSS for guest payment data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration design, then it passes the customer's PCI DSS review."
+      ],
+      "source": {
+        "quote": "We handle guest payment data, so PCI DSS compliance is mandatory.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:02:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall comply with GDPR for European guests.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given European guest data, then it is handled under GDPR rules."
+      ],
+      "source": {
+        "quote": "We also need GDPR compliance for European guests.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:02:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data at rest and in transit and keep audit logs for all access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given data in Snowflake and in flight, then both are encrypted and every access is logged."
+      ],
+      "source": {
+        "quote": "That means data in Snowflake must be encrypted at rest and in transit, and we need audit logs for all access.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:02:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync full credit card numbers or CVV codes into Snowflake; payment fields are masked or tokenized before they leave OPERA.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given the Snowflake dataset, then it holds no full card number or CVV."
+      ],
+      "source": {
+        "quote": "Yes, we are not going to sync full credit card numbers or CVV codes into Snowflake.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not include historical data prior to January 1, 2025.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given the Snowflake dataset, then no record is dated before January 1, 2025."
+      ],
+      "source": {
+        "quote": "Also, we won’t include historical data prior to January 1, 2025—that’s a hard no.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:03:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to the OPERA API with OAuth 2.0 client credentials, with IP whitelisting on the platform side.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the OPERA connection, then it uses OAuth 2.0 client credentials from whitelisted IPs."
+      ],
+      "source": {
+        "quote": "We prefer OAuth 2.0 with client credentials for the OPERA API.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:03:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use TLS 1.3 on all connections.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection, then it negotiates TLS 1.3."
+      ],
+      "source": {
+        "quote": "Also, all connections must use TLS 1.3.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:03:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Snowflake with a dedicated service account using key-pair authentication, with keys rotated every 90 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Snowflake connection, then it uses key-pair authentication and supports a 90-day key rotation."
+      ],
+      "source": {
+        "quote": "And for Snowflake, we’ll use a dedicated service account with key-pair authentication.",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall supply data for daily occupancy forecasts, event revenue by venue and booking pace comparisons, on dashboards refreshing every 15 minutes in business hours.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the loaded data, then the three reports can be built and refreshed every 15 minutes."
+      ],
+      "source": {
+        "quote": "We need daily occupancy forecasts, event revenue by venue, and booking pace comparisons.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a compliance report of data lineage: which OPERA records fed into Snowflake and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Snowflake record, then the lineage report shows its OPERA source record and load time."
+      ],
+      "source": {
+        "quote": "Also a compliance report that shows data lineage—which OPERA records fed into Snowflake and when.",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:04:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall run a one-time backfill of about 15,000 event records and 120,000 room-night records from January 2025 onward.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the backfill, then about 15,000 event and 120,000 room-night records are in Snowflake."
+      ],
+      "source": {
+        "quote": "From Jan 2025 to now, we have about 15,000 event records and 120,000 room-night records.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:04:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall complete the backfill within 48 hours.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the backfill started at time T, then it is complete by T + 48 hours."
+      ],
+      "source": {
+        "quote": "And we need the backfill to complete within 48 hours.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:05:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall throttle and retry to stay within the OPERA Cloud API rate limit of about 10 requests per second per tenant.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given sustained load, then requests to OPERA never exceed 10 per second and throttled calls are retried."
+      ],
+      "source": {
+        "quote": "One thing: OPERA Cloud has rate limits on its API—about 10 requests per second per tenant.",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:05:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include POS or other sources in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We might add POS later, but that’s not in scope now.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:06:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall exclude guest personally identifiable information such as email addresses and phone numbers from Snowflake unless it is hashed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Snowflake dataset, then no email address or phone number is stored unhashed."
+      ],
+      "source": {
+        "quote": "we are not going to include any guest personally identifiable information like email addresses or phone numbers in the Snowflake dataset unless it’s hashed",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails to sync for more than 15 minutes, the system shall send an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record failing for 16 minutes, then an alert is sent."
+      ],
+      "source": {
+        "quote": "We need alerts if any record fails to sync for more than 15 minutes.",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:06:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall provide a dead-letter queue where failed records can be inspected and replayed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record, then it is in the dead-letter queue and can be replayed."
+      ],
+      "source": {
+        "quote": "And a dead-letter queue where we can inspect and replay failed records.",
+        "speaker": "Ken Bianchi",
+        "timestamp": "00:06:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall load raw data into landing tables in a staging schema and leave transformation to the customer in Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a load, then raw records are in the staging schema and no transformation is applied by the platform."
+      ],
+      "source": {
+        "quote": "Your platform should handle the extraction and loading; we’ll do transformation in Snowflake.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:07:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "Source is OPERA Cloud version 5.6, a multi-tenant cloud instance with API access enabled.",
+      "source": {
+        "quote": "We’re on OPERA Cloud, version 5.6.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:05:26",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Go live by June 15, 2026, before the peak summer event season.",
+      "source": {
+        "quote": "We’d like to go live by June 15, 2026—that’s before our peak summer event season.",
+        "speaker": "Noor Okafor",
+        "timestamp": "00:07:18",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "organizational",
+      "statement": "The vendor document must include the SLA details for the 5-minute latency and the security controls.",
+      "source": {
+        "quote": "Please include the SLA details for the 5-minute latency and the security controls in the doc.",
+        "speaker": "Zara Whitfield",
+        "timestamp": "00:07:43",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Masking or tokenizing of payment fields happens on the customer side before data leaves OPERA.",
+      "risk_if_wrong": "Raw payment data reaches the platform and widens PCI scope."
+    },
+    {
+      "id": "A-2",
+      "statement": "Change data capture can be configured on OPERA Cloud within the 10 requests per second limit to meet 5 minutes.",
+      "risk_if_wrong": "The latency target is missed."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What budget is available?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-2",
+      "question": "Beyond the 5-minute latency and 48-hour backfill, what measurable result defines success?",
+      "why_it_matters": "Success criteria were not stated as such.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "OPERA Cloud 5.6 to Snowflake; POS out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5"
+      ],
+      "note": "Entities, exclusions, PII hashing, raw staging."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Monthly and daily volumes and backfill size."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "5 minutes; backfill within 48 hours."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "OAuth 2.0, IP whitelisting, TLS 1.3, key-pair with 90-day rotation, encryption, audit logs."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "15-minute failure alert, dead-letter queue with replay, rate-limit throttling."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "PCI DSS and GDPR."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "June 15, 2026."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Latency and backfill targets only."
+    }
+  },
+  "conflicts": []
+}

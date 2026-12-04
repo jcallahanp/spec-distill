@@ -1,0 +1,576 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Ostlund Logistics",
+    "date": "2026-11-19",
+    "participants": [
+      {
+        "name": "Aisha Lindgren",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Isabel Ishikawa",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Ingrid Kowalski",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Ostlund Logistics hands incidents from ServiceNow to Jira by manual copying, so excursion and incident tickets get missed and there is no audit trail for GDP compliance. They want a phased integration: phase one syncs P1/P2 and safety-related ServiceNow incidents to Jira with bi-directional status and comments plus an audit log, and phase two adds the legacy SQL Server excursion feed, change records and compliance reporting. Phase one is targeted for March 2027 with an 85,000 dollar implementation cap.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When an in-scope ServiceNow incident is created or updated, the system shall create or update the matching Jira issue and synchronise status and comments in both directions.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an in-scope ServiceNow incident, when it is created, then a linked Jira issue exists without manual copying.",
+        "Given a linked pair, when status or a comment changes on either side, then the change appears on the other side."
+      ],
+      "source": {
+        "quote": "ServiceNow incident to Jira issue, bi-directional status and comments",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When phase two starts, the system shall read excursion data from the legacy SQL Server and create Jira issues for temperature excursions automatically.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an excursion record in the SQL Server, when phase two is live, then a Jira issue is created without manual entry."
+      ],
+      "source": {
+        "quote": "Phase two can add SQL Server and automated excursion creation.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:01:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "When a synced record or comment changes, the system shall record in an audit log who made the change, when, the old value and the new value.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a changed Jira comment on a synced incident, when the audit log is queried, then it shows who, when, old value and new value."
+      ],
+      "source": {
+        "quote": "If a Jira comment changes, we need to see who, when, old value, new value.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:01:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall apply field-level mapping rules that control which fields sync in which direction (for example Jira status closes the ServiceNow incident, ServiceNow assignment group does not overwrite Jira assignee).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Jira status change to closed, then the ServiceNow incident closes.",
+        "Given a ServiceNow assignment group change, then the Jira assignee is not overwritten."
+      ],
+      "source": {
+        "quote": "We need mapping rules.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall limit phase one to ServiceNow incidents of priority P1 and P2 plus safety-related incidents, excluding changes and problems.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a P1, P2 or safety-related incident, then it is synced to Jira.",
+        "Given a change or problem record, then it is not synced in phase one."
+      ],
+      "source": {
+        "quote": "No—all P1 and P2, plus safety-related.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,200 incidents per month in total, of which about 180 are P1/P2, in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 1,200 incidents in a month with 180 P1/P2, then all in-scope incidents sync within the latency target."
+      ],
+      "source": {
+        "quote": "Volume maybe 1,200 per month total, but P1/P2 around 180.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "When phase two is live, the system shall handle about 2,500 change and excursion records per month.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given 2,500 records in a month in phase two, then all are processed."
+      ],
+      "source": {
+        "quote": "maybe 2,500 records a month",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall support retention of excursion records for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an excursion record, then it remains retrievable for seven years."
+      ],
+      "source": {
+        "quote": "We have to retain excursion records seven years.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an in-scope record changes in one system, the system shall sync it to the other within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change on a synced incident, then it appears in the other system in under five minutes."
+      ],
+      "source": {
+        "quote": "sync latency under five minutes",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:03:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall reduce manual ticket creation by 80 percent and miss zero P1 handoffs in the first month after go-live.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first month after go-live, then manual ticket creation is down 80 percent against the baseline.",
+        "Given the first month after go-live, then zero P1 handoffs are missed."
+      ],
+      "source": {
+        "quote": "manual ticket creation down 80 percent",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:03:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall produce a complete audit trail for 100 percent of synced incidents.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given all synced incidents in a period, then 100 percent have a complete audit trail."
+      ],
+      "source": {
+        "quote": "Also audit trail complete for 100 percent of synced incidents.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:03:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide phase one reporting data for open incidents by priority and aging.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the phase one data set, then open incidents can be reported by priority and by age."
+      ],
+      "source": {
+        "quote": "Phase one can be simple: open incidents by priority and aging.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When phase two is live, the system shall provide SLA reporting data by customer, by lane and by temperature category, joined to lane codes from the legacy SQL Server.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given phase two data, then SLA can be reported by customer, lane and temperature category."
+      ],
+      "source": {
+        "quote": "We need SLA by customer, by lane, by temperature category.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:03:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall make synced data available to Power BI in a clean schema so users do not export CSV files.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration data, then Power BI can read it directly without a CSV export."
+      ],
+      "source": {
+        "quote": "But the model needs a clean schema.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the sync stops, the system shall alert IT within 15 minutes through a channel other than email alone, such as a Teams channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the sync stops, then IT receives an alert within 15 minutes.",
+        "Given an alert, then it is not delivered by email only."
+      ],
+      "source": {
+        "quote": "if sync stops, IT knows within 15 minutes",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:04:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "non_functional",
+      "topic": "systems",
+      "statement": "The system shall access the legacy SQL Server read-only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's SQL Server account, then it has no write permission."
+      ],
+      "source": {
+        "quote": "SQL Server read-only for us, yes.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:05:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When phase two is live, the system shall support a weekly compliance report, a daily ops dashboard and a monthly SLA review.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given phase two data, then a weekly compliance report, daily ops dashboard and monthly SLA review can be produced."
+      ],
+      "source": {
+        "quote": "weekly compliance report, daily ops dashboard, monthly SLA review",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:05:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an excursion record appears in phase two, the system shall auto-create a Jira issue within 10 minutes for at least 90 percent of records.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given phase two excursion records, then 90 percent auto-create a Jira issue within 10 minutes."
+      ],
+      "source": {
+        "quote": "90 percent of excursion records auto-create a Jira issue within 10 minutes",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:05:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "When phase two is live, the system shall link each Jira issue and ServiceNow incident back to its SQL Server excursion record so the chain can be shown in one click.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a phase two excursion issue, then the SQL Server record is reachable in one click."
+      ],
+      "source": {
+        "quote": "For phase two, the SQL Server record must link back.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:05:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "Phase one implementation budget is capped at 85,000 dollars, excluding the customer's internal time.",
+      "source": {
+        "quote": "Budget for phase one is capped at 85,000 dollars implementation",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:03:16",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase one go-live target is the end of Q1, March 2027.",
+      "source": {
+        "quote": "Go-live phase one maybe end of Q1, so March 2027.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:03:16",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Phase two budget is not approved; proposals must separate line items by phase.",
+      "source": {
+        "quote": "If you propose a phased scope, please separate the line items.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Compliance review adds about three weeks.",
+      "source": {
+        "quote": "And compliance review will add maybe three weeks.",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:04:39",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "ServiceNow admin is shared with a managed service provider, so phase one should avoid custom ServiceNow fields.",
+      "source": {
+        "quote": "Phase one should avoid custom ServiceNow fields if possible.",
+        "speaker": "Aisha Lindgren",
+        "timestamp": "00:05:18",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-6",
+      "category": "compliance",
+      "statement": "Some customer contracts require data to stay in the EU only.",
+      "source": {
+        "quote": "because some customer contracts say EU only",
+        "speaker": "Isabel Ishikawa",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Platform audit logs plus ServiceNow records are enough for the phase one audit requirement.",
+      "risk_if_wrong": "Compliance may reject phase one if a separate audit store or export is required."
+    },
+    {
+      "id": "A-2",
+      "statement": "Power BI is the reporting tool; the platform only supplies data.",
+      "risk_if_wrong": "Report building would add scope if the platform has to produce the reports."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "May the platform store temperature data, or must it pass through only?",
+      "why_it_matters": "Decides the phase two architecture and the retention design.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-2",
+      "question": "Where must data reside (EU only) and for which customers?",
+      "why_it_matters": "Some customer contracts say EU only; hosting region depends on it.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What audit export format and retention period does compliance need for the phase one audit log?",
+      "why_it_matters": "Customer asked for audit export to be listed as an open item.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "How should the integration authenticate to ServiceNow, Jira and SQL Server, and who may access it?",
+      "why_it_matters": "Auth and access control were not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "What should happen to a record that fails to sync (retries, queue, owner)?",
+      "why_it_matters": "Only stop-of-sync alerting was stated.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-6",
+      "question": "Which fields map between ServiceNow incidents and Jira issues, and when is a P1 incident a Jira bug versus a task?",
+      "why_it_matters": "Customer asked for a sample mapping; field list not given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-7",
+      "question": "What is the phase two budget and when will it be approved?",
+      "why_it_matters": "Phase two is not approved; maybe next fiscal year.",
+      "topic": "budget"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "ServiceNow, Jira, legacy SQL Server (phase two), Power BI, Teams."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Scope and mapping principle given; field list not given."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "1,200 incidents a month, 180 P1/P2; 2,500 a month in phase two."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Under five minutes; 10 minutes for excursions in phase two."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Alert within 15 minutes when sync stops; no retry or queue rules."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "Audit trail and seven-year retention stated; residency and pass-through open."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Phase one capped at 85,000 dollars; phase two not approved."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Phase one go-live March 2027; compliance review about three weeks."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "80 percent less manual creation, under five minutes, zero missed P1, 100 percent audit trail."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Aisha first proposed limiting phase one to critical incidents only, then changed to all P1 and P2 plus safety-related; the final position is used.",
+      "sources": [
+        {
+          "quote": "Maybe critical incident only?",
+          "speaker": "Aisha Lindgren",
+          "timestamp": "00:02:18",
+          "call_number": 1
+        },
+        {
+          "quote": "No—all P1 and P2, plus safety-related.",
+          "speaker": "Aisha Lindgren",
+          "timestamp": "00:02:18",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,446 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Lindqvist Cloud",
+    "date": "2026-09-14",
+    "participants": [
+      {
+        "name": "Isabel Larsen",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Priya Yilmaz",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Calloway",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Lindqvist Cloud bills subscriptions in Stripe and keeps its ledger in NetSuite. Phase one syncs customers, invoices and payments from Stripe into NetSuite within minutes, with retries, an exception queue and no silent failures. Refunds and credit notes wait for a later phase.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync billing data from Stripe into NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new Stripe record in scope, it is created in NetSuite."
+      ],
+      "source": {
+        "quote": "We use Stripe for subscriptions and NetSuite for the ledger.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync customer records, invoices and payments from Stripe into NetSuite in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Customers, invoices and payments created in Stripe appear in NetSuite.",
+        "No other object types are synced in phase one."
+      ],
+      "source": {
+        "quote": "Phase one is customer records, invoices, and payments from Stripe into NetSuite.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync refunds and credit notes in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No refund or credit note mapping exists in the phase one release or mapping document."
+      ],
+      "source": {
+        "quote": "Phase two would be refunds and credit notes, but we’re not scoping that yet.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall write Stripe customer ID, invoice number, payment status, amount, currency and a mapped customer record to NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the listed fields is populated in NetSuite for a synced record."
+      ],
+      "source": {
+        "quote": "Stripe customer ID, invoice number, payment status, amount, currency, and a mapped customer record.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall populate the two custom fields on the NetSuite customer record with the Stripe ID and the billing profile reference.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a synced customer, the Stripe ID custom field is populated in NetSuite."
+      ],
+      "source": {
+        "quote": "We have two custom fields on the NetSuite customer record for the Stripe ID and billing profile reference.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall store amounts with two decimal places.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every amount written to NetSuite has exactly two decimal places."
+      ],
+      "source": {
+        "quote": "Amounts need two decimal places.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:01:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall set the billing profile reference only for phase one customers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Customer records outside phase one have no billing profile reference written."
+      ],
+      "source": {
+        "quote": "the billing profile reference is only for phase one customers, not every record",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:01:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an invoice or payment fails to post, the system shall retry three times, then place it in an exception queue and alert finance ops.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed post, three retries are attempted.",
+        "After the third failed retry the record is in the exception queue and finance ops is alerted.",
+        "No failure occurs without an alert."
+      ],
+      "source": {
+        "quote": "If an invoice or payment fails to post, retry three times, then put it in an exception queue and alert finance ops.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:01:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate with restricted Stripe keys and NetSuite token-based authentication.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Stripe connection uses a restricted key.",
+        "The NetSuite connection uses token-based authentication."
+      ],
+      "source": {
+        "quote": "we want restricted Stripe keys and NetSuite token-based authentication",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:01:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not use shared admin keys, and keys shall not be shared through tickets or email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No connection uses a shared admin key.",
+        "No key appears in a ticket or email."
+      ],
+      "source": {
+        "quote": "No shared admin keys, and no keys pasted into tickets or email.",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:01:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map Stripe statuses to NetSuite statuses: paid to paid, open to open, void to void.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A paid, open or void Stripe invoice has the same status in NetSuite."
+      ],
+      "source": {
+        "quote": "paid stays paid, open stays open, void stays void",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:02:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-8",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall pass the Stripe currency through unchanged and match the invoice total to two decimal places.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The NetSuite invoice currency equals the Stripe currency.",
+        "The NetSuite invoice total equals the Stripe total to two decimal places."
+      ],
+      "source": {
+        "quote": "Currency from Stripe should pass through, and the invoice total must match to two decimal places.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:02:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall show payments in NetSuite within two minutes and invoices within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a Stripe payment, it is in NetSuite within 2 minutes.",
+        "Given a Stripe invoice, it is in NetSuite within 5 minutes."
+      ],
+      "source": {
+        "quote": "Payments should show in NetSuite within two minutes, and invoices within five minutes.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:03:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When sync delay passes fifteen minutes, the system shall raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record not synced after 15 minutes, an alert is sent."
+      ],
+      "source": {
+        "quote": "If it slips past fifteen minutes, we want an alert.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:03:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall send alerts to a shared finance ops inbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Alerts are delivered to the shared finance ops inbox, not to a single person."
+      ],
+      "source": {
+        "quote": "the alert should go to a shared finance ops inbox, not just one person",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:03:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce one daily reconciliation summary of matched, unmatched and exception records.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Each day a summary lists counts of matched, unmatched and exception records."
+      ],
+      "source": {
+        "quote": "One daily reconciliation summary would help—matched, unmatched, and exceptions.",
+        "speaker": "Priya Yilmaz",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "Phase two (refunds, credit notes, maybe dunning) waits until phase one is stable.",
+      "source": {
+        "quote": "wait until phase one is stable",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "organizational",
+      "statement": "Phase two is kept out of the first mapping document and reviewed separately.",
+      "source": {
+        "quote": "please keep phase two out of the first mapping doc",
+        "speaker": "Isabel Larsen",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Finance ops is the team that works the exception queue.",
+      "risk_if_wrong": "Exceptions could sit unhandled if another team owns them."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many customers, invoices and payments flow per day or month, and what are the peaks?",
+      "why_it_matters": "Volume was not discussed and drives sizing for the two- and five-minute targets.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Are there audit, retention or regulatory requirements for the synced finance data?",
+      "why_it_matters": "A compliance officer attended but no compliance requirement was stated.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is available for phase one?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "When must phase one go live?",
+      "why_it_matters": "No dates were given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "What measurable result defines phase one as stable?",
+      "why_it_matters": "Phase two depends on phase one being stable, but stable was not defined.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Stripe to NetSuite."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7",
+        "R-DAT-8"
+      ],
+      "note": "Objects, fields, custom fields and status mapping stated."
+    },
+    "volume": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No volumes given."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Two and five minute targets with a fifteen-minute alert."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Restricted Stripe keys, NetSuite token-based auth, no shared admin keys."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Three retries, exception queue, alert to shared inbox."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No compliance requirement stated."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

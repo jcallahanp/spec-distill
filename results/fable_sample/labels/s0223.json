@@ -1,0 +1,566 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kestrelline Foundation",
+    "date": "2026-08-17",
+    "participants": [
+      {
+        "name": "Priya Moreau",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dana Mensah",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Anika Lindgren",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kestrelline Foundation exports Shopify orders to NetSuite by CSV twice a day, which is brittle and causes duplicates. They want near-real-time order and inventory sync with fund mapping for donations, Teams-based exception handling and strict PCI DSS and GDPR controls. No go-live date or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall create Shopify orders in NetSuite automatically in place of the manual CSV export and import.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a paid Shopify order, then it is created in NetSuite with no CSV step."
+      ],
+      "source": {
+        "quote": "Someone exports Shopify orders twice a day, cleans the file, and imports to NetSuite.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is paid in Shopify, the system shall create it in NetSuite within five minutes for 95% of orders.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given paid orders, then 95% exist in NetSuite within five minutes."
+      ],
+      "source": {
+        "quote": "95% of paid orders created in NetSuite within five minutes",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall send inventory updates from NetSuite to Shopify every fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a stock change in NetSuite, then Shopify shows it within fifteen minutes."
+      ],
+      "source": {
+        "quote": "inventory updates from NetSuite back to Shopify every fifteen minutes",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 300 orders an hour at peak, about 1,000 a day, and double that for two days at month-end.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 300 orders in one hour, then the five-minute target still holds for 95% of them."
+      ],
+      "source": {
+        "quote": "Peak is about 300 orders an hour during campaigns, roughly 1,000 a day, and month-end can double that for two days.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an order is merch or a donation, the system shall create a NetSuite sales order, and shall give donation receipts a separate GL account and fund code.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a donation order, then the NetSuite record carries the donation GL account and a fund code."
+      ],
+      "source": {
+        "quote": "Merch and donations both create sales orders, but donation receipts need a separate GL account and fund code.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall apply the Gift Fulfillment Matrix (GFM) mapping of SKU or campaign to fund, program and receipt template before creating the NetSuite record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order whose SKU or campaign is in the GFM, then the NetSuite record has the mapped fund, program and receipt template."
+      ],
+      "source": {
+        "quote": "We need that mapping applied before NetSuite record creation.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:01:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When an order needs review, the system shall let a user approve or reject it from an adaptive card in Teams before it reaches NetSuite.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given an exception sent for review, then a Teams card lets a user approve or reject it."
+      ],
+      "source": {
+        "quote": "We can also add adaptive-card approvals in Teams so someone can approve or reject before it hits NetSuite.",
+        "speaker": "Anika Lindgren",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall accept only tokenized payment references from Shopify and shall let no card data, PAN or CVV enter the platform or NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any order payload, then it holds a tokenized payment reference and no PAN or CVV."
+      ],
+      "source": {
+        "quote": "Shopify should pass only tokenized payment references.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When an EU donor requests erasure, the system shall propagate it within 30 days and keep an audit trail of it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an erasure request on day 0, then the donor's data is erased downstream by day 30 and an audit entry exists."
+      ],
+      "source": {
+        "quote": "if someone requests erasure, we need to propagate it within 30 days and keep an audit trail",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain financial transaction records for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a financial transaction, then its record is retrievable seven years later."
+      ],
+      "source": {
+        "quote": "Grant audits require seven-year retention for financial transactions, so there’s a balance.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep audit logs immutable and searchable for seven years, with access limited to finance and internal audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, then it cannot be changed, can be searched for seven years, and is visible only to finance and internal audit."
+      ],
+      "source": {
+        "quote": "Audit logs need to be immutable and searchable for seven years, with access limited to finance and internal audit.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:03:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access, MFA for admin users and SSO through the existing identity provider.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an admin sign-in, then it goes through SSO and requires MFA."
+      ],
+      "source": {
+        "quote": "Yes—role-based access, MFA for admin users, and SSO through our existing identity provider.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:03:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall rotate API credentials every 90 days and hold secrets outside spreadsheets.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an API credential, then it is no older than 90 days."
+      ],
+      "source": {
+        "quote": "API credentials should be rotated every 90 days, and secrets cannot sit in spreadsheets.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:03:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall restrict any admin console by IP allowlist.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an admin console request from a non-allowlisted IP, then it is refused."
+      ],
+      "source": {
+        "quote": "We also need IP allowlisting for any admin console and a clear data residency answer for EU donor records.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:03:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order fails validation, the system shall retry three times with backoff, then stop and post the order number and error reason to the Teams exceptions channel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order with a missing fund code, then after three retries a Teams post shows its order number and error reason."
+      ],
+      "source": {
+        "quote": "Retry three times with backoff, then stop and post to the Teams exceptions channel with the order number and error reason.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:04:32",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order has failed three times, the system shall create a NetSuite task for the supply chain team and shall never drop the order silently.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given three failures for one order, then a NetSuite task exists for it."
+      ],
+      "source": {
+        "quote": "Yes, create a NetSuite task for my team after three failures.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:05:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a user replays a failed order, the system shall reprocess that order without creating duplicates.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed order replayed manually, then exactly one sales order exists for it."
+      ],
+      "source": {
+        "quote": "We also need a manual replay button, because right now someone fixes the CSV and reimports the whole batch, which causes duplicates.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:05:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall achieve less than 2% exceptions after thirty days, zero duplicate sales orders in the first month and a month-end close two days faster.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given thirty days of operation, then exceptions are under 2% of orders.",
+        "Given the first month, then no duplicate sales order exists."
+      ],
+      "source": {
+        "quote": "less than 2% exceptions after thirty days, zero duplicate sales orders in the first month, and month-end close two days faster",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:05:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a donation is received, the system shall have the donor receipt generated within 24 hours.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a donation at time T, then the receipt exists by T + 24 hours."
+      ],
+      "source": {
+        "quote": "Also donor receipts generated within 24 hours.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:05:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly reconciliation report of orders received, created, updated, failed and manually replayed, by campaign and fund, exportable to CSV with the audit trail link.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, then the report shows the five counts by campaign and fund, exports to CSV and links to the audit trail."
+      ],
+      "source": {
+        "quote": "needs a weekly reconciliation report: orders received, created, updated, failed, and manually replayed, by campaign and fund",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall post a daily exception summary to Teams.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a day, then one exception summary is posted to Teams."
+      ],
+      "source": {
+        "quote": "Daily exception summary to Teams is fine, but the weekly report has to be exportable to CSV and show the audit trail link.",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:06:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall mask donor PII in logs at field level, showing donor ID and order number only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any log entry, then it shows donor ID and order number and no full name, email or address."
+      ],
+      "source": {
+        "quote": "Logs should show donor ID and order number, not full name, email, or address.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:06:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-5",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep EU donor data inside the approved region.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an EU donor record, then it is stored and processed only in the approved region."
+      ],
+      "source": {
+        "quote": "And no EU donor data outside the approved region.",
+        "speaker": "Priya Moreau",
+        "timestamp": "00:06:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "PCI DSS scope reduction is non-negotiable: no cardholder data in the platform or NetSuite.",
+      "source": {
+        "quote": "PCI DSS scope reduction is non-negotiable",
+        "speaker": "Dana Mensah",
+        "timestamp": "00:02:54",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "NetSuite is the system of record and Shopify is the only order source.",
+      "risk_if_wrong": "Other order sources would be missed."
+    },
+    {
+      "id": "A-2",
+      "statement": "A Teams alert is enough for exceptions if only a handful a day need review; Teams approvals are decided after exceptions are mapped.",
+      "risk_if_wrong": "An approval step may be needed and is not designed."
+    },
+    {
+      "id": "A-3",
+      "statement": "The GFM can be hosted as a lookup table on the platform, as the vendor suggested.",
+      "risk_if_wrong": "The mapping would have to be read from the customer's spreadsheet another way."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What does the GFM contain, and how are event registrations handled?",
+      "why_it_matters": "A GFM sample is pending and the vendor's question about event registrations was not answered.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which region is approved for EU donor records, and how is GDPR erasure reconciled with seven-year retention?",
+      "why_it_matters": "The customer asked for a residency answer and noted the balance without settling it.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "What budget is approved for the project?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "No date was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-5",
+      "question": "How many exceptions a day need human review?",
+      "why_it_matters": "It decides whether Teams approvals are built; two weeks of exception data were requested.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Shopify to NetSuite with Teams for exceptions."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Donation GL and fund mapping through the GFM; sample pending."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "300 orders an hour, 1,000 a day, double at month-end."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Five minutes for 95% of orders, inventory every fifteen minutes, receipts in 24 hours."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "Role-based access, MFA, SSO, 90-day rotation, allowlisting, log masking."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Three retries, Teams post, NetSuite task, manual replay."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4",
+        "R-CMP-5"
+      ],
+      "note": "PCI DSS, GDPR erasure, seven-year retention; EU region not settled."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "95% in five minutes, under 2% exceptions, zero duplicates, close two days faster."
+    }
+  },
+  "conflicts": []
+}

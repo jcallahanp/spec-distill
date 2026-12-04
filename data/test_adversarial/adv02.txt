@@ -1,0 +1,29 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Pennywhistle & Crane Roasters (fictional coffee roaster). Date: 2026-08-14. Call 1.
+# Participants: Gus Tamberlane (Owner, Pennywhistle & Crane Roasters), Odette Marsh (Office Manager, Pennywhistle & Crane Roasters), Kofi Renner (Solutions Engineer, vendor)
+
+[00:00:06] Kofi Renner: Morning Gus, morning Odette. How are things at the roastery?
+[00:00:18] Gus Tamberlane: Can't complain. Did you see the match last night? Three one, and we were down one nil at half time.
+[00:00:34] Kofi Renner: I caught the last twenty minutes. That second goal was something.
+[00:00:46] Odette Marsh: He's been insufferable since. It was thirty-four degrees in the roasting room yesterday and he still wore the scarf.
+[00:01:03] Gus Tamberlane: Thirty-four inside, twenty-nine outside. The roaster runs at two hundred and ten degrees, you can't cool that room.
+[00:01:20] Kofi Renner: So, the reason for the call. You wanted to stop typing sales into the books by hand?
+[00:01:34] Odette Marsh: Yes. Every night the day's Square sales need to land in QuickBooks Online as one summary journal entry. That's the whole ask.
+[00:01:52] Kofi Renner: One entry per day, not one per transaction?
+[00:02:02] Odette Marsh: One per day. I don't want a line for every cup.
+[00:02:13] Gus Tamberlane: Speaking of cups, the place across the road just went to four fifty for a flat white. Four fifty! We're at three eighty.
+[00:02:30] Kofi Renner: Prices everywhere. Our office machine takes two dollars for something that is not coffee.
+[00:02:45] Gus Tamberlane: And beans are up. Green coffee was two dollars ten a pound when I started, it's nearly four now.
+[00:03:00] Kofi Renner: Understood. Roughly how many transactions go through Square in a day?
+[00:03:13] Gus Tamberlane: Oh, I couldn't tell you. Odette?
+[00:03:22] Odette Marsh: I'd have to look it up. I'm not going to guess.
+[00:03:33] Kofi Renner: No problem. If the nightly entry fails for some reason, what should happen?
+[00:03:46] Odette Marsh: I'd like an email to the office address if it fails. That's enough.
+[00:03:59] Kofi Renner: Any thoughts on budget, or when you'd want it running?
+[00:04:10] Gus Tamberlane: Budget, ha. I spent eighteen hundred dollars on a grinder last month, so ask me next quarter. No date in mind either.
+[00:04:27] Odette Marsh: He also ran ten kilometres on Sunday in fifty-two minutes. Ask him about that, he'll tell you anyway.
+[00:04:43] Gus Tamberlane: Fifty-one forty. And I'm sixty-three years old.
+[00:04:54] Kofi Renner: Impressive. Who else would use this, anyone besides you, Odette?
+[00:05:06] Odette Marsh: Just me. Our accountant looks at the books once a month, but she doesn't need anything new.
+[00:05:21] Kofi Renner: Great. I'll write up the nightly sales entry and send some questions on the rest.
+[00:05:35] Gus Tamberlane: Do that. And come by. First cup's free, the second one is three eighty.

@@ -1,0 +1,32 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ashgrove & Tern Mutual (fictional insurance company). Date: 2026-01-20. Call 1.
+# Participants: Leopold Amundsen-Reyes (Director of Claims Technology, Ashgrove & Tern Mutual), Tamsin Okoro (Solutions Engineer, vendor)
+
+[00:00:06] Tamsin Okoro: Thanks for taking the call, Leopold. What can I help you with?
+[00:00:18] Leopold Amundsen-Reyes: I mostly have questions today. We run Guidewire ClaimCenter for claims and Salesforce for our agents, and I'm trying to understand what's possible. Can your platform connect to ClaimCenter?
+[00:00:42] Tamsin Okoro: Yes, through its REST APIs or its messaging events. What are you hoping to move between the two?
+[00:00:57] Leopold Amundsen-Reyes: I'll get to that. First, what latency do your customers typically see between a change in one system and the other?
+[00:01:14] Tamsin Okoro: For event-driven flows, typically under five seconds. Batch flows run on whatever schedule you set.
+[00:01:30] Leopold Amundsen-Reyes: Under five seconds. Interesting. And what volumes can you handle? What's the largest you've seen?
+[00:01:45] Tamsin Okoro: We have customers above two million messages a day. What would your volume be?
+[00:01:59] Leopold Amundsen-Reyes: I don't have that figure with me. Would agents be able to see claim status in Salesforce, in principle?
+[00:02:15] Tamsin Okoro: In principle, yes. Is that what you need, claim status visible to agents?
+[00:02:28] Leopold Amundsen-Reyes: It's one of the things people have asked me about. I haven't decided what we need. How do you handle authentication? Do you support single sign-on with Okta?
+[00:02:49] Tamsin Okoro: Yes, SAML and OIDC, and Okta specifically. Is Okta your identity provider?
+[00:03:02] Leopold Amundsen-Reyes: I'd rather not get into our setup yet. What about failures, what happens when a message can't be delivered?
+[00:03:18] Tamsin Okoro: By default the platform retries three times with a backoff, then parks the message in a dead-letter queue and raises an alert. All of that is configurable.
+[00:03:39] Leopold Amundsen-Reyes: Is three retries what most insurers use?
+[00:03:49] Tamsin Okoro: Most keep the default. Some go to five.
+[00:03:59] Leopold Amundsen-Reyes: Hm. Do you have a SOC 2 report? And where is data hosted?
+[00:04:11] Tamsin Okoro: SOC 2 Type II, yes. Hosting is in the United States or the European Union, the customer chooses. Do you have residency requirements?
+[00:04:30] Leopold Amundsen-Reyes: That's a question for our compliance team, I can't answer it. What do customers our size usually pay?
+[00:04:46] Tamsin Okoro: It depends on scope, but mid-size carriers typically land between sixty and one hundred fifty thousand dollars a year. Do you have a budget range?
+[00:05:06] Leopold Amundsen-Reyes: Not one I can share. How long does a project like this usually take?
+[00:05:19] Tamsin Okoro: A first flow is usually live in eight to twelve weeks. Is there a date you're working toward?
+[00:05:34] Leopold Amundsen-Reyes: Nothing gets decided before our steering committee meets in March, I can tell you that much.
+[00:05:49] Tamsin Okoro: Understood. Would it help if I sent a list of questions to work through with your team?
+[00:06:03] Leopold Amundsen-Reyes: Send it, but don't read that as a commitment. I'm gathering information.
+[00:06:16] Tamsin Okoro: Fair. Can I ask what prompted the call?
+[00:06:26] Leopold Amundsen-Reyes: Agents phone the claims desk to ask where a claim stands. Whether an integration is the answer, I don't know yet.
+[00:06:43] Tamsin Okoro: Okay. I'll send a short summary and the list of questions.
+[00:06:55] Leopold Amundsen-Reyes: Good. Thank you.

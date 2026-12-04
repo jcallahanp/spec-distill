@@ -1,0 +1,18 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ravelstone Machine Works (fictional packaging machinery). Date: 2026-02-17. Call 1.
+# Participants: Pavel Bianchi (CIO, Ravelstone Machine Works), Beatriz Kowalski (Registrar, Ravelstone Machine Works), Maren Ishikawa (E-commerce Manager, Ravelstone Machine Works), Lucia Whitfield (Compliance Officer, Ravelstone Machine Works), Dev Oyelaran (Solutions Architect, vendor)
+
+[00:00:12] Dev Oyelaran: Thanks for making the time, everyone. I’d like to keep this fairly practical and understand your SAP S/4HANA to Salesforce flows, then we can talk about fit and next steps.
+[00:00:18] Pavel Bianchi: Sounds good. We’re early in evaluation, so this is mostly about getting the shape of the integration right.
+[00:00:29] Dev Oyelaran: Perfect. Just to confirm the systems, the source is SAP S/4HANA and the target is Salesforce, correct?
+[00:00:38] Beatriz Kowalski: Yes. I’m the registrar here, and a lot of my team’s work is keeping customer master data and registrations aligned between the two.
+[00:00:51] Dev Oyelaran: Got it. What does that workflow look like today for your users?
+[00:01:04] Maren Ishikawa: From the e-commerce side, we create accounts and quote requests in Salesforce, then someone re-keys pieces into SAP. It’s not terrible, but it’s manual and we get duplicates. We’re talking a few thousand records a month, maybe more around quarter close, and we need it to run pretty fast.
+[00:01:20] Pavel Bianchi: Sorry, Maren—just to add to that, the volume isn’t precisely modeled yet. A few thousand a month is our working assumption, but it could move. The bigger issue is turnaround and auditability.
+[00:01:36] Dev Oyelaran: That helps. What budget range are you working with, even if it’s still directional?
+[00:01:45] Lucia Whitfield: Before budget, I should flag compliance. We need audit trails, field-level controls, and retention rules for anything crossing between Salesforce and SAP. Export-control screening data can’t just be freely copied around.
+[00:02:01] Dev Oyelaran: Understood. And for reporting, what do you need to see once this is live?
+[00:02:14] Beatriz Kowalski: Weekly reporting on sync failures, duplicate accounts, and records stuck in registration. Success for me is no duplicate customer records and a clean queue my team can work from.
+[00:02:30] Maren Ishikawa: Timeline-wise, we’d like to go live in Q3, maybe late summer. Pretty fast, but we know compliance review can move the date.
+[00:02:43] Pavel Bianchi: Budget isn’t finalized—probably in the few-hundred-thousand range all in, but I don’t want to commit to that today.
+[00:02:55] Dev Oyelaran: That’s fair. Next step from me is a short questionnaire, then a working session on the SAP and Salesforce objects and compliance controls. I’ll send a draft architecture and we can bring Lucia’s requirements into the success criteria.

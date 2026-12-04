@@ -1,0 +1,407 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Selkirk Bay County",
+    "date": "2026-07-23",
+    "participants": [
+      {
+        "name": "Hannah Calloway",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Tomasz Kaur",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Dev Nair",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Marcus Whitfield",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Selkirk Bay County re-keys HR data between Workday and ADP payroll by hand. They want a phase-one Workday-to-ADP sync of active employees with daily reconciliation, exception reporting and HIPAA masking and audit logging on leave fields. They want it live before January payroll, ahead of a state audit in the spring.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync HR data from Workday (HR system of record) to ADP (payroll).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record changed in Workday, when the sync runs, then the change is present in ADP without re-keying."
+      ],
+      "source": {
+        "quote": "so Workday is our HR system of record, and ADP handles payroll",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync active employees and pay rates, new hires and terminations in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an active employee, new hire, termination or pay rate change in Workday, when the sync runs, then it is reflected in ADP."
+      ],
+      "source": {
+        "quote": "Phase one is active employees and pay rates, new hires, terminations, that kind of thing",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a volume of a few thousand records, plus seasonal spikes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a few thousand records plus a couple hundred extra in the summer, when the sync runs, then all records are processed."
+      ],
+      "source": {
+        "quote": "Volume-wise it’s a few thousand records, give or take",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation status report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day's sync, when the day ends, then a reconciliation status report for that day is available."
+      ],
+      "source": {
+        "quote": "we need a daily reconciliation, kind of a status report",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce an exception report for failed records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails to sync, when the exception report is produced, then the failed record is listed."
+      ],
+      "source": {
+        "quote": "an exception report for failed records",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:01:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall exclude medical leave reason codes from the exception report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record with a medical leave reason code, when the exception report is produced, then the reason code is not shown."
+      ],
+      "source": {
+        "quote": "the exception report can’t show medical leave reason codes",
+        "speaker": "Dev Nair",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall mask Workday fields tied to leave or accommodations in ADP and in the logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record with leave or accommodation fields, when it is written to ADP or to logs, then those fields are masked."
+      ],
+      "source": {
+        "quote": "any Workday fields tied to leave or accommodations need masking in ADP and in the logs",
+        "speaker": "Dev Nair",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall provide SSO for administrators and run the integration under a service account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an administrator, when they sign in, then access is through SSO.",
+        "Given the integration, when it connects, then it uses a service account."
+      ],
+      "source": {
+        "quote": "SSO for admins, and the integration itself should use a service account with",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:02:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access so that not every user has admin rights.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a non-admin user, when they access the integration, then they have only the rights of their role."
+      ],
+      "source": {
+        "quote": "role-based access, yeah",
+        "speaker": "Tomasz Kaur",
+        "timestamp": "00:02:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall record in audit logs who touched the medical leave fields, with retention aligned to the customer's records schedule.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given access to a medical leave field, when it occurs, then an audit entry records who touched it.",
+        "Given the spring state audit, when field-level access logs are requested, then they can be produced."
+      ],
+      "source": {
+        "quote": "audit logs need to capture who touched the medical leave fields, with retention aligned to our records schedule",
+        "speaker": "Dev Nair",
+        "timestamp": "00:03:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not include retirees, seasonal staff or historical reconciliation in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given phase one go-live, when scope is reviewed, then retirees, seasonal staff and historical reconciliation are not included."
+      ],
+      "source": {
+        "quote": "Phase two is retirees, seasonal staff, and maybe some historical reconciliation",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:03:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit and at rest.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given data moved or stored by the integration, when inspected, then it is encrypted in transit and at rest."
+      ],
+      "source": {
+        "quote": "encryption in transit, at rest, and the HIPAA retention rule",
+        "speaker": "Dev Nair",
+        "timestamp": "00:05:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "HIPAA obligations apply to the occupational health side.",
+      "source": {
+        "quote": "We have HIPAA obligations for the occupational health side",
+        "speaker": "Dev Nair",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase one should be live before January payroll (end of Q4 target).",
+      "source": {
+        "quote": "we’d like phase one live before January payroll",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:04:42",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "A state audit takes place in the spring.",
+      "source": {
+        "quote": "We have a state audit in the spring, so the sooner the better",
+        "speaker": "Hannah Calloway",
+        "timestamp": "00:04:42",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Data flows one way, from Workday to ADP.",
+      "risk_if_wrong": "A return flow would add scope."
+    },
+    {
+      "id": "A-2",
+      "statement": "The records schedule that sets audit-log retention will be supplied by the customer.",
+      "risk_if_wrong": "Retention cannot be configured without it."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which Workday fields are in scope, and which exact fields count as leave or accommodation fields to mask?",
+      "why_it_matters": "Mapping and masking rules need a field list.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "What are the exact record counts, including the summer seasonal spike?",
+      "why_it_matters": "The customer had no exact numbers; sizing depends on them.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-3",
+      "question": "How often and how quickly must Workday changes reach ADP?",
+      "why_it_matters": "No sync frequency or latency was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What was the service account requirement that was cut off, and are IP restrictions needed?",
+      "why_it_matters": "The auth design is incomplete.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "What should happen when a record fails (retries, alerts, who fixes it)?",
+      "why_it_matters": "Only an exception report was mentioned.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-6",
+      "question": "What retention period does the records schedule require for audit logs?",
+      "why_it_matters": "The retention period was not stated.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-7",
+      "question": "What budget is available for phase one?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-8",
+      "question": "How will success of phase one be measured?",
+      "why_it_matters": "No measurable success criteria were given.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Workday to ADP."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Entity types given; no field list."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand records; no exact numbers."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "SSO, service account, role-based access, encryption; details incomplete."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Exception report only."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3"
+      ],
+      "note": "HIPAA masking and audit logs; retention period not stated."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Live before January payroll; state audit in spring."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}

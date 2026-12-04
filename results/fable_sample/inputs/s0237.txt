@@ -1,0 +1,53 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Fenmarrow Supply (fictional electrical supply distributor). Date: 2026-09-27. Call 1.
+# Participants: Aisha Abernathy (CIO, Fenmarrow Supply), Ingrid Brennan (HR Systems Manager, Fenmarrow Supply), Pavel Mensah (Clinical Systems Analyst, Fenmarrow Supply), Zara Petrov (Data Engineer, Fenmarrow Supply), Theo Kowalski (Account Executive, vendor)
+
+[00:00:02] Theo Kowalski: Good morning, everyone. Theo Kowalski here, from the integration platform. Can everybody hear me okay?
+[00:00:14] Aisha Abernathy: We can. Morning, Theo. Aisha Abernathy, I'm the CIO here.
+[00:00:23] Theo Kowalski: Thanks, Aisha. Before we get into it — how's the quarter been at Fenmarrow?
+[00:00:34] Aisha Abernathy: Hectic. We closed the Milbrook branch acquisition in July, so half the people on this call are doing two jobs right now.
+[00:00:43] Ingrid Brennan: Which is precisely why we'd like this project to be uneventful.
+[00:00:56] Theo Kowalski: Uneventful is my favorite kind of project. So, um, could each of you give me a sentence on what you own? I'll be taking notes as we go.
+[00:01:08] Aisha Abernathy: CIO. I own the security review and the final sign-off, and I'll be the one asking the awkward questions.
+[00:01:22] Ingrid Brennan: Ingrid Brennan, HR Systems Manager. The title is misleading — I also run Coupa admin since our procurement ops lead left in June.
+[00:01:30] Pavel Mensah: Pavel Mensah, clinical systems analyst. I configure Coupa requisitions and the approval chains.
+[00:01:38] Zara Petrov: Long story on the title, Theo, don't ask. Zara Petrov, data engineer. I own S/4HANA master data and the warehouse that feeds off it.
+[00:01:47] Theo Kowalski: Noted, and I'll resist. So what actually breaks today? What's the pain?
+[00:01:56] Ingrid Brennan: Supplier master. It gets created in Coupa, and then somebody re-keys it into S/4HANA. Sometimes two weeks later. Sometimes never, honestly.
+[00:02:21] Zara Petrov: We have about 850 active suppliers, and we're onboarding 35 to 50 new ones a month since the acquisition closed.
+[00:02:30] Theo Kowalski: And who does the re-keying?
+[00:02:38] Zara Petrov: Two people in AP shared services. When they're out, it just stacks up. We had 90 suppliers sitting in the queue in August.
+[00:02:58] Theo Kowalski: Okay. And purchase orders?
+[00:03:06] Pavel Mensah: Coupa creates the PO, and then an old scheduled job pushes flat files over to SAP. It fails two or three times a week and nobody notices until receiving starts calling.
+[00:03:38] Pavel Mensah: The clerks at our nine branches can't do the goods receipt because the PO isn't there, so the invoice blocks downstream.
+[00:03:47] Aisha Abernathy: And that's the number that costs us. Forty days average stuck on three-way match exceptions. Our suppliers charge late fees, and electrical supply margins don't absorb that.
+[00:04:17] Theo Kowalski: Let me get volumes so I can size this properly. POs, invoices, receipts?
+[00:04:24] Zara Petrov: Roughly 1,200 POs a month, 4,800 invoice lines, and about 1,500 goods receipts across the branches. Contracts are low — 60 a quarter.
+[00:04:55] Theo Kowalski: Good. And Box — I see it on the stack here. What's living in Box?
+[00:05:02] Ingrid Brennan: Signed supplier contracts, W-9s, certificates of insurance. All uploaded by hand, and nobody can ever find anything.
+[00:05:11] Theo Kowalski: Right, so there's a document tie-out angle. Let's talk compliance — Aisha, what governs this?
+[00:05:31] Aisha Abernathy: SOX, primarily. The PO-to-invoice-to-payment flow is directly in our ITGC audit scope, so every message has to be traceable.
+[00:05:39] Theo Kowalski: Traceable for how long, and to what depth?
+[00:05:49] Aisha Abernathy: Seven years. Full payload, approver identity, timestamps, and proof that nobody edited it after the fact. Our external auditors raised a finding in February because the flat file job has no logging at all.
+[00:06:08] Zara Petrov: We genuinely can't tell them how many records failed last quarter. That was an uncomfortable meeting.
+[00:06:25] Theo Kowalski: Okay, that's a hard constraint, not a nice-to-have. Let's shift to security. What's your standard for authentication on integrations?
+[00:06:49] Aisha Abernathy: OAuth 2.0 client credentials, no shared passwords, no personal API keys. Every service account is named and has a human owner assigned to it.
+[00:06:58] Zara Petrov: Secrets live in our vault and rotate every 90 days. If your platform can't read from the vault, that's a problem for us.
+[00:07:07] Theo Kowalski: It can. And for the Coupa and Box connections specifically?
+[00:07:15] Zara Petrov: Box is a JWT app scoped to a service account, nothing broader. Coupa we'll do with IP allowlisting, so we'd need your egress ranges.
+[00:07:33] Aisha Abernathy: Also — no processing outside North America. We have two branches in Ontario, and that clause got added to our standard vendor checklist after the last renewal.
+[00:07:48] Theo Kowalski: Understood, I'll flag data residency to the architect. One more on security — do you want mTLS on the S/4HANA side?
+[00:08:01] Zara Petrov: We'd prefer it, but honestly the OData endpoint sits behind our gateway inside the network, so let's take that offline with your architect.
+[00:08:14] Theo Kowalski: Fair enough. Who actually touches this day to day?
+[00:08:24] Ingrid Brennan: Thirty-four in procurement, eleven in AP, and the receiving clerks across the nine branches. Call it 45 people in the approval path.
+[00:08:39] Theo Kowalski: And what's the first thing they do Monday morning when something fails?
+[00:08:47] Ingrid Brennan: They email me, and I can't help them. So let me be clear — we're not going to run this on email alerts as a fallback. We want a retry queue and a dashboard, not a mailbox.
+[00:09:08] Theo Kowalski: Understood, no email-based fallback. What about the requisition-to-PO step inside Coupa?
+[00:09:18] Pavel Mensah: That stays inside Coupa. We're not syncing requisitions into S/4HANA — that's out of scope, and I'd push back on it if it came up.
+[00:09:31] Theo Kowalski: Good to know now rather than in design. Timeline — what's driving the date?
+[00:09:41] Aisha Abernathy: Fiscal year-end is March 31. Zara, give him the dates.
+[00:09:49] Zara Petrov: Supplier master by December 12. PO and goods receipt by February 6. Box documents in March, if we're being realistic.
+[00:10:02] Theo Kowalski: That's aggressive but it's sequenced sensibly. I'll come back with an architecture sketch and a sizing estimate by October 9, and I'd like a working session with Zara and Pavel before then.
+[00:10:21] Aisha Abernathy: Good. Ingrid, can you send him the auditor finding and the data residency clause?
+[00:10:32] Ingrid Brennan: I'll send both over today. Theo, that clause is in the vendor addendum, not the main contract, so I'll point you at the right page.
+[00:10:47] Theo Kowalski: Perfect. Thanks everyone, that was genuinely useful. Talk soon.

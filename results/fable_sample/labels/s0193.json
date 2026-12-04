@@ -1,0 +1,538 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Embervale Wholesale",
+    "date": "2026-01-14",
+    "participants": [
+      {
+        "name": "Rosa Kowalski",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Darnell Petrov",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Larsen",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Oyelaran",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Sandoval",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Embervale Wholesale has staff copying Adobe Commerce web orders into SAP Business One by hand. They want orders, inventory, pricing and product data synchronised automatically with a visible exception queue and reconciliation reports. Go-live must happen by April 30 because fiscal Q2 starts May 1.",
+  "requirements": [
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,900 web orders a month with peaks of about 140 orders a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 140 orders placed in one day, then all 140 are pushed to SAP Business One within the order SLA."
+      ],
+      "source": {
+        "quote": "we're doing about 1,900 web orders a month, peaks around 140 a day in contractor season",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:00:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall synchronise inventory and pricing for about 18,000 active SKUs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 18,000 active SKUs, then a full inventory and price sync completes without error."
+      ],
+      "source": {
+        "quote": "Around 18,000 active SKUs.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:00:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall push Adobe Commerce orders to SAP Business One and synchronise inventory and price updates between the two systems.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a web order in Adobe Commerce, then it appears in SAP Business One without manual rekeying.",
+        "Given an inventory or price change, then the change appears in the other system."
+      ],
+      "source": {
+        "quote": "We need inventory and price updates, order push to SAP, and honestly fewer manual rekeys.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:00:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall keep product availability in Adobe Commerce no more than ten minutes stale.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a stock change in SAP Business One at time T, then Adobe Commerce shows it by T + 10 minutes."
+      ],
+      "source": {
+        "quote": "product availability can't be stale more than ten minutes",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a customer completes checkout, the system shall create the order in SAP Business One within two minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a checkout at time T, then the order exists in SAP Business One by T + 2 minutes."
+      ],
+      "source": {
+        "quote": "Orders should hit B1 within two minutes of checkout, ideally.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:00:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When SAP Business One rejects an order, the system shall retry three times and then place the order in a visible queue from which it can be replayed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order rejected for a credit hold, when three retries fail, then the order is in the exception queue and can be replayed by a user."
+      ],
+      "source": {
+        "quote": "retry maybe three times, then a queue someone can see and replay",
+        "speaker": "Zara Larsen",
+        "timestamp": "00:00:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall log integration events by order number.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order number, then all its integration events can be found in the log."
+      ],
+      "source": {
+        "quote": "And logging by order number.",
+        "speaker": "Zara Larsen",
+        "timestamp": "00:00:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall synchronise product registration data including UPCs, vendor compliance flags and hazardous-item fields.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a SKU, then its UPC, vendor compliance flag and hazardous-item fields match in both systems."
+      ],
+      "source": {
+        "quote": "I'd add product registration data—UPCs, vendor compliance flags, hazardous-item fields.",
+        "speaker": "Callum Oyelaran",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall keep the register-only warranty flag on a SKU matched in both systems.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a SKU flagged register only in one system, then the other system carries the same flag."
+      ],
+      "source": {
+        "quote": "if that doesn't match in both systems we get returns",
+        "speaker": "Callum Oyelaran",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall support credential rotation every ninety days and shall not use shared admin accounts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration credentials, then they can be rotated every 90 days without downtime and no account is shared."
+      ],
+      "source": {
+        "quote": "Security will want credentials rotated, probably every ninety days, and no shared admin accounts.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:01:23",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use TLS, connect from allowlisted middleware IPs, keep secrets in a vault and use a least-privilege SAP user, not a B1 superuser.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SAP user used by the integration, then it is not a superuser and has only the rights the integration needs.",
+        "Given a connection from a non-allowlisted IP, then it is refused."
+      ],
+      "source": {
+        "quote": "Yes—TLS, IP allowlist for the middleware, secrets in a vault, least-privilege SAP user.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for at least one year.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an audit log entry, then it is still retrievable 12 months later."
+      ],
+      "source": {
+        "quote": "And audit logs retained, I think, one year minimum.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide an exportable daily reconciliation of orders created in Adobe Commerce against orders posted in SAP Business One, inventory sync counts and a failure dashboard.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a day, then the report shows orders created in Adobe, orders posted in B1 and inventory sync counts, and can be exported."
+      ],
+      "source": {
+        "quote": "orders created in Adobe vs posted in B1, inventory sync counts, and a dashboard for failures",
+        "speaker": "Zara Larsen",
+        "timestamp": "00:01:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly summary for the operations team.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a completed week, then a summary is delivered to the operations team."
+      ],
+      "source": {
+        "quote": "Also a weekly summary for Rosa's team.",
+        "speaker": "Zara Larsen",
+        "timestamp": "00:01:54",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall show SKU registration mismatches on the failure dashboard as a separate exception type.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given about forty SKU registration mismatches in a week, then each is listed on the failure dashboard under its own exception type."
+      ],
+      "source": {
+        "quote": "Can the failure dashboard include SKU registration mismatches?",
+        "speaker": "Callum Oyelaran",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map the two custom SAP Business One order fields and the ship-to code table.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an order, then both custom order fields and the ship-to code are populated in SAP Business One."
+      ],
+      "source": {
+        "quote": "We have two custom order fields and a ship-to code table.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an order has failed three retries, the system shall raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given three failed retries for one order, then an alert is sent."
+      ],
+      "source": {
+        "quote": "Three retries then alert sounds right.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:03:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate with OAuth where supported and with certificates otherwise.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each connection, then it uses OAuth or certificate-based authentication."
+      ],
+      "source": {
+        "quote": "We can do OAuth where supported, otherwise certificate.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall not require plain API keys to be exchanged by email.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given credential setup, then no API key is sent by email."
+      ],
+      "source": {
+        "quote": "But no plain API keys in email.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot by March 20 (order and inventory, contractor segment only); go-live by April 30.",
+      "source": {
+        "quote": "We want pilot by March 20—just order and inventory for the contractor segment—and go-live by April 30.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "April 30 is firm because fiscal Q2 starts May 1.",
+      "source": {
+        "quote": "Fiscal Q2 starts May 1, so that's the line in the sand.",
+        "speaker": "Rosa Kowalski",
+        "timestamp": "00:02:37",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "technology",
+      "statement": "UAT must run against a test SAP Business One company, not production.",
+      "source": {
+        "quote": "And we need a test B1 company before UAT, not production.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:03:58",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "SAP B1 custom fields must be mapped early for the April 30 date to hold.",
+      "source": {
+        "quote": "April 30 is tight if SAP B1 custom fields aren't mapped early.",
+        "speaker": "Darnell Petrov",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The connection uses Adobe Commerce API tokens and the SAP B1 Service Layer, as the vendor asked and nobody corrected.",
+      "risk_if_wrong": "A different interface would change the design."
+    },
+    {
+      "id": "A-2",
+      "statement": "UAT covers order cancel, credit hold, inventory adjust and SKU mismatch cases, owned by the customer's integration lead.",
+      "risk_if_wrong": "Test scope would be incomplete."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Does the two-minute order SLA apply during month-end, when invoice corrections are batched?",
+      "why_it_matters": "The customer raised it and nobody answered; it changes sizing.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "What is the schema of the two custom order fields and the ship-to code table?",
+      "why_it_matters": "Mapping depends on the schema the customer promised to send.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "Is one year the confirmed minimum retention for audit logs, and what do the vendor compliance flags require?",
+      "why_it_matters": "Retention was given as a guess.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "Does posted in B1 mean approved by finance, not just created?",
+      "why_it_matters": "Finance counts a document as posted only after approval; the reconciliation depends on the definition.",
+      "topic": "reporting"
+    },
+    {
+      "id": "Q-5",
+      "question": "What budget is approved for the project?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "What measurable result defines success, for example how far manual rekeys must drop?",
+      "why_it_matters": "Only fewer manual rekeys was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Adobe Commerce to SAP Business One: orders, inventory, pricing, product master."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Product registration fields and custom fields named; schema pending."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "1,900 orders a month, 140 a day peak, 18,000 SKUs."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Ten-minute availability and two-minute orders; month-end unresolved."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "Rotation, TLS, allowlist, vault, least privilege, OAuth or certificate."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3"
+      ],
+      "note": "Three retries, replayable queue, alert, logging by order number."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Audit log retention of one year minimum stated with doubt."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot March 20, go-live April 30."
+    },
+    "success_criteria": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Fewer manual rekeys, no number."
+    }
+  },
+  "conflicts": []
+}

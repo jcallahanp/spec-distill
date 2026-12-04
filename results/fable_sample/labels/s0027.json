@@ -1,0 +1,482 @@
+{
+ "schema_version": "2",
+ "call": {
+  "customer": "Thistlewood Clinics",
+  "date": "2026-01-23",
+  "participants": [
+   {
+    "name": "Sofia Brennan",
+    "role": "Finance Lead",
+    "side": "customer"
+   },
+   {
+    "name": "Beatriz Yilmaz",
+    "role": "Registrar",
+    "side": "customer"
+   },
+   {
+    "name": "Ingrid Yilmaz",
+    "role": "Account Executive",
+    "side": "vendor"
+   }
+  ],
+  "call_number": 1,
+  "calls_merged": [
+   1
+  ]
+ },
+ "summary": "Thistlewood Clinics moves worker data from Workday HCM to ADP Workforce Now with a weekly manual CSV export that is slow and error-prone. They want an integration that removes the CSV step, catches errors before payroll closes and keeps a reliable audit trail under HIPAA limits. They target go-live by March 16, 2026 with about 45,000 dollars approved for year one.",
+ "requirements": [
+  {
+   "id": "R-SYS-1",
+   "type": "functional",
+   "topic": "systems",
+   "statement": "The system shall send worker records from Workday HCM (source) to ADP Workforce Now (target for payroll and tax filing).",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a worker record in Workday HCM, then the matching record is present in ADP Workforce Now.",
+    "No other HR system is connected."
+   ],
+   "source": {
+    "quote": "Workday HCM is the source for worker records.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:01:13",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-USR-1",
+   "type": "functional",
+   "topic": "users_workflow",
+   "statement": "The system shall replace the manual weekly CSV export and upload between Workday and ADP.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given the integration is live, then no CSV is exported from Workday and uploaded to ADP by hand.",
+    "Errors are caught before payroll closes."
+   ],
+   "source": {
+    "quote": "We want to remove the manual CSV step, reduce duplicate entry, and catch errors before payroll closes.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:03:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-1",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall sync active employees, new hires and job changes, including employee IDs and pay rates.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an active employee, a new hire and a job change in Workday, then each is reflected in ADP with correct employee ID and pay rate."
+   ],
+   "source": {
+    "quote": "I usually pull active employees, new hires, and job changes.",
+    "speaker": "Beatriz Yilmaz",
+    "timestamp": "00:02:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-1",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall support about 1,850 employees across 42 outpatient clinics.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given 1,850 employee records, then all are synced."
+   ],
+   "source": {
+    "quote": "We have about 1,850 employees across 42 outpatient clinics.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:02:43",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-VOL-2",
+   "type": "non_functional",
+   "topic": "volume",
+   "statement": "The system shall handle 60 to 75 new hires, 150 to 200 job or pay changes and around 30 terminations a month.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a month with 75 new hires, 200 job or pay changes and 30 terminations, then all are processed before the biweekly payroll run."
+   ],
+   "source": {
+    "quote": "On average we see 60 to 75 new hires a month, 150 to 200 job or pay changes, and around 30 terminations.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:02:43",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-1",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall keep an audit trail of what changed and when.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any synced change, then the audit trail shows the field changed and the time."
+   ],
+   "source": {
+    "quote": "The finance team also needs a reliable audit trail of what changed and when.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:03:45",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-1",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record fails, the system shall send registrars a clear exception notice before payroll processes the record.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a failing record, then registrars receive an exception notice before the payroll run."
+   ],
+   "source": {
+    "quote": "I’d like registrars to get a clear exception notice instead of finding out after payroll has already processed a bad record.",
+    "speaker": "Beatriz Yilmaz",
+    "timestamp": "00:04:08",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-2",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall send only the minimum necessary employee data and never send diagnosis, medical leave reason or clinical notes to ADP.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any payload sent to ADP, then it contains no diagnosis, medical leave reason or clinical notes."
+   ],
+   "source": {
+    "quote": "no diagnosis, medical leave reason, or clinical notes should ever go to ADP through this integration.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-2",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall include SSNs in the data sent to ADP for payroll and tax.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given a worker record sent to ADP, then the SSN is included."
+   ],
+   "source": {
+    "quote": "SSNs are needed for payroll and tax",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:05:27",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-1",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall encrypt SSNs in transit and at rest and mask them in logs.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any log entry, then no full SSN is visible.",
+    "SSNs are encrypted in transit and at rest."
+   ],
+   "source": {
+    "quote": "they must be encrypted in transit and at rest, and masked in logs.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:05:27",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-2",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall restrict access by role.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given users with different roles, then each can access only what the role allows."
+   ],
+   "source": {
+    "quote": "Access should be role-based",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:05:27",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-CMP-3",
+   "type": "non_functional",
+   "topic": "compliance",
+   "statement": "The system shall retain audit logs for six years.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an audit log entry created on date D, then it is retrievable until D + 6 years."
+   ],
+   "source": {
+    "quote": "we need audit logs retained for six years to support HIPAA documentation.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:05:27",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-SEC-3",
+   "type": "non_functional",
+   "topic": "auth_security",
+   "statement": "The system shall not put SSNs in notification emails.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given any notification email, then it contains no SSN."
+   ],
+   "source": {
+    "quote": "please don’t put SSNs in any notification emails.",
+    "speaker": "Beatriz Yilmaz",
+    "timestamp": "00:05:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-ERR-2",
+   "type": "functional",
+   "topic": "error_handling",
+   "statement": "When a record fails, the system shall include the employee ID and the field that failed in the exception notice.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given an exception notice, then it shows the employee ID and the failed field and nothing sensitive."
+   ],
+   "source": {
+    "quote": "Registrars just need the employee ID and the field that failed.",
+    "speaker": "Beatriz Yilmaz",
+    "timestamp": "00:05:52",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-OTH-1",
+   "type": "functional",
+   "topic": "other",
+   "statement": "The system shall not include benefits enrollment, 401(k) deductions or historical payroll data in this phase.",
+   "priority": "wont",
+   "acceptance_criteria": [
+    "Given any payload in this phase, then it contains no benefits enrollment, 401(k) deduction or historical payroll data."
+   ],
+   "source": {
+    "quote": "We are not going to include benefits enrollment, 401(k) deductions, or historical payroll data in this phase.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:06:29",
+    "call_number": 1
+   },
+   "status": "agreed"
+  },
+  {
+   "id": "R-DAT-3",
+   "type": "functional",
+   "topic": "data",
+   "statement": "The system shall limit this phase to active worker data and current changes.",
+   "priority": "must",
+   "acceptance_criteria": [
+    "Given this phase, then only active worker records and current changes are synced."
+   ],
+   "source": {
+    "quote": "This phase is active worker data and current changes only.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:06:29",
+    "call_number": 1
+   },
+   "status": "agreed"
+  }
+ ],
+ "constraints": [
+  {
+   "id": "C-1",
+   "category": "compliance",
+   "statement": "HIPAA applies; some Workday fields can touch leave or medical information.",
+   "source": {
+    "quote": "Yes, HIPAA is the big one.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:04:44",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-2",
+   "category": "budget",
+   "statement": "About 45,000 dollars is approved for year one, including implementation and subscription.",
+   "source": {
+    "quote": "We have about 45,000 dollars approved for year one, including implementation and subscription.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:07:12",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-3",
+   "category": "budget",
+   "statement": "Scope beyond the approved amount needs finance committee approval.",
+   "source": {
+    "quote": "If the scope grows beyond that, I’d need to go back to the finance committee.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:07:12",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-4",
+   "category": "timeline",
+   "statement": "Go-live by March 16, 2026.",
+   "source": {
+    "quote": "We’d like to go live by March 16, 2026, before the next payroll cycle after Q1 close.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:07:47",
+    "call_number": 1
+   }
+  },
+  {
+   "id": "C-5",
+   "category": "organizational",
+   "statement": "A security questionnaire, a BAA review and a technical call with the registrar and payroll manager come next.",
+   "source": {
+    "quote": "Next steps on our side are a security questionnaire, a BAA review, and a technical call with Beatriz and our payroll manager.",
+    "speaker": "Sofia Brennan",
+    "timestamp": "00:07:47",
+    "call_number": 1
+   }
+  }
+ ],
+ "assumptions": [
+  {
+   "id": "A-1",
+   "statement": "Terminations are synced along with new hires and job changes.",
+   "risk_if_wrong": "Terminated workers could keep being paid if terminations are out of scope."
+  },
+  {
+   "id": "A-2",
+   "statement": "Syncing at least before each biweekly payroll run is fast enough.",
+   "risk_if_wrong": "A tighter latency need would change the design."
+  }
+ ],
+ "open_questions": [
+  {
+   "id": "Q-1",
+   "question": "How often and how fast must changes reach ADP (real time, daily, before each biweekly run)?",
+   "why_it_matters": "No latency was stated; today the export is weekly on Mondays.",
+   "topic": "latency_sla"
+  },
+  {
+   "id": "Q-2",
+   "question": "Which exact Workday fields are payroll-relevant and go to ADP?",
+   "why_it_matters": "Only record types, employee ID, pay rate and SSN were named.",
+   "topic": "data"
+  },
+  {
+   "id": "Q-3",
+   "question": "Should failed records be retried automatically, and how are they corrected and resent?",
+   "why_it_matters": "Only the exception notice was described.",
+   "topic": "error_handling"
+  },
+  {
+   "id": "Q-4",
+   "question": "What measurable result defines success (error rate, hours saved)?",
+   "why_it_matters": "Pain points were given without targets.",
+   "topic": "success_criteria"
+  },
+  {
+   "id": "Q-5",
+   "question": "How should the integration authenticate to Workday and ADP?",
+   "why_it_matters": "Only encryption, masking and role-based access were stated.",
+   "topic": "auth_security"
+  }
+ ],
+ "topic_coverage": {
+  "systems": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SYS-1"
+   ],
+   "note": "Workday HCM to ADP Workforce Now only."
+  },
+  "data": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-DAT-1",
+    "R-DAT-2",
+    "R-DAT-3"
+   ],
+   "note": "Record types, employee ID, pay rate, SSN and exclusions named; no full field list."
+  },
+  "volume": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-VOL-1",
+    "R-VOL-2"
+   ],
+   "note": "1,850 employees, 42 clinics, monthly change counts, biweekly payroll."
+  },
+  "latency_sla": {
+   "status": "missing",
+   "requirement_ids": [],
+   "note": "Not stated."
+  },
+  "auth_security": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-SEC-1",
+    "R-SEC-2",
+    "R-SEC-3"
+   ],
+   "note": "SSN encryption and masking, role-based access, no SSNs in emails; connection auth open."
+  },
+  "error_handling": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-ERR-1",
+    "R-ERR-2"
+   ],
+   "note": "Exception notice with employee ID and failed field; no retry or correction flow."
+  },
+  "compliance": {
+   "status": "covered",
+   "requirement_ids": [
+    "R-CMP-1",
+    "R-CMP-2",
+    "R-CMP-3"
+   ],
+   "note": "HIPAA minimum necessary, exclusions, six-year audit log retention, BAA."
+  },
+  "budget": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "About 45,000 dollars for year one."
+  },
+  "timeline": {
+   "status": "covered",
+   "requirement_ids": [],
+   "note": "Go-live by March 16, 2026."
+  },
+  "success_criteria": {
+   "status": "partial",
+   "requirement_ids": [
+    "R-USR-1"
+   ],
+   "note": "Remove CSV step, reduce duplicate entry, catch errors before payroll close; no numbers."
+  }
+ },
+ "conflicts": []
+}

@@ -1,0 +1,478 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Embervale Outfitters",
+    "date": "2026-07-09",
+    "participants": [
+      {
+        "name": "Ingrid Mbeki",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Femi Lindgren",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Ruiz",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Embervale Outfitters moves employee changes from Workday to ADP by manual export, spreadsheet cleanup and rekeying, with a legacy SQL Server holding ID and cost center mappings. They want an automated, audited flow with no silent failures and a first clean payroll with no manual rekeying. Operations wants go-live October 1 before the holiday hiring push; IT says November 2 is realistic.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall use the legacy SQL Server database for old employee ID, cost center and pay group mappings, for history and exceptions and not as a system of record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee with an old employee ID, when processed, then the Workday ID, cost center and pay group are resolved from the SQL Server mapping."
+      ],
+      "source": {
+        "quote": "we have a legacy SQL Server database in the middle that holds old employee IDs and cost center mappings",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:00:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall transfer new hires, terminations, address changes, cost center changes and pay rate changes from Workday to ADP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the five change types in Workday, when processed, then the change is applied in ADP."
+      ],
+      "source": {
+        "quote": "New hires, terms, address changes, cost center, pay rate changes.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a usual weekly volume of 150 to 250 records.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 250 change records in a week, when processed, then all are delivered to ADP."
+      ],
+      "source": {
+        "quote": "Weekly volume is usually 150 to 250 records, maybe higher during seasonal ramp.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle spikes of about 450 changes in a week during seasonal hiring.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 450 change records in a week, when processed, then all are delivered to ADP."
+      ],
+      "source": {
+        "quote": "we saw closer to 450 changes in a week",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:01:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall treat Workday as the source for HR data and ADP as the payroll target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an HR data value that differs between Workday and ADP, when synchronized, then the Workday value is used."
+      ],
+      "source": {
+        "quote": "Workday is the source for HR data.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:02:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Workday with a dedicated integration user using OAuth or certificate-based auth.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Workday connection, when configured, then it uses a dedicated integration user with OAuth or certificate-based auth."
+      ],
+      "source": {
+        "quote": "for the integration we’d want a dedicated integration user and probably OAuth or certificate-based auth",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to the ADP API with mTLS from an allowlisted IP address.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the ADP connection, when established, then it uses mTLS and originates from an allowlisted IP."
+      ],
+      "source": {
+        "quote": "ADP wants mTLS with their API and an IP allowlist.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall require MFA on any admin access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an admin, when they sign in, then MFA is required."
+      ],
+      "source": {
+        "quote": "We also need MFA on any admin access.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:03:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an audit trail of every change to employee data, who approved it, and when it moved to payroll.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee data change, when the audit trail is queried, then it shows the change, the approver and the time it moved to payroll."
+      ],
+      "source": {
+        "quote": "And compliance needs an audit trail.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:03:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall alert ops and let them see the payload, with no silent failures.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record, when it fails, then ops receives an alert and can view the payload."
+      ],
+      "source": {
+        "quote": "If a record fails, ops needs an alert and a way to see the payload",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record in a batch fails, the system shall prevent payroll from processing a partial batch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a batch with a failed record, when it is submitted, then payroll does not process the partial batch."
+      ],
+      "source": {
+        "quote": "payroll shouldn’t process a partial batch",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry three times over fifteen minutes, then put it in a dead-letter queue and notify a shared mailbox.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails three retries within fifteen minutes, when the third fails, then it is in the dead-letter queue and the shared mailbox is notified."
+      ],
+      "source": {
+        "quote": "Retry three times over fifteen minutes, then put it in a dead-letter queue and notify a shared mailbox.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:04:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall deliver a first clean payroll with no manual rekeying.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first payroll cycle after go-live, when run, then no record was manually rekeyed."
+      ],
+      "source": {
+        "quote": "First clean payroll with no manual rekeying.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:04:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall keep the record error rate under 0.5 percent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the first payroll cycle, when measured, then the error rate is under 0.5 percent."
+      ],
+      "source": {
+        "quote": "Error rate under 0.5 percent",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:04:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a reconciliation report that ties Workday changes to ADP results.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a payroll cycle, when the report runs, then each Workday change is tied to its ADP result."
+      ],
+      "source": {
+        "quote": "a reconciliation report that ties Workday changes to ADP results",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:04:53",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly exception report and a monthly audit report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a week, when it ends, then an exception report is produced.",
+        "Given a month, when it ends, then an audit report is produced."
+      ],
+      "source": {
+        "quote": "we need a weekly exception report and a monthly audit report, not just logs",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:06:47",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "No custom code in ADP; transformations live in the integration layer or the SQL Server mapping tables.",
+      "source": {
+        "quote": "If we need transformations, they live in the integration layer or the SQL Server mapping tables.",
+        "speaker": "Femi Lindgren",
+        "timestamp": "00:05:07",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Operations wants UAT by September 15 and go-live October 1; IT says November 2 is realistic. Not settled.",
+      "source": {
+        "quote": "We’d like UAT by September 15 and go-live October 1, before the holiday hiring push.",
+        "speaker": "Ingrid Mbeki",
+        "timestamp": "00:05:34",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Seasonal employees held only in ADP are outside the Workday-driven flow until the reconciliation gap is resolved.",
+      "risk_if_wrong": "If seasonal records must flow too, the population rises from about 1,400 to about 2,100 and the source of truth changes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the exact employee population in scope, given 1,400 in Workday and about 2,100 in ADP?",
+      "why_it_matters": "The counts do not match and the customer would not lock the number on this call.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Is go-live October 1 or November 2?",
+      "why_it_matters": "Operations and IT gave different dates.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-3",
+      "question": "How quickly must a Workday change reach ADP, and what are the payroll cutoff times?",
+      "why_it_matters": "No latency target was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "How are seasonal employees and leave-of-absence records handled, given they exist in ADP but not Workday?",
+      "why_it_matters": "Exceptions for seasonal staff were acknowledged but not defined.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Workday, ADP, legacy SQL Server."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Change types and source of truth stated; seasonal exceptions open."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Weekly volumes given; population count disputed."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "Integration user, OAuth or certificate, mTLS, IP allowlist, MFA."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Alerts, no partial batch, three retries, dead-letter queue."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Audit trail of changes, approvals and payroll movement."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Two conflicting go-live dates."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-ERR-4",
+        "R-RPT-1"
+      ],
+      "note": "Clean first payroll, error rate under 0.5 percent, reconciliation report."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Employee population: Ingrid says about 1,400 active employees; Femi says ADP has about 2,100 active records.",
+      "sources": [
+        {
+          "quote": "About 1,400 active employees.",
+          "speaker": "Ingrid Mbeki",
+          "timestamp": "00:02:04",
+          "call_number": 1
+        },
+        {
+          "quote": "ADP has about 2,100 active records because it includes seasonal and some leave-of-absence people",
+          "speaker": "Femi Lindgren",
+          "timestamp": "00:02:19",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Go-live date: Ingrid wants October 1; Femi cannot commit and says November 2.",
+      "sources": [
+        {
+          "quote": "We’d like UAT by September 15 and go-live October 1, before the holiday hiring push.",
+          "speaker": "Ingrid Mbeki",
+          "timestamp": "00:05:34",
+          "call_number": 1
+        },
+        {
+          "quote": "I can’t commit to October 1.",
+          "speaker": "Femi Lindgren",
+          "timestamp": "00:05:49",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Embervale Trading (fictional medical supply distribution). Date: 2026-11-08. Call 1.
+# Participants: Darnell Moreau (Registrar, Embervale Trading), Kwame Ng (Account Executive, vendor)
+
+[00:00:02] Kwame Ng: Morning, Darnell. Kwame from the integration platform team. How's your Monday going up in... actually, I don't want to guess the weather.
+[00:00:12] Darnell Moreau: Morning, Kwame. Cold and wet here, but I'll take it. Busy week with the winter supply catalogs.
+[00:00:23] Kwame Ng: Understood. Thanks for making time. I wanted to get a clear picture of how Adobe Commerce and SAP Business One talk today, and what you'd want automated.
+[00:00:37] Darnell Moreau: Sure. We run Adobe Commerce for the web storefront and SAP Business One for inventory, purchasing, and accounting. Right now it's mostly manual exports.
+[00:00:50] Kwame Ng: Got it. Let's start with volume. Roughly how many orders and order lines are we talking about on a normal day?
+[00:01:04] Darnell Moreau: About 450 web orders a day, and maybe 1,100 order lines. We have 2,800 active SKUs, though the catalog goes up and down with seasonal items. Peak can hit 900 orders a day, maybe 2,300 lines.
+[00:01:20] Kwame Ng: That's helpful. How are orders getting into SAP B1 today?
+[00:01:32] Darnell Moreau: We export a CSV from Adobe Commerce, drop it on our on-prem FTP server, and then someone in operations imports it into SAP B1. Prices and inventory go the other way as nightly files.
+[00:01:50] Kwame Ng: So the FTP server is part of the current flow. Is that the same server for both directions?
+[00:02:02] Darnell Moreau: Yes, it's an old on-prem FTP box. Nightly price file, inventory file, and the order export. It works, but it's brittle.
+[00:02:16] Kwame Ng: What fields are in those files, roughly?
+[00:02:26] Darnell Moreau: For orders: order number, customer code, SKU, quantity, unit price, tax code, shipping method, and ship-to address. For inventory: SKU, warehouse, quantity on hand, and next available date.
+[00:02:47] Kwame Ng: On the authentication side, how does Adobe Commerce expose data today? API, scheduled export, something else?
+[00:02:58] Darnell Moreau: We use the Adobe Commerce API for some reads, but the order export is scheduled. We have an integration user with a role limited to sales orders and customer reads.
+[00:03:17] Kwame Ng: And for SAP B1?
+[00:03:27] Darnell Moreau: We use a service account through the Service Layer. It's IP-restricted to our internal range. The FTP server uses a shared service account, which I'd like to move away from.
+[00:03:47] Kwame Ng: That makes sense. One option we could offer is a built-in event queue with automatic retry and a small alert dashboard for failed order creation. You wouldn't have to touch the FTP server for orders anymore. Would something like that be useful?
+[00:04:07] Darnell Moreau: Maybe. I can see the value, but let's see how the mapping looks first. I don't want to commit to a dashboard before we know what breaks.
+[00:04:21] Kwame Ng: Fair enough. Let's keep that as a maybe. What about reporting? What do you need to see after go-live?
+[00:04:34] Darnell Moreau: I need a daily reconciliation report: orders received in Adobe Commerce versus sales orders created in SAP B1. If there's a mismatch, I need the order number and reason.
+[00:04:53] Kwame Ng: Let's talk error handling. If SAP B1 rejects an order, what should happen?
+[00:05:04] Darnell Moreau: It should retry a couple of times, then stop and alert me. We can't have duplicate sales orders. If a customer is on credit hold, that needs to route to a queue for review instead of retrying forever.
+[00:05:24] Kwame Ng: Understood. Do you have a preferred retry window?
+[00:05:34] Darnell Moreau: Three attempts over fifteen minutes is plenty. After that, send an email to the integration inbox and show it in the exception report.
+[00:05:51] Kwame Ng: Good. What's your timeline looking like? Any dates I should anchor to?
+[00:06:02] Darnell Moreau: We'd like a pilot by January 15, 2027, and go-live by February 2, 2027. The winter catalog season is over by then, so it's a good window.
+[00:06:20] Kwame Ng: Let's go deeper on data. How do customer records match today?
+[00:06:31] Darnell Moreau: Customer code in SAP B1 is the key. In Adobe Commerce, we store it as a custom customer attribute. Most match, but some web accounts get created before the SAP customer is set up. Those should go to a review queue.
+[00:06:53] Kwame Ng: Noted. And item matching? Any SKU quirks?
+[00:07:05] Darnell Moreau: We have a few case-pack SKUs that map to a different SAP item number. It's a small list, maybe 40 SKUs. We can provide a cross-reference table.
+[00:07:22] Kwame Ng: Good. What about tax and shipping?
+[00:07:33] Darnell Moreau: Tax code comes from the customer record, but tax amount should be calculated in SAP B1. Shipping method maps to a standard SAP code. We can send a mapping sheet.
+[00:07:50] Kwame Ng: One more thing on the FTP server—sorry, go ahead.
+[00:07:58] Darnell Moreau: Sorry, I was going to interrupt you. The FTP server is only available over VPN, and it's being retired next year. So I don't want the new integration to depend on it.
+[00:08:16] Kwame Ng: That's a key constraint. So the target design should use APIs for orders and inventory, and maybe keep FTP only for a temporary price file fallback.
+[00:08:31] Darnell Moreau: That's right. Temporary fallback, not long-term. And we also need product data—SKU descriptions and active status—flowing from SAP B1 to Adobe Commerce nightly.
+[00:08:48] Kwame Ng: Got it. For the pilot, would you want all 2,800 SKUs or a subset?
+[00:08:59] Darnell Moreau: A subset is fine for pilot—maybe 200 SKUs and 50 orders a day. But the mapping should be built for the full catalog.
+[00:09:14] Kwame Ng: And just to close the loop on reporting, you still want the weekly failed-record summary?
+[00:09:24] Darnell Moreau: Yes, by error type. Operations uses it in their Monday huddle.
+[00:09:40] Kwame Ng: I'll send a mapping template and a list of questions for IT about the SAP Service Layer and the FTP decommission date. Can we book a follow-up for Wednesday?
+[00:09:50] Darnell Moreau: Wednesday works. Send the invite and I'll pull in operations.
+[00:10:03] Kwame Ng: Great. Thanks, Darnell. I'll get the notes over today.
+[00:10:13] Darnell Moreau: Thanks, Kwame. Talk Wednesday.
+[00:10:24] Kwame Ng: Sounds good. I'll include the reconciliation report example in the follow-up.
+[00:10:33] Darnell Moreau: Perfect. Have a good one.

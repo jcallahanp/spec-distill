@@ -1,0 +1,723 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Bramblecrest Supply Co.",
+    "date": "2026-09-02",
+    "participants": [
+      {
+        "name": "Jonah Holloway",
+        "role": "Integration Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Grace Yilmaz",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Felix Strand",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Bramblecrest Supply Co. pulls Stripe payout reports into NetSuite by hand each morning and builds journal entries in a spreadsheet, a process that depends on one person. They want an automated daily Stripe-to-NetSuite payout, refund and fee sync with reconciliation and exception reporting. Phase one must be in production by November 20, 2026, ahead of the Black Friday volume spike.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Stripe as the payment source with NetSuite as the ERP and financial system of record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Stripe payment data is read and posted to NetSuite without a manual report pull or spreadsheet import."
+      ],
+      "source": {
+        "quote": "Stripe handles most of our direct-to-consumer card payments, and NetSuite is our ERP and financial system of record.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:00:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync Stripe charges, payouts, refunds, fees and related customer identifiers to NetSuite in phase one.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each of the five object types (charges, payouts, refunds, fees, customer identifiers) from a Stripe payout is reflected in NetSuite."
+      ],
+      "source": {
+        "quote": "Phase one is charges, payouts, refunds, fees, and related customer identifiers.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall create daily journal entries in NetSuite from Stripe payouts and provide a reconciliation view.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A journal entry exists in NetSuite for every daily Stripe payout.",
+        "A reconciliation view is available for each day."
+      ],
+      "source": {
+        "quote": "We’d like daily journal entries and a reconciliation view.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync the full customer master to NetSuite in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Customer master sync is not in phase one unless it’s straightforward.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:01:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall tie each Stripe payout to the NetSuite bank deposit and post fees to the correct GL accounts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each payout amount matches a NetSuite bank deposit.",
+        "Fee lines post to the GL accounts finance designates."
+      ],
+      "source": {
+        "quote": "Finance needs the payout to tie to the NetSuite bank deposit, and the fees need to land in the right GL accounts.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:01:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 18,000 charges a month across three storefronts with peaks of 2,500 charges in a day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 2,500 charges is processed without failure or backlog.",
+        "18,000 charges in a month are processed."
+      ],
+      "source": {
+        "quote": "We average about 18,000 charges a month across three storefronts, with spikes to 2,500 in a day during launches.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle daily payouts (roughly 30 a month) and about 400 refunds a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "30 payouts and 400 refunds in a month are processed."
+      ],
+      "source": {
+        "quote": "Payouts are daily, roughly 30 a month, and refunds are about 400 a month.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:02:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 1,200 fee lines a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "1,200 fee lines in a month are processed."
+      ],
+      "source": {
+        "quote": "There are also about 1,200 fee lines monthly because of different payment methods.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:02:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall summarize fee lines by account and payment type rather than posting them line by line to NetSuite.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "NetSuite holds fee totals per account and payment type, not one line per Stripe fee."
+      ],
+      "source": {
+        "quote": "Those need to be summarized by account and payment type, not dumped line by line into NetSuite.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:02:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall store the Stripe payout ID and balance transaction ID on the NetSuite journal entry and its related lines.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every NetSuite journal entry and line created by the integration carries the Stripe payout ID and balance transaction ID."
+      ],
+      "source": {
+        "quote": "We want those stored on the NetSuite journal entry and related lines for audit.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:02:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync runs more than once for the same data, the system shall not create duplicate journal entries.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Running the same sync twice yields zero duplicate journal entries in NetSuite."
+      ],
+      "source": {
+        "quote": "If a sync runs twice, we cannot duplicate journal entries.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:03:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall access Stripe with a restricted API key that has read access only to the needed objects.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Stripe credential is a restricted key with read-only access to the in-scope objects."
+      ],
+      "source": {
+        "quote": "Stripe should use a restricted API key with read access to the objects we need.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:03:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall access NetSuite through a dedicated integration role with token-based authentication, not a human admin account.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "NetSuite calls authenticate with token-based authentication under a dedicated integration role.",
+        "No human admin account is used by the integration."
+      ],
+      "source": {
+        "quote": "NetSuite should use a dedicated integration role with token-based authentication, not a human admin account.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:03:37",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use IP allowlisting where the connected systems support it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Connections come only from allowlisted IP addresses where Stripe or NetSuite supports allowlisting."
+      ],
+      "source": {
+        "quote": "We also need IP allowlisting where supported",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall write an audit log for every sync.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every sync run produces an audit log entry."
+      ],
+      "source": {
+        "quote": "audit logs for every sync",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not store cardholder data in the integration platform.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No cardholder data is present in platform storage or logs."
+      ],
+      "source": {
+        "quote": "no cardholder data stored in the integration platform",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily reconciliation report showing Stripe gross, refunds, fees, net payout and the NetSuite journal entry number.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The daily report lists gross, refunds, fees, net payout and the NetSuite journal entry number."
+      ],
+      "source": {
+        "quote": "Daily, we need a reconciliation report showing Stripe gross, refunds, fees, net payout, and the NetSuite journal entry number.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:04:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly summary by storefront and payment method.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A weekly summary is produced, broken down by storefront and payment method."
+      ],
+      "source": {
+        "quote": "Weekly, a summary by storefront and payment method.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:04:30",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce an exception report for mismatches, missing payouts and refunds without a matching original charge.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A mismatch, a missing payout and a refund with no matching original charge each appear on the exception report."
+      ],
+      "source": {
+        "quote": "And an exception report for mismatches, missing payouts, or refunds that don’t have a matching original charge.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-4",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When the exception report has entries, the system shall email it to finance and integration ops.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Finance and integration ops both receive the exception report by email."
+      ],
+      "source": {
+        "quote": "It should email finance and integration ops.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:04:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-5",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide the phase-one reports as a dashboard with CSV export.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Reports are visible in a dashboard and can be exported as CSV."
+      ],
+      "source": {
+        "quote": "Phase one can be a dashboard plus CSV export.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:05:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall offer automated anomaly detection on payout differences, to be evaluated after phase one.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "It sounds interesting, but we’d evaluate it after phase one.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:06:06",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall not include chargeback and dispute automation, multi-currency payouts or customer master sync in phase one; these are phase two.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Phase two would add chargeback and dispute automation, multi-currency payouts, and maybe customer master sync.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:06:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall populate the three NetSuite custom segments for storefront, channel and payment type.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each posted journal line carries storefront, channel and payment type segment values."
+      ],
+      "source": {
+        "quote": "We use three custom segments for storefront, channel, and payment type.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:08:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-8",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not post into a closed NetSuite accounting period.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No integration posting lands in a closed accounting period."
+      ],
+      "source": {
+        "quote": "Accounting periods are locked after close, so the integration must not post into a closed period.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:08:51",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-9",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall summarize journal entries at the payout level with lines by payment method and fee category.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "One journal entry per payout, with lines per payment method and fee category.",
+        "No per-charge journal entries (18,000 individual charge entries) are created."
+      ],
+      "source": {
+        "quote": "Also, journal entries need to be summarized at the payout level, with lines by payment method and fee category.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:09:09",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-10",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a refund occurs after the original payout has been posted, the system shall post a separate refund journal entry in the current open period linked to the original charge and payout by external IDs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A late refund creates a separate journal entry in the current open period.",
+        "The refund entry carries the external IDs of the original charge and payout.",
+        "No closed period is reopened."
+      ],
+      "source": {
+        "quote": "They should post as a separate refund journal entry in the current open period, linked back to the original charge and payout via external IDs.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:09:44",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a payout is missing from Stripe or a journal entry fails, the system shall retry automatically and alert after three failed attempts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed journal entry is retried automatically.",
+        "An alert is sent after three failed attempts."
+      ],
+      "source": {
+        "quote": "we need the sync to retry automatically and then alert us after three failed attempts",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:10:01",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-3",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall sync at least 99 percent of daily payouts without manual intervention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "At least 99 percent of daily payouts sync without manual intervention.",
+        "Zero duplicate journal entries during the parallel run."
+      ],
+      "source": {
+        "quote": "At least 99 percent of daily payouts syncing without manual intervention, zero duplicate journal entries in parallel run",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:10:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall complete reconciliation by 9 a.m. each business day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Reconciliation for the prior day's payout is complete by 9 a.m. each business day."
+      ],
+      "source": {
+        "quote": "reconciliation completed by 9 a.m. each business day",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:10:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Design and build in October, user acceptance testing in early November, go-live before the Black Friday volume spike.",
+      "source": {
+        "quote": "We’d like design and build in October, user acceptance testing in early November, and go-live before the Black Friday volume spike.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:07:25",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Phase one must be in production by November 20, 2026.",
+      "source": {
+        "quote": "That means production by November 20, 2026.",
+        "speaker": "Jonah Holloway",
+        "timestamp": "00:07:25",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Two parallel runs, probably one week each, are required before cutover to compare new NetSuite entries with the manual process.",
+      "source": {
+        "quote": "And we need two parallel runs before cutover, probably one week each",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:07:46",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "budget",
+      "statement": "Phase one is approved up to 45,000 dollars covering implementation and the first-year platform subscription.",
+      "source": {
+        "quote": "We have approval for phase one up to 45,000 dollars for implementation and the first-year platform subscription.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:08:16",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "Phase two requires a separate business case.",
+      "source": {
+        "quote": "Phase two would require a separate business case.",
+        "speaker": "Grace Yilmaz",
+        "timestamp": "00:08:16",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Retries and alerts for a missing payout work the same way as for a failed journal entry.",
+      "risk_if_wrong": "Missing payouts could go unnoticed or alert on the wrong schedule."
+    },
+    {
+      "id": "A-2",
+      "statement": "The 45,000 dollar approval covers both implementation and first-year subscription together, not each.",
+      "risk_if_wrong": "The proposal could exceed the approved budget."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which compliance standard and retention period apply to sync audit logs and payment metadata?",
+      "why_it_matters": "The customer asked for audit logs and no cardholder data but named no standard or retention period.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-2",
+      "question": "How long should the system wait between retries, and who receives the alert after three failed attempts?",
+      "why_it_matters": "Retry timing and alert recipients were not stated.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "Which GL accounts should each fee category and payment method map to?",
+      "why_it_matters": "Fees must land in the right GL accounts but the mapping was not given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-4",
+      "question": "Do Stripe and NetSuite in the customer's setup support IP allowlisting?",
+      "why_it_matters": "The requirement applies only where supported.",
+      "topic": "auth_security"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Stripe source, NetSuite target."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7",
+        "R-DAT-8",
+        "R-DAT-9",
+        "R-DAT-10"
+      ],
+      "note": "Objects, journal structure, external IDs, segments and period rules stated."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "Monthly and peak-day counts given."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Daily cadence; reconciliation by 9 a.m. each business day."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "Restricted key, token-based auth, allowlisting, audit logs."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Idempotency, automatic retry, alert after three failures; retry timing open."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "No cardholder data and audit trail stated; no standard or retention period named."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Up to 45,000 dollars for phase one."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Production by November 20, 2026 with two parallel runs."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-3"
+      ],
+      "note": "99 percent of payouts without manual work, zero duplicates, reconciliation by 9 a.m., full traceability."
+    }
+  },
+  "conflicts": []
+}

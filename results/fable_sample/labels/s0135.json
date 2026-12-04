@@ -1,0 +1,417 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Lindqvist Dining Co.",
+    "date": "2026-03-23",
+    "participants": [
+      {
+        "name": "Elena Brennan",
+        "role": "Finance Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Felix Whitfield",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Ken Sandoval",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Lindqvist Dining Co. moves OPERA PMS folio and guest data to finance through exports and spreadsheets, which is slow and error-prone. They want a reliable load into Snowflake so finance sees yesterday's data by morning, with audit logs, quarantine of bad records and visible errors. They want a short first phase live before the May close.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall load OPERA PMS folio and guest records into Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a night's OPERA PMS folio and guest records, then they are present in Snowflake without file exports."
+      ],
+      "source": {
+        "quote": "And it needs to move pretty fast into Snowflake so finance sees yesterday by morning.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:00:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand folio and guest records per night across the properties, with higher volume at month end and on holiday weekends.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a few thousand records in one night, then all are loaded by morning."
+      ],
+      "source": {
+        "quote": "a few thousand folio and guest records a night across the properties",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:00:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall make the previous day's data available in Snowflake by the next morning.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given yesterday's OPERA data, then finance can see it in Snowflake by morning."
+      ],
+      "source": {
+        "quote": "so finance sees yesterday by morning",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:00:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall cover all properties, including the restaurant-adjacent inns, not a single hotel.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the list of properties, then records from each property, including the inns, are loaded."
+      ],
+      "source": {
+        "quote": "The point is it’s not just one hotel, it’s the restaurant-adjacent inns too.",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:01:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user without the required role, then access to the synced data is denied."
+      ],
+      "source": {
+        "quote": "We need role-based access and audit logs for every sync.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:01:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "functional",
+      "topic": "compliance",
+      "statement": "The system shall write an audit log for every sync.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any sync run, then an audit log entry exists for it."
+      ],
+      "source": {
+        "quote": "We need role-based access and audit logs for every sync.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:01:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain guest data for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a guest record, then it is retained for seven years."
+      ],
+      "source": {
+        "quote": "Guest data has to retain for seven years for finance",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:01:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall never load payment card data into Snowflake.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a source record with payment card data, then no payment card data lands in Snowflake."
+      ],
+      "source": {
+        "quote": "payment card data should never land in Snowflake",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:01:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails validation, the system shall quarantine it and not drop it silently.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that fails validation, then it is in quarantine and visible."
+      ],
+      "source": {
+        "quote": "If a record fails validation, we need it quarantined—not silently dropped.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:01:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an error occurs, the system shall make it visible to operations as well as finance through a dashboard or alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a load error, then operations can see it on a dashboard or receives an alert."
+      ],
+      "source": {
+        "quote": "And errors need to be visible to ops, not just finance.",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a load fails, the system shall retry at most three times and then flag a person.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing record, then it is attempted at most three times and then flagged to a person."
+      ],
+      "source": {
+        "quote": "If it retries, cap it at three attempts, then flag someone.",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:01:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "non_functional",
+      "topic": "data",
+      "statement": "The system shall load revenue figures that tie to OPERA to within about a penny.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a day's revenue in OPERA and Snowflake, then the totals agree to within about a penny."
+      ],
+      "source": {
+        "quote": "And if the numbers tie to OPERA within a penny-ish?",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:02:06",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall show it within fifteen minutes with enough context to fix it.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record, then it is visible within fifteen minutes with the context needed to fix it."
+      ],
+      "source": {
+        "quote": "success is a failed record shows up within fifteen minutes with enough context to fix it",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:02:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When the same guest folio is updated more than once, the system shall keep one current version in Snowflake and create no duplicates.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a folio updated twice, then Snowflake holds one current version of it."
+      ],
+      "source": {
+        "quote": "If the same guest folio updates twice, Snowflake should see one current version.",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:02:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "First production slice wanted before the May close, about the first week of May; the customer calls the date aggressive.",
+      "source": {
+        "quote": "Ideally before the May close.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Board packet is due May fifteenth; two weeks of parallel run wanted before it.",
+      "source": {
+        "quote": "We have a board packet due May fifteenth, and I’d love two weeks of parallel run before that.",
+        "speaker": "Elena Brennan",
+        "timestamp": "00:02:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "organizational",
+      "statement": "No long discovery cycle; the first phase must be short and scoped.",
+      "source": {
+        "quote": "We need a short, scoped first phase.",
+        "speaker": "Felix Whitfield",
+        "timestamp": "00:02:57",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "A nightly load plus near-real-time exception reporting, as the vendor summarised, meets the 'by morning' need.",
+      "risk_if_wrong": "A different schedule would change the design and cost."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What are the exact nightly record counts, including month-end and holiday peaks?",
+      "why_it_matters": "Customer said a few thousand may be low on peak nights and offered to pull counts.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which OPERA PMS objects and fields are in scope beyond folios and guest records?",
+      "why_it_matters": "Field list was not given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "By what time in the morning must the previous day's data be in Snowflake?",
+      "why_it_matters": "'By morning' is not a testable time.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-4",
+      "question": "How will the integration authenticate to OPERA PMS and Snowflake, and which roles need access?",
+      "why_it_matters": "Only role-based access was stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the budget for the first phase?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "OPERA PMS to Snowflake across all properties."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Folios and guest records, no card data, no duplicates; field list not given."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand records a night; exact counts and peaks to be pulled."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Yesterday's data by morning; no clock time."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Role-based access only."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Quarantine, three retries, visible within fifteen minutes."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Audit log per sync, seven-year retention, no card data."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Before the May close; board packet May fifteenth."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Reliable morning load, revenue reconciles, failed records visible within fifteen minutes, no duplicate folios."
+    }
+  },
+  "conflicts": []
+}

@@ -1,0 +1,18 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Calderwick Distributors (fictional food service supply). Date: 2026-11-27. Call 1.
+# Participants: Theo Strand (CIO, Calderwick Distributors), Tomasz Strand (Registrar, Calderwick Distributors), Sofia Calloway (Solutions Architect, vendor)
+
+[00:00:10] Sofia Calloway: Hi Theo, hi Tomasz. Thanks for making time. I’m Sofia from the integration platform team. It was forty-one degrees when I left home this morning, so I’m glad we’re doing this indoors.
+[00:00:23] Theo Strand: Morning, Sofia. My commute was only twenty-five minutes today, which is a small miracle. Yes, we want to talk through connecting Dynamics to Salesforce for order visibility.
+[00:00:39] Sofia Calloway: Great. Let’s start with success criteria. What would make this first phase a win for Calderwick?
+[00:01:03] Theo Strand: We need new orders from Dynamics to show up in Salesforce within five minutes, with customer, delivery date, and line-item detail. Success is that sales reps stop rekeying orders, and we cut order-entry errors by half. Phase one is only order visibility, not billing.
+[00:01:18] Sofia Calloway: Understood. What kind of order volume are we designing for?
+[00:01:40] Tomasz Strand: On a typical day we process about two thousand five hundred orders, with twelve thousand line items. Holiday peak is higher. I first said three thousand orders, but I should correct that: peak can reach three thousand two hundred orders a day. The design should handle that without backlog.
+[00:01:56] Sofia Calloway: Thanks. What about compliance and retention requirements?
+[00:02:19] Tomasz Strand: Traceability matters in food service. We need audit logs for every sync and field-level change history for seven years, plus records of who approved customer credit changes. We are not going to sync payment card data or bank details in this phase; that is explicitly out of scope.
+[00:02:33] Sofia Calloway: Okay. How do you want authentication and security handled?
+[00:02:53] Theo Strand: Use OAuth with a dedicated Salesforce connected app, a least-privilege integration user, and an IP allowlist. Admin access must go through our SSO. No shared credentials, and encryption in transit and at rest. We also won’t open inbound ports from our network; the integration should pull or use outbound calls only.
+[00:03:06] Sofia Calloway: And what budget range should I design to?
+[00:03:25] Theo Strand: Phase one has sixty thousand dollars approved, including implementation and first-year platform fees. Wait, I need to correct that: finance trimmed it to fifty thousand dollars, so please design to fifty thousand.
+[00:03:47] Sofia Calloway: That helps. I’d suggest a short discovery follow-up, then a phased design: order sync first, audit logging second, with a fixed-scope estimate. I can send an outline and assumptions by December fourth.
+[00:04:07] Theo Strand: That works. Please send the outline and estimate by December fourth. Tomasz and I will review it with finance, and we can reconvene the following week. Thanks, Sofia.

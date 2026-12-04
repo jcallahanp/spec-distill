@@ -1,0 +1,40 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Kinsella Trading (fictional medical supply distribution). Date: 2026-02-05. Call 1.
+# Participants: Felix Brennan (Security Architect, Kinsella Trading), Lucia Castillo (Integration Lead, Kinsella Trading), Femi Kowalski (Finance Lead, Kinsella Trading), Ingrid Yilmaz (Compliance Officer, Kinsella Trading), Dana Holloway (Solutions Architect, vendor)
+
+[00:00:12] Dana Holloway: Thanks for making time today. I’d like to understand your current EDI flow into SAP S/4HANA, the trading partners involved, and what you need from the integration platform before we talk about design.
+[00:00:31] Lucia Castillo: We receive EDI 850 purchase orders from our trading partners and send EDI 856 advance ship notices back out. Today those files come through a mix of VAN and AS2 connections, and our team manually handles failures before anything reaches SAP S/4HANA.
+[00:00:47] Dana Holloway: That helps. How many active trading partners are you supporting, and what kind of document volume should we plan for?
+[00:01:09] Femi Kowalski: We have around fourteen active trading partners, and we process a few thousand EDI documents a month, with a noticeable climb during peak season. I don’t have an exact monthly figure in front of me, but it is enough that manual exception handling becomes painful.
+[00:01:26] Dana Holloway: Understood. For the 850s and 856s, which direction is which in your SAP process?
+[00:01:48] Lucia Castillo: The 850s are inbound and should create sales orders in SAP S/4HANA. The 856s are outbound and should be generated from deliveries in SAP S/4HANA, then sent to the trading partner. We are not bringing EDI 810 invoices into scope for phase one.
+[00:02:10] Dana Holloway: Good. Before we go deeper into mapping, can you describe the main operational pain today?
+[00:02:28] Felix Brennan: I want to add a security lens here. Any integration that touches SAP and external trading partners has to satisfy our authentication, certificate management, and audit requirements, so we should cover those early rather than after the mapping is built.
+[00:02:46] Dana Holloway: Agreed. What are your current security requirements for EDI connectivity and for user access to the integration platform?
+[00:03:11] Felix Brennan: For partner connectivity, we require AS2 with signed and encrypted payloads, and certificate rotation at least every twelve months. If a partner insists on SFTP, it has to be key-based, restricted by IP address, and approved by security. For platform access, we require SAML SSO with role-based access control and no shared accounts.
+[00:03:28] Dana Holloway: Thank you. And from a compliance perspective, what retention and audit requirements should we design for?
+[00:03:52] Ingrid Yilmaz: We need an immutable audit trail for every inbound and outbound EDI document, including who viewed or reprocessed an exception. Our retention policy for EDI records and related audit logs is seven years, and the records must be retrievable for internal audits and partner disputes.
+[00:04:10] Dana Holloway: That is clear. Now let’s talk data. Which fields in the 850 and 856 are critical for the SAP mapping?
+[00:04:33] Lucia Castillo: For the 850, we need purchase order number, ship-to and bill-to identifiers, line items, item identifiers, quantities, requested delivery date, and partner-specific references. For the 856, we need shipment identifiers, delivery references, line-level quantities, lot numbers where applicable, and expiration dates for the medical supply items.
+[00:04:55] Femi Kowalski: From finance, we also need SAP to control pricing and tax determination. The EDI should not override contract pricing, and credit checks should happen in SAP before a sales order is fully released. We will also need exception reporting for order values that fail validation.
+[00:05:15] Dana Holloway: That makes sense. Who are the users who will work exceptions and monitor the integration day to day?
+[00:05:39] Lucia Castillo: We have about twelve integration users across operations and IT. Operations monitors the inbound and outbound queues, finance reviews pricing and credit exceptions, and compliance audits the trail when there is a dispute or control review.
+[00:06:02] Dana Holloway: One option is to use our platform’s exception queue and validation rules before posting to SAP, so incomplete or invalid EDI documents are stopped before they create bad sales orders. Would that be useful for your workflow?
+[00:06:20] Lucia Castillo: It might be useful, but let’s see how the mapping review goes before we commit to that approach. I don’t want to add workflow complexity until we confirm which validations belong in the platform versus SAP.
+[00:06:39] Dana Holloway: Fair enough. What latency service level do you need between EDI receipt and SAP posting, and between SAP delivery creation and 856 transmission?
+[00:07:06] Lucia Castillo: For inbound 850s, we want 95 percent posted to SAP within 10 minutes and 99 percent within 30 minutes. For outbound 856s, we want them sent within 15 minutes of delivery creation in SAP. Those are the targets we would want reflected in the SLA.
+[00:07:25] Dana Holloway: Good. What is your desired timeline for the implementation?
+[00:07:45] Lucia Castillo: Our target go-live is June 1, with mapping workshops starting in the next few weeks and UAT in the spring. That is the date we are planning around right now.
+[00:08:10] Femi Kowalski: From finance, UAT needs to include a month-end close cycle. We cannot go live without testing how order exceptions and credit holds behave during our busiest reconciliation period.
+[00:08:27] Felix Brennan: Security review also has to fit into that timeline. We need at least four weeks before go-live for penetration testing, certificate exchange validation, and access review.
+[00:08:48] Dana Holloway: Understood. How would our platform authenticate to SAP S/4HANA, and what SAP interfaces are you planning to expose?
+[00:09:12] Felix Brennan: We expect OAuth client credentials for SAP API calls, mutual TLS where supported, secrets stored in a managed vault, and IP allowlisting between the platform and SAP. We do not want generic service accounts without ownership.
+[00:09:32] Dana Holloway: And for data protection, what are your requirements in transit and at rest?
+[00:09:58] Ingrid Yilmaz: Data in transit must use TLS 1.2 or higher, and data at rest must be encrypted with AES-256. Audit logs and document payloads need the seven-year retention I mentioned, with access restricted to approved roles.
+[00:10:16] Dana Holloway: That gives me a good picture. Before we close, I want to confirm phase one scope: inbound 850 to sales order and outbound 856 from delivery, correct?
+[00:10:41] Lucia Castillo: I need to correct my earlier date before we confirm scope. June 1 is when we want to start UAT, not go-live. The actual go-live target should be July 15. And yes, phase one includes both inbound 850 and outbound 856.
+[00:11:02] Dana Holloway: Thank you for the correction. For next steps, I will send a requirements summary and request sample 850 and 856 files, your SAP sandbox details, and your security questionnaire.
+[00:11:20] Ingrid Yilmaz: Please include the compliance documentation request as well. We will need your data retention, audit logging, and encryption controls documented before our review.
+[00:11:43] Femi Kowalski: And I would like a finance mapping workshop scheduled early so we can confirm pricing, tax, and credit-check behavior before UAT planning is finalized.
+[00:12:05] Lucia Castillo: That works for me. I will coordinate the sample files and the mapping workshop invite, and we can review the draft requirements before the next call.
+[00:12:27] Dana Holloway: Perfect. I’ll send the summary and next-step checklist today, and we’ll aim to review the draft requirements and sample mapping in our next session.

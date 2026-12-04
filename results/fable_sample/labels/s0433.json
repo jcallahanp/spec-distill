@@ -1,0 +1,463 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Northvale Software",
+    "date": "2026-06-19",
+    "participants": [
+      {
+        "name": "Felix Tanaka",
+        "role": "Data Engineer",
+        "side": "customer"
+      },
+      {
+        "name": "Arjun Moreau",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Jonah Yilmaz",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Northvale Software pushes employee records from Dynamics 365, its HR system of record, to Salesforce and receives weekly payroll benefit files from a broker on an on-prem FTP server. They want a monitored, auditable integration that meets SOC 2 Type II evidence needs, including PGP validation of FTP files that has already caused two audit findings. A pilot is wanted by August 15 and go-live by September 30, ahead of a hard compliance review on October 6.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall sync employee records from Dynamics 365, the HR system of record, to Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Employee records in Dynamics 365 are present in Salesforce."
+      ],
+      "source": {
+        "quote": "Dynamics 365 is our HR system of record.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 12,000 active employee records and about 300 new hires a month.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "12,000 active employee records are synced.",
+        "300 new hires in a month are synced."
+      ],
+      "source": {
+        "quote": "We push about 12,000 active employee records to Salesforce, plus maybe 300 new hires a month.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall process the broker's payroll benefit files from the on-prem FTP server.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each payroll benefit file placed on the FTP server is picked up and processed."
+      ],
+      "source": {
+        "quote": "The on-prem FTP server handles payroll benefit files from our broker",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle three FTP files a week totalling around 180 MB.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Three files totalling 180 MB in a week are processed."
+      ],
+      "source": {
+        "quote": "three files weekly, around 180 MB total",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:00:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit and at rest, keep audit logs and enforce role-based access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Data is encrypted in transit and at rest.",
+        "Audit logs are kept.",
+        "Access is governed by roles."
+      ],
+      "source": {
+        "quote": "we need encryption in transit and at rest, audit logs, and role-based access",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall produce evidence suitable for SOC 2 Type II.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Audit evidence can be produced for a SOC 2 Type II review."
+      ],
+      "source": {
+        "quote": "We’re SOC 2 Type II, so evidence matters.",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:01:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall work with SAML SSO for Salesforce through the customer's identity provider and federated authentication for Dynamics.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Salesforce access uses SAML SSO through the identity provider.",
+        "Dynamics access uses federated authentication."
+      ],
+      "source": {
+        "quote": "Salesforce uses SAML SSO through our identity provider.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:01:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use PGP encryption and a static IP allowlist for the FTP connection.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "FTP files are PGP encrypted.",
+        "The FTP server accepts the integration only from an allowlisted static IP."
+      ],
+      "source": {
+        "quote": "For FTP, we require PGP encryption and a static IP allowlist.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:01:50",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When a field mapping is changed, the system shall record an approval trail of who changed what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every field mapping change records the user, the change and the time."
+      ],
+      "source": {
+        "quote": "Also, we need an approval trail for any changes to field mappings—who changed what, when.",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:02:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily error summary.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An error summary is produced every day."
+      ],
+      "source": {
+        "quote": "daily error summary and a weekly report",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a weekly report showing sync success rate, failed record rate and average latency.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The weekly report shows sync success, failed records and average latency."
+      ],
+      "source": {
+        "quote": "a weekly report showing sync success above 99.5%, failed records under 1%, and average latency under 10 minutes",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall achieve sync success above 99.5% with failed records under 1%.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Weekly sync success is above 99.5%.",
+        "Weekly failed records are under 1%."
+      ],
+      "source": {
+        "quote": "sync success above 99.5%, failed records under 1%",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall keep average sync latency under 10 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Average latency in the weekly report is under 10 minutes."
+      ],
+      "source": {
+        "quote": "average latency under 10 minutes",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "When an FTP file fails PGP validation, the system shall flag it in the weekly report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Any FTP file that fails PGP validation is listed in the weekly report."
+      ],
+      "source": {
+        "quote": "the weekly report also needs to flag any FTP file that fails PGP validation",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:02:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain 13 months of sync logs in the platform, exportable for audit.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Sync logs from 13 months ago are available.",
+        "Logs can be exported."
+      ],
+      "source": {
+        "quote": "we need 13 months of sync logs retained in the platform, exportable for audit",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not include PII in error messages.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No error message contains PII."
+      ],
+      "source": {
+        "quote": "Also, no PII in error messages.",
+        "speaker": "Arjun Moreau",
+        "timestamp": "00:03:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "FTP access cannot be opened broadly.",
+      "source": {
+        "quote": "We can’t open it broadly.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:01:50",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Budget is around $45,000 for year one, including implementation.",
+      "source": {
+        "quote": "Budget is around $45,000 for year one, including implementation.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "Pilot by August 15 and go-live by September 30.",
+      "source": {
+        "quote": "We’d like a pilot by August 15 and go-live by September 30.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "compliance",
+      "statement": "A hard compliance review is set for October 6.",
+      "source": {
+        "quote": "We have a hard compliance review on October 6.",
+        "speaker": "Felix Tanaka",
+        "timestamp": "00:03:33",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The FTP payroll benefit files are an inbound flow that the platform must pick up and validate; their target system was not named.",
+      "risk_if_wrong": "The FTP flow could be scoped wrongly."
+    },
+    {
+      "id": "A-2",
+      "statement": "The weekly report figures (99.5%, 1%, 10 minutes) are targets the integration must meet, not only values to display.",
+      "risk_if_wrong": "Performance targets would be unspecified."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which employee fields go to Salesforce, and where should the FTP payroll benefit file contents be delivered?",
+      "why_it_matters": "No field list or target for the FTP files was given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How should failed records and files that fail PGP validation be retried or handled, and who is alerted?",
+      "why_it_matters": "Only reporting of failures was described.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "Does the integration replace the existing Dynamics-to-Salesforce push or run beside it?",
+      "why_it_matters": "The customer described a current push without saying what changes.",
+      "topic": "systems"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Dynamics 365, Salesforce, on-prem FTP server."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Employee records and payroll benefit files named; no fields or FTP target."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "12,000 records, 300 new hires a month, three files weekly at 180 MB."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Average latency under 10 minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "SAML SSO, federated auth, PGP, static IP allowlist, encryption, RBAC."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Success and failure thresholds and reports; no retry or alert behaviour."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "SOC 2 Type II, mapping approval trail, 13-month logs, no PII in errors."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Around $45,000 for year one."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot August 15, go-live September 30, review October 6."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-SLA-1"
+      ],
+      "note": "Weekly report thresholds define success."
+    }
+  },
+  "conflicts": []
+}

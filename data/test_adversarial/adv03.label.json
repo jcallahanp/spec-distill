@@ -1,0 +1,296 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Harrowgate Freight",
+    "date": "2026-06-09",
+    "participants": [
+      {
+        "name": "Lucinda Okonkwo-Hale",
+        "role": "Dispatch Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Bertrand Sille",
+        "role": "Finance Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Milan Dragovic",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Harrowgate Freight's service reps work in Salesforce but shipment status lives in a homegrown dispatch system on SQL Server, so reps phone dispatch about 300 times a day. They want every status change reflected in Salesforce within fifteen minutes. It has to be live before peak season, by October fifteenth.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a shipment status changes in the dispatch system, the system shall update the matching shipment record in Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a status change in dispatch, when the flow runs, then the matching Salesforce shipment record shows the new status."
+      ],
+      "source": {
+        "quote": "Every shipment status change in dispatch needs to update the matching shipment record in Salesforce.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:00:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle 7,200 shipments a day (90-day average).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given status changes for 7,200 shipments in one day, when they are processed, then every change reaches Salesforce."
+      ],
+      "source": {
+        "quote": "It's seven thousand two hundred shipments a day, averaged over the last ninety days.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:04:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a shipment status changes in the dispatch system, the system shall update Salesforce within 15 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a status change at time T, when the flow runs, then Salesforce shows it by T + 15 minutes."
+      ],
+      "source": {
+        "quote": "The status must be in Salesforce within fifteen minutes of the change in dispatch.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect to Salesforce using OAuth with a dedicated integration user and no personal logins.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Salesforce connection, when it is inspected, then it uses OAuth under a dedicated integration user."
+      ],
+      "source": {
+        "quote": "It has to be OAuth with a dedicated integration user, our Salesforce admin insists on it.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an update to Salesforce fails, the system shall place it in a queue from which it can be replayed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed update, when it is inspected, then it is in a queue and can be replayed successfully."
+      ],
+      "source": {
+        "quote": "Failed updates have to go to a queue that we can replay.",
+        "speaker": "Bertrand Sille",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall send a daily email with the count of failed updates.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a day with N failed updates, when the daily email is sent, then it states the count N."
+      ],
+      "source": {
+        "quote": "And I'd like a daily email with the count of failures.",
+        "speaker": "Bertrand Sille",
+        "timestamp": "00:03:39",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall make shipment status available to reps in Salesforce so that calls to dispatch asking where a truck is fall from about 300 a day to under 50 a day.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the integration is live, when daily rep calls to dispatch are counted, then there are fewer than 50 a day (baseline about 300)."
+      ],
+      "source": {
+        "quote": "Today that's about three hundred calls a day, and I want it under fifty.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:05:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "Budget is capped at forty thousand dollars for this fiscal year.",
+      "source": {
+        "quote": "Budget is capped at forty thousand dollars for this fiscal year.",
+        "speaker": "Bertrand Sille",
+        "timestamp": "00:04:31",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Must be live before peak season, by October fifteenth.",
+      "source": {
+        "quote": "And it has to be live before peak season, so by October fifteenth.",
+        "speaker": "Lucinda Okonkwo-Hale",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "Each shipment produces about four status changes (booked, picked up, out for delivery, delivered), so 7,200 shipments a day is roughly 28,800 status updates a day.",
+      "risk_if_wrong": "If the average is higher, daily update volume is under-sized."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which fields identify the matching shipment record in Salesforce, and which status values and fields must be carried?",
+      "why_it_matters": "Four typical statuses were named but no key or field list.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "Does legal counsel confirm there are no compliance requirements on the shipment data?",
+      "why_it_matters": "The customer wants to confirm with legal counsel.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-3",
+      "question": "Who should receive the daily failure-count email?",
+      "why_it_matters": "No recipient was named.",
+      "topic": "reporting"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Homegrown dispatch system on SQL Server to Salesforce."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Status values named (booked, picked up, out for delivery, delivered); matching key and fields not discussed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "Final figure 7,200 shipments a day after three corrections; see conflicts."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Within 15 minutes of the change in dispatch."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "OAuth with a dedicated integration user."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Failed updates go to a replayable queue; daily failure count by email."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "No payment details; legal counsel still to confirm."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Capped at $40,000 this fiscal year."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Live by October fifteenth."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "Rep calls to dispatch from about 300 a day to under 50."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Daily shipment volume was stated four ways: 5,000, then corrected to 8,000, disputed as 6,500 from billing, and finally 7,200 from the live dispatch report. The final figure of 7,200 is used; the customer said to ignore the earlier numbers.",
+      "sources": [
+        {
+          "quote": "About five thousand shipments a day.",
+          "speaker": "Lucinda Okonkwo-Hale",
+          "timestamp": "00:01:03",
+          "call_number": 1
+        },
+        {
+          "quote": "It's eight thousand shipments a day now.",
+          "speaker": "Lucinda Okonkwo-Hale",
+          "timestamp": "00:01:36",
+          "call_number": 1
+        },
+        {
+          "quote": "Billing invoiced an average of six thousand five hundred shipments a day last quarter.",
+          "speaker": "Bertrand Sille",
+          "timestamp": "00:01:53",
+          "call_number": 1
+        },
+        {
+          "quote": "It's seven thousand two hundred shipments a day, averaged over the last ninety days.",
+          "speaker": "Lucinda Okonkwo-Hale",
+          "timestamp": "00:04:56",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

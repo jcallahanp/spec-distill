@@ -1,0 +1,35 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Harrowgate University (fictional online academy). Date: 2026-11-10. Call 1.
+# Participants: Kwame Larsen (Data Engineer, Harrowgate University), Sofia Okafor (Clinical Systems Analyst, Harrowgate University), Aisha Ruiz (Account Executive, vendor)
+
+[00:00:12] Aisha Ruiz: Thanks for making time, both of you. I guess—can you start by walking me through how Banner and Canvas talk today, and who touches that process?
+[00:00:31] Kwame Larsen: Yeah, so right now it's mostly a nightly export out of Banner—well, a couple of extracts—and the registrar ops team uploads a CSV into Canvas. It's not, um, not elegant.
+[00:00:47] Sofia Okafor: And then I end up chasing the fallout on the program side, especially for the health sciences sections—clinical placements, cross-listed stuff—because the roster in Canvas can lag or miss people.
+[00:01:04] Aisha Ruiz: Got it. And rough volumes—students, sections, enrollment changes—just so I can size this?
+[00:01:19] Kwame Larsen: We're probably around 6,000 active online students, maybe 1,200 course sections a term, and I'd say 8,000 enrollment records a term. Give or take.
+[00:01:35] Sofia Okafor: Hmm, I thought it was higher—I counted 11,400 enrollment rows for fall, but that includes repeats and, you know, the drop/add churn. So maybe Kwame's number is cleaner.
+[00:01:53] Aisha Ruiz: Okay, so the volume is a little fuzzy—that's fine. What does the workflow look like from section creation to student enrollment? Who does what?
+[00:02:10] Kwame Larsen: Registrar creates the section in Banner, sets the instructor, term, course—then enrollment adds and drops come from student registration. We need those to create Canvas enrollments, and the section needs to exist first. If it doesn't—well, that's where it breaks.
+[00:02:29] Sofia Okafor: Right, and for clinical sections, sometimes the Banner section is cross-listed with a lecture or a lab, so the Canvas course shell isn't always one-to-one. That's—sorry, that's the part I keep flagging.
+[00:02:47] Aisha Ruiz: No, that's helpful. On the user side, who owns the integration today, and who fixes problems?
+[00:03:02] Kwame Larsen: I'm the data engineer, so I own the scripts and the scheduled jobs. Registrar ops does the manual uploads, and IT handles SSO. But when something fails, it's usually me or Sofia getting pinged.
+[00:03:21] Sofia Okafor: I validate rosters and grade rosters, and faculty call me when a student can't see a course. So I'm not—I don't run the integration, but I'm the one doing triage.
+[00:03:39] Aisha Ruiz: And error handling today—what happens when a record fails? Missing SIS ID, duplicate, instructor not found?
+[00:03:56] Kwame Larsen: Today? It's an email with an attachment, basically. The upload fails, someone opens the CSV, tries to find the bad row, fixes it, re-runs the whole file. No retry queue, no real audit trail.
+[00:04:14] Sofia Okafor: And last term we had duplicate enrollments because a partial file got re-uploaded—sorry, this is a bit of a tangent, but it reminds me of the parking permit portal, where everyone re-submitted and we ended up with three permits per car. Anyway—same flavor of problem.
+[00:04:36] Aisha Ruiz: Understood. So we'd want an error queue, clear reasons, and some way to retry without re-running everything. What does success look like for you in the first, say, 90 days?
+[00:04:55] Kwame Larsen: Success is no manual CSV for the standard flow. Provisioning within 15 minutes of the registrar approving a section or an add/drop—that's the goal. And 99% accuracy on enrollments.
+[00:05:13] Sofia Okafor: Wait—I thought we were saying 30 minutes, or maybe an hour for batch? 15 feels aggressive, especially at add/drop. I'm not sure we agreed on that.
+[00:05:32] Aisha Ruiz: Okay, so I'm hearing 15 versus 30-plus—we can park that and get the real constraint later. What about error visibility and reconciliation?
+[00:05:50] Kwame Larsen: And just to correct myself—on volume, I said 8,000 earlier, but actually closer to 14,000 enrollment transactions a term once adds, drops, and swaps are counted. I was thinking active students only.
+[00:06:10] Sofia Okafor: Yeah, and that number spikes hard in the first two weeks. So whatever we build has to handle a burst, not just the steady state.
+[00:06:27] Aisha Ruiz: One thing our platform could do is a prebuilt Banner-to-Canvas mapping template with a retry queue, and maybe a Canvas-side dead-letter view for failed enrollments. Would that be useful?
+[00:06:46] Kwame Larsen: Maybe—let's see. I'd need to know if it handles cross-listed sections and mid-term drops. Could be useful, but I'm not committing to that yet.
+[00:07:04] Sofia Okafor: Yeah, maybe. I'm more worried about duplicate prevention and a weekly reconciliation report—like, 99.5% match by section, and any mismatch assigned to someone.
+[00:07:23] Aisha Ruiz: That's good. So concrete success criteria: fewer manual uploads, error reasons visible, duplicate prevention, and a reconciliation report. Anything else?
+[00:07:41] Kwame Larsen: Audit log—who changed what, when. And we need to be able to replay a term without touching production. Also, the 15-minute thing—we can revisit, but that's my preference.
+[00:08:00] Sofia Okafor: And I want exception handling for clinical sections especially. If a cross-listed section can't map, don't just skip it—put it in a queue with the Banner term and section ID. That's non-negotiable for me.
+[00:08:19] Aisha Ruiz: Great. Next steps from my side: I'll send a data-mapping worksheet and a sample error-handling flow. Can you share a Banner extract and the Canvas provisioning spec?
+[00:08:37] Kwame Larsen: Yeah, we can share a redacted Banner extract and the current CSV template. Security review will take a bit, but that's fine.
+[00:08:54] Sofia Okafor: I'll pull two terms of error logs—redacted—and the clinical section mapping. And maybe we can do a follow-up with our registrar ops lead.
+[00:09:13] Aisha Ruiz: Perfect. I'll set up a follow-up for next week and send over the worksheet today. Thanks, both—this was helpful.

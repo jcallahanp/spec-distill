@@ -1,0 +1,33 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ostlund Cloud (fictional martech startup). Date: 2026-02-19. Call 1.
+# Participants: Callum Petrov (CIO, Ostlund Cloud), Lucia Ng (Solutions Architect, vendor)
+
+[00:00:04] Lucia Ng: Callum, thanks for making the time. I thought we’d use this first call to understand your current systems, the data you want to move, and what good timing looks like for you.
+[00:00:12] Callum Petrov: Morning, Lucia. Happy to. Quick bit of context—we’re a martech startup, growing pretty quickly, and our back office has gotten more complicated than we’d like.
+[00:00:21] Lucia Ng: That helps. Can you walk me through the systems on either end today?
+[00:00:35] Callum Petrov: Sure. SAP S/4HANA is our source for customer and contract data. Salesforce is where sales and customer success live. We need those two talking more reliably.
+[00:00:47] Lucia Ng: Got it. On the SAP side, are we mainly talking customer master, or are sales orders and billing in scope too?
+[00:01:01] Callum Petrov: Mostly customer master, plus contract status and maybe some billing attributes later. I don’t want to boil the ocean on call one.
+[00:01:15] Lucia Ng: Makes sense. And on Salesforce, which objects are we anchoring to—accounts, contacts, opportunities?
+[00:01:30] Callum Petrov: Accounts and contacts first. Opportunities matter too, but the initial need is making sure the account record is consistent and our teams can see contract status without asking finance.
+[00:01:44] Lucia Ng: So the core use case is SAP customer and contract data flowing into Salesforce to give sales and success a cleaner account view.
+[00:01:59] Callum Petrov: Exactly. We have a few custom fields in Salesforce that sales uses for segmentation and renewal notes. We’ll need to map those from SAP fields, or at least keep them aligned.
+[00:02:18] Lucia Ng: One thing our platform could help with is a reusable mapping template for SAP customer master to Salesforce accounts and contacts, plus a staging object to normalize your custom fields before they land.
+[00:02:31] Callum Petrov: Maybe—let’s see how the field-level mapping looks first. I’m not committing to a staging layer until we know how messy the custom fields are.
+[00:02:45] Lucia Ng: Fair enough. What timeline are you working toward?
+[00:03:00] Callum Petrov: We’d like to be live before our spring campaign, so sometime in April is the rough hope. But honestly the date is still fuzzy—we’re juggling a couple of other projects.
+[00:03:14] Lucia Ng: Understood. And what latency expectation do you have for the SAP-to-Salesforce updates?
+[00:03:29] Callum Petrov: Pretty fast, ideally near real-time for customer and contract changes. We haven’t written a formal SLA number yet, so don’t hold me to a hard target.
+[00:03:41] Lucia Ng: That’s helpful. Is near real-time for everything, or are some updates okay to run less frequently?
+[00:03:58] Callum Petrov: Contract status should be near real-time because success managers react to renewals. Customer master can be a bit more relaxed, maybe every few hours, as long as it’s consistent.
+[00:04:12] Lucia Ng: Okay. On the data side, who owns the mapping rules today—finance, sales ops, or a central data team?
+[00:04:27] Callum Petrov: Sales ops owns Salesforce fields, finance owns SAP customer master. We have a small data team in the middle, but they’re stretched. We’ll need a clear owner for mapping decisions.
+[00:04:40] Lucia Ng: And should SAP remain the system of record for customer master, with Salesforce as the engagement layer?
+[00:04:55] Callum Petrov: Yes, that’s the intent. SAP is the source of truth for customer and contract. Salesforce should consume it, not overwrite it. We do have three regions and two Salesforce orgs, so the mapping needs to handle that without a lot of custom code.
+[00:05:12] Lucia Ng: That’s useful. If we line up the core objects and field mappings, then we’d normally move into a mapping workshop and—
+[00:05:24] Callum Petrov: Sorry to jump in—one thing I forgot. We also need to account for SAP customer hierarchy changes. If a parent account changes, Salesforce should reflect that fairly quickly.
+[00:05:37] Lucia Ng: No problem. That’s a good one to capture. It fits with the account hierarchy mapping we’d review in the workshop.
+[00:05:51] Callum Petrov: Good. And I’m still not sure about the staging object idea—maybe it helps, maybe it adds overhead. Let’s see it in context.
+[00:06:06] Lucia Ng: Totally fine. For next steps, I’d suggest a short architecture session where we walk through your SAP objects and Salesforce fields, then we can come back with a draft mapping and a rough delivery sequence.
+[00:06:19] Callum Petrov: That works. I can pull in sales ops and finance for the mapping part. Early next week is better for us.
+[00:06:34] Lucia Ng: Great—I’ll send a couple of times for early next week and include a short pre-read. Thanks, Callum.

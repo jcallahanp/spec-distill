@@ -1,0 +1,36 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ashgrove Alliance (fictional membership association). Date: 2026-10-21. Call 1.
+# Participants: Tomasz Mbeki (Integration Lead, Ashgrove Alliance), Nadia Osei (E-commerce Manager, Ashgrove Alliance), Isabel Oyelaran (Finance Lead, Ashgrove Alliance), Pavel Duarte (HR Systems Manager, Ashgrove Alliance), Priya Sandoval (Solutions Architect, vendor)
+
+[00:00:13] Priya Sandoval: Thanks for making time. I’d like to confirm the current Salesforce-to-NetSuite flows, compliance, reporting, error handling, and timeline. Sound okay?
+[00:00:31] Tomasz Mbeki: Sounds good. I’m Tomasz, integration lead. Traffic was 35 minutes, so I’m just getting settled. We’re a membership association with chapters across the region.
+[00:00:47] Nadia Osei: Nadia, e-commerce. And before we start, our local club won 3-2 last night, so good mood here. I handle online renewals and the member store.
+[00:01:04] Isabel Oyelaran: Isabel, finance. It’s 73 degrees outside, which is unusual for October. I care about dues, invoices, and reconciliation.
+[00:01:21] Pavel Duarte: Pavel, HR systems. I mostly listen today, but I have a question about employee and contractor records later.
+[00:01:36] Priya Sandoval: Great. Tomasz, what’s in Salesforce today and what needs to reach NetSuite?
+[00:01:53] Tomasz Mbeki: Salesforce is our membership system of record: accounts, contacts, memberships, renewals, and chapter affiliations. We need new and updated members to create or update customers in NetSuite.
+[00:02:11] Nadia Osei: For e-commerce, our web store writes paid orders into Salesforce. We need paid renewal orders to create NetSuite sales orders and invoices.
+[00:02:30] Isabel Oyelaran: Finance needs dues revenue, discounts, and chapter allocations. We currently key some of that manually, about 40 hours a month during renewal season.
+[00:02:47] Priya Sandoval: So the integration is account/contact sync plus order-to-invoice. What volumes?
+[00:03:05] Nadia Osei: Peak renewal season is January through March. We see around 1,400 paid renewal orders per day at peak.
+[00:03:23] Isabel Oyelaran: Hmm, finance sees closer to 2,800 renewal transactions on peak days once you include chapter add-ons and adjustments. We should reconcile that later.
+[00:03:42] Tomasz Mbeki: We have about 18,000 member accounts in Salesforce. But Nadia may have a different active count from e-commerce.
+[00:04:00] Nadia Osei: Active e-commerce members are closer to 24,000 because we include lapsed members who can renew online. We haven’t settled which count is the official one.
+[00:04:18] Priya Sandoval: Okay, I’ll note both counts as unresolved. What about compliance requirements?
+[00:04:36] Isabel Oyelaran: We need an audit trail for every financial posting. Membership dues and chapter allocations must be traceable back to the Salesforce record. Retain sync logs for seven years.
+[00:04:55] Pavel Duarte: And for HR, if contractor records are in Salesforce, we can’t send salary or personal data to NetSuite. Only vendor bill information.
+[00:05:13] Priya Sandoval: Understood. Is card data in scope?
+[00:05:32] Nadia Osei: No card numbers should hit the integration layer or NetSuite. Payment token and last four only. We’re in PCI scope for the web store, so keep it minimal.
+[00:05:50] Priya Sandoval: Good. On our platform, what should happen when a record fails?
+[00:06:08] Tomasz Mbeki: Retry three times, then put it in an exception queue. Send a daily summary to the integration ops email list. We need manual reprocess without opening a ticket.
+[00:06:27] Isabel Oyelaran: Also a reconciliation report by 7 a.m. showing Salesforce order total versus NetSuite invoice total. If variance is over $100, alert finance.
+[00:06:46] Nadia Osei: I initially thought daily invoice sync at 6 a.m. was enough, but actually make it every two hours during business days for renewals. Finance still needs the 7 a.m. reconciliation.
+[00:07:05] Priya Sandoval: So changed from daily 6 a.m. to every two hours. Reporting requirements?
+[00:07:23] Isabel Oyelaran: We need a daily failed-records report, a weekly membership revenue by chapter report, and a monthly reconciliation pack for the finance committee.
+[00:07:42] Pavel Duarte: I only need a report of contractor vendor records that fail to create, if that ends up in phase one. Otherwise I’m fine.
+[00:08:01] Priya Sandoval: Timeline? When do you need this live?
+[00:08:19] Tomasz Mbeki: Target go-live is March 15, before the main renewal push.
+[00:08:37] Nadia Osei: Wait, I thought we agreed February 20 so we’re ready for the early renewal campaign. March 15 is too late for e-commerce.
+[00:08:56] Priya Sandoval: I’m hearing two dates. We’ll need a decision, but I’ll plan a discovery and design phase over the next four weeks. Next step is a data mapping workshop with Tomasz, Nadia, and Isabel.
+[00:09:14] Isabel Oyelaran: Yes, and please include the reconciliation report mockup. Pavel can join the first 15 minutes for the HR question.
+[00:09:33] Priya Sandoval: Great. I’ll send a summary with open items: member count, peak transaction volume, and go-live date. Thanks everyone.

@@ -1,0 +1,49 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Tidemark Wholesale (fictional medical supply). Date: 2026-07-12. Call 1.
+# Participants: Zara Castillo (Clinical Systems Analyst, Tidemark Wholesale), Pavel Haddad (Registrar, Tidemark Wholesale), Anika Ferris (Supply Chain Manager, Tidemark Wholesale), Nadia Moreau (Account Executive, vendor)
+
+[00:00:15] Nadia Moreau: Hi everyone, thanks for making time. I’m Nadia from the platform company. Quick discovery call—current setup, success, workflows, error handling. No pressure, we can go out of order.
+[00:00:27] Zara Castillo: I’m Zara Castillo, clinical systems analyst. I sort of own the integrations between our clinical inventory stuff and the commercial side.
+[00:00:39] Anika Ferris: Anika Ferris, supply chain manager. I’ll chime in when we get to inventory and fulfillment.
+[00:00:48] Pavel Haddad: Pavel Haddad, registrar. Mostly order entry, exception handling. Uh, sometimes I’m the one who finds the mess.
+[00:01:01] Nadia Moreau: Great. So first—systems. What’s the source and target in your heads?
+[00:01:15] Zara Castillo: Source is Dynamics three sixty-five. That’s where orders, inventory, accounts live for us. Target is Salesforce—sales and customer service use it all day.
+[00:01:34] Anika Ferris: And, sorry, just to be precise, Dynamics three sixty-five is not only finance. It’s our order management and warehouse-facing system too.
+[00:01:49] Nadia Moreau: Got it. And what’s happening today between them?
+[00:02:03] Pavel Haddad: Today it’s mostly a CSV export. Nightly, if the job doesn’t fail. Then somebody uploads it, and—yeah.
+[00:02:18] Zara Castillo: And manual account creation in Salesforce. Sales ops does about two thousand five hundred active accounts, plus new ones every week.
+[00:02:36] Nadia Moreau: Okay. So what would success look like? If this works, what changes?
+[00:02:49] Anika Ferris: For me, inventory visibility in Salesforce within fifteen minutes of a stock movement. Not real-time crazy, but fifteen minutes.
+[00:03:05] Zara Castillo: No duplicate accounts. One source of truth. And, um, maybe ninety-nine percent sync success without someone babysitting it.
+[00:03:21] Pavel Haddad: Order status too. We do around four hundred orders a day, sometimes more on Mondays. Reps shouldn’t have to call us to ask.
+[00:03:38] Nadia Moreau: That’s helpful. Let’s talk users and workflow. Walk me through a typical order.
+[00:03:52] Zara Castillo: Sales rep creates a quote in Salesforce. Then—well, ideally—it submits to Dynamics three sixty-five for order entry. Right now there’s a handoff, a lot of copy-paste.
+[00:04:10] Anika Ferris: Then fulfillment picks it up in Dynamics. Allocation, pick, pack. We need status back in Salesforce so the rep sees shipped, backordered, whatever.
+[00:04:27] Pavel Haddad: And I handle the exceptions. If an item’s discontinued or the ship-to is bad, I get a ticket. It’s, uh, not always clear where it came from.
+[00:04:43] Nadia Moreau: So error handling is important. What should happen when a record fails?
+[00:04:58] Pavel Haddad: It should go to an error queue. With the reason—like missing SKU, bad customer ID, whatever. And a retry button. Not just an email that says “failed.”
+[00:05:14] Nadia Moreau: Who watches that queue?
+[00:05:27] Anika Ferris: Supply chain ops in the morning, and sales ops in the afternoon. We have about two hundred fifty exceptions a week now—mostly duplicate accounts and order status mismatches.
+[00:05:46] Zara Castillo: And no silent failures. If it fails, someone needs to know. We had a—sorry, go ahead, Pavel.
+[00:05:58] Pavel Haddad: Oh, I was just going to say it reminds me of my brother’s canoe trip. Everything looked fine until the coolers floated away. Anyway—not relevant. But yes, alerts.
+[00:06:17] Nadia Moreau: Ha, noted. So alerts—email, dashboard, both?
+[00:06:31] Anika Ferris: Both. Email to a distribution list, and a dashboard we can check. Every fifteen minutes is fine for the alert cadence.
+[00:06:46] Zara Castillo: And retry should be idempotent. I don’t want duplicates if someone clicks twice. That’s, um, a hard requirement.
+[00:07:04] Nadia Moreau: Good. Any parts of the data model you want to rule out now?
+[00:07:16] Zara Castillo: Yes. Historical order lines—no. We are not going to sync historical order lines. Not in scope. Skip it.
+[00:07:32] Nadia Moreau: Understood. So no backfill. What about inventory history or just current?
+[00:07:45] Anika Ferris: Just current availability and maybe allocated quantity. No history backfill either. Keep it lean.
+[00:07:59] Nadia Moreau: And account data—what fields?
+[00:08:13] Zara Castillo: Account name, billing address, ship-to locations, tax ID, class of trade. Maybe, uh, parent-child relationships. Those matter for medical supply.
+[00:08:31] Pavel Haddad: And customer ID from Dynamics needs to be the key. We’ve had duplicates because Salesforce auto-numbers something else.
+[00:08:47] Nadia Moreau: So external ID matching. Got it. What about order fields?
+[00:09:02] Pavel Haddad: Order number, status, order date, requested ship date, line items, quantities, warehouse. We don’t need pricing in Salesforce—actually, no, let’s not do pricing. Sales already has a price book.
+[00:09:20] Nadia Moreau: Okay, pricing out of scope. So status and quantities only?
+[00:09:33] Pavel Haddad: Right. And cancellations. If an order cancels in Dynamics, Salesforce should show canceled within—what, fifteen minutes?
+[00:09:48] Anika Ferris: Fifteen minutes is our target. Ninety-nine percent of the time. If the API is down, queue it and alert.
+[00:10:05] Nadia Moreau: Last piece—success criteria and next steps. Anything else I should capture?
+[00:10:18] Zara Castillo: We need a sandbox test with about one hundred orders and fifty accounts before go-live. And a rollback plan.
+[00:10:34] Anika Ferris: Agreed. And please document the error queue fields. My team will run it, but we’re not developers.
+[00:10:48] Pavel Haddad: Oh, and don’t forget the exception report. Daily at, uh, seven thirty, before the warehouse starts.
+[00:11:03] Nadia Moreau: Perfect. I’ll send a summary with scope, exclusions—historical order lines and pricing—success metrics, and an error-handling draft. Then we can schedule a technical follow-up.
+[00:11:20] Zara Castillo: That works. Thanks, Nadia. Talk soon.

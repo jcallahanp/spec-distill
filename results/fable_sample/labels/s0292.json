@@ -1,0 +1,365 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Marrowby Logistics",
+    "date": "2026-02-23",
+    "participants": [
+      {
+        "name": "Femi Mensah",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Zara Petrov",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Marcus Kowalski",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Marrowby Logistics exchanges EDI 850s and 856 ASNs through an EDI layer feeding its TMS and WMS and wants clean integration into SAP S/4HANA. The integration must meet latency targets and carry temperature and audit data for food safety. They want a pilot in Q3 2026 and go-live before the October peak.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall receive EDI 850s from shippers and send 856 ASNs back through the EDI layer.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inbound 850, when received, then it is processed.",
+        "Given a closed load, when processed, then an 856 ASN is sent."
+      ],
+      "source": {
+        "quote": "Today we receive EDI 850s from shippers and send 856 ASNs back through our EDI layer",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:00:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate the EDI flow with SAP S/4HANA.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an inbound 850, when processed, then the matching record exists in SAP S/4HANA."
+      ],
+      "source": {
+        "quote": "we want clean integration into SAP S/4HANA",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:00:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand documents a month, and about twice that in peak season.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given peak season at about twice the normal monthly volume, when processed, then SLAs are still met."
+      ],
+      "source": {
+        "quote": "It is a few thousand documents a month total, and peak season can be maybe twice that",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an 850 is received, the system shall deliver it to SAP within ten minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an 850 received, when processed, then it is in SAP within 10 minutes."
+      ],
+      "source": {
+        "quote": "For 850 intake, pretty fast — maybe within ten minutes in our ideal state",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:02:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a load closes, the system shall send the 856 within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a load close, when it occurs, then the 856 is sent within 15 minutes."
+      ],
+      "source": {
+        "quote": "we must send within fifteen minutes of load close",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:02:00",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall carry temperature and audit data for food safety rules and CCP checks.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a shipment, when processed, then its temperature data is recorded and can be checked against the 2 to 8 degrees Celsius range."
+      ],
+      "source": {
+        "quote": "We need temperature and audit data for food safety rules and our CCP",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit trails for three years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit trail entry, when 3 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "we retain audit trails for three years",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:02:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall require SSO with SAML, MFA for administrators and IP allowlisting for production.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an administrator, when signing in, then SAML SSO and MFA are required.",
+        "Given a production connection from an address not on the allowlist, when attempted, then it is refused."
+      ],
+      "source": {
+        "quote": "We require SSO with SAML, MFA for administrators, and IP allowlisting for production",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:03:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use no shared credentials and shall encrypt all connections.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection, when inspected, then it is encrypted.",
+        "Given the credential inventory, when reviewed, then no credential is shared."
+      ],
+      "source": {
+        "quote": "No shared credentials, and all connections need to be encrypted",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:03:06",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map customer part numbers, ship-to addresses, requested dates and temperature codes to SAP sales orders and deliveries.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an 850 with part number, ship-to address, requested date and temperature code, when mapped, then the SAP sales order and delivery carry those values."
+      ],
+      "source": {
+        "quote": "customer part numbers, ship-to addresses, requested dates, and temperature codes must map to SAP sales orders and deliveries",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:03:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall return proof-of-delivery status to the EDI layer.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a POD status, when it is set, then it is returned to the EDI layer."
+      ],
+      "source": {
+        "quote": "status that needs to return to the EDI layer",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:03:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Pilot in Q3 2026 and go-live before the October peak.",
+      "source": {
+        "quote": "We want a pilot in Q3 2026 and go-live before our peak in October",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "About twelve weeks of work after the design workshop.",
+      "source": {
+        "quote": "that is about twelve weeks of work after the design workshop",
+        "speaker": "Zara Petrov",
+        "timestamp": "00:04:12",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Year-one budget of $120,000 to $150,000 including platform and services; not final.",
+      "source": {
+        "quote": "We have budget approval for year one in the range of $120,000 to $150,000",
+        "speaker": "Femi Mensah",
+        "timestamp": "00:04:43",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The TMS and WMS stay connected through the existing EDI layer and are not integrated directly.",
+      "risk_if_wrong": "Direct TMS or WMS integration would add scope."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the exact monthly volume and the split between 850s and 856s?",
+      "why_it_matters": "The customer has not pulled the split; sizing depends on it.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "What do the sample 850 and 856 files and the SAP field mappings look like?",
+      "why_it_matters": "Mapping was named the hard part and no detail was given.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "What should happen when a document fails to map or post (retries, alerts, owner)?",
+      "why_it_matters": "Not discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "When will the year-one budget range be final?",
+      "why_it_matters": "The customer said the range is not final.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "How will success of the pilot and go-live be measured?",
+      "why_it_matters": "Not discussed.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "EDI layer, TMS, WMS, SAP S/4HANA."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2"
+      ],
+      "note": "Fields named; no mapping detail."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "A few thousand a month; no split."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Ten minutes for 850 intake, fifteen for 856."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "SAML SSO, MFA, IP allowlist, encryption."
+    },
+    "error_handling": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Food safety, CCP, three-year audit trails."
+    },
+    "budget": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "$120,000 to $150,000, not final."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Pilot Q3 2026, go-live before October."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": []
+}

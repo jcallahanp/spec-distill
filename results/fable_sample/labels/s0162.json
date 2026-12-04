@@ -1,0 +1,430 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Kestrelline Leasing",
+    "date": "2026-08-26",
+    "participants": [
+      {
+        "name": "Isabel Mensah",
+        "role": "Controller",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Lindgren",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Omar Mbeki",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Kestrelline Leasing moves employee data from Workday to ADP Workforce Now by hand through Excel and file uploads, which has caused duplicate records and late terminations. They want HR-approved changes to land in ADP as pending items for payroll review, with a dedicated service account, failure alerts and an audit trail. They want to be live before the January 2027 payroll cycle.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall take new hires, job changes, terminations and compensation from Workday as the HR system of record.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a new hire, job change, termination or compensation change in Workday, then the integration picks it up."
+      ],
+      "source": {
+        "quote": "Workday is our HR system of record — new hires, job changes, terminations, compensation.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:01:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall leave ShipStation out of scope for this phase.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Given this phase, then no connection to ShipStation is built."
+      ],
+      "source": {
+        "quote": "It doesn't connect to anything today, and I'd treat it as out of scope for this phase.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:01:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-3",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall deliver employee data to ADP Workforce Now, which runs biweekly payroll for four pay groups and a separate cycle for commission-only agents.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee in any of the four pay groups or the commission-only cycle, then the change reaches ADP Workforce Now."
+      ],
+      "source": {
+        "quote": "Payroll runs biweekly across four pay groups, and we have a separate cycle for commission-only agents.",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:01:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about a couple hundred employee events per month on average, with spikes at open enrollment and the summer agent class.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a couple hundred events in a month, then all reach ADP before the pay run."
+      ],
+      "source": {
+        "quote": "New hires, rehires, job changes, terminations — maybe a couple hundred a month on average.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:02:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall move legal name, SSN, date of birth, home address, comp and bonus, cost center, pay group and job code.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee record, then the listed fields are carried to ADP."
+      ],
+      "source": {
+        "quote": "legal name, SSN, date of birth, home address, comp and bonus, cost center, pay group, job code",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall connect with a dedicated service account, not a person's login.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the integration's credentials, then they belong to a dedicated service account."
+      ],
+      "source": {
+        "quote": "For any integration we'd want a dedicated service account, not a person's login",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply field-level restrictions so the payroll team sees no more than it needs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a payroll user, then fields outside their need are not visible."
+      ],
+      "source": {
+        "quote": "we'd want field-level restrictions so the payroll team doesn't see more than they need",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall meet the customer's SOC 2 Type II audit scope for this data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the SOC 2 Type II audit, then the integration's handling of this data can be evidenced."
+      ],
+      "source": {
+        "quote": "We're SOC 2 Type II and this data is in scope for that audit.",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:03:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When HR approves a change in Workday, the system shall create it in ADP as a pending hire or pending change for payroll to review before the pay run.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an HR-approved Workday change, then ADP shows a pending hire or pending change.",
+        "Given a pending item, then payroll can review it before the pay run."
+      ],
+      "source": {
+        "quote": "HR approves the change in Workday, it lands in ADP as a pending hire or a pending change, payroll reviews it before the pay run",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall alert a person with enough detail to fix it without contacting the HR systems manager.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed record, then an alert is sent with the detail needed to fix it."
+      ],
+      "source": {
+        "quote": "if a record fails we need someone to get an alert with enough detail to fix it without calling me",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:03:56",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall compare Workday and ADP nightly and flag mismatches before payroll close on a reconciliation dashboard.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "it compares Workday and ADP nightly and flags mismatches before you get to payroll close",
+        "speaker": "Omar Mbeki",
+        "timestamp": "00:04:19",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support a population of about 3,100 employees at peak, including seasonal leasing agents.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 3,100 employees at peak, then all in-scope changes are processed."
+      ],
+      "source": {
+        "quote": "Including the seasonal leasing agents we bring on each fall, we're closer to 3,100 at peak.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:05:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall keep an audit trail of every change, who approved it and when it reached ADP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any change, then the audit trail shows the change, its approver and the time it reached ADP."
+      ],
+      "source": {
+        "quote": "And on reporting, the big one is an audit trail — every change, who approved it, when it hit ADP.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:05:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a monthly exception report for the audit committee.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month, then an exception report is produced for the audit committee."
+      ],
+      "source": {
+        "quote": "Isabel also wants a monthly exception report for the audit committee.",
+        "speaker": "Nadia Lindgren",
+        "timestamp": "00:05:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Live before the January 2027 payroll cycle.",
+      "source": {
+        "quote": "We'd like to be live before the January 2027 payroll cycle.",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:04:52",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Build through the fall, test in November, go live in December, avoiding a clash with open enrollment.",
+      "source": {
+        "quote": "so realistically we'd build through the fall, test in November, and go live in December",
+        "speaker": "Isabel Mensah",
+        "timestamp": "00:04:52",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The prebuilt Workday-to-ADP connector the vendor mentioned would be the starting point.",
+      "risk_if_wrong": "A custom build would take longer than the fall window."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "How many events occur in the open enrollment and summer agent class spikes?",
+      "why_it_matters": "Spikes were named as the pain but not sized.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How soon after HR approval must a change reach ADP, and how long before each pay run?",
+      "why_it_matters": "No latency target was given.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-3",
+      "question": "How will the integration authenticate to Workday and ADP, and which roles see which fields?",
+      "why_it_matters": "Service account and field-level restrictions were stated without detail.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "Who receives failure alerts, through which channel, and should failures be retried?",
+      "why_it_matters": "The customer wants to see what alerting looks like before committing.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "What retention and audit evidence does the SOC 2 Type II scope need from the integration?",
+      "why_it_matters": "Only the audit scope was stated.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the budget?",
+      "why_it_matters": "Budget was not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "How will success be measured?",
+      "why_it_matters": "No measure was stated.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2",
+        "R-SYS-3"
+      ],
+      "note": "Workday to ADP Workforce Now; ShipStation out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Field list given."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "A couple hundred events a month; 3,100 employees at peak; spikes not sized."
+    },
+    "latency_sla": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Dedicated service account and field-level restrictions; method not stated."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Alert with detail; recipients and retries open."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "SOC 2 Type II scope; specifics not stated."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Test in November, live in December, before the January 2027 payroll cycle."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Nadia corrected an earlier headcount: about 2,400 covered regular full-time only; with seasonal leasing agents the peak is about 3,100. The corrected figure is used.",
+      "sources": [
+        {
+          "quote": "I said about 2,400 active employees, but that was regular full-time only",
+          "speaker": "Nadia Lindgren",
+          "timestamp": "00:05:10",
+          "call_number": 1
+        },
+        {
+          "quote": "Including the seasonal leasing agents we bring on each fall, we're closer to 3,100 at peak.",
+          "speaker": "Nadia Lindgren",
+          "timestamp": "00:05:10",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

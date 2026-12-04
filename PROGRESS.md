@@ -20,3 +20,14 @@
 - 440 DeepSeek V4.1 Flash-1017 transcripts in `data/raw/transcripts.jsonl`, provenance on every record, format-validated (speakers, timestamps, turn count) with up to 4 tries.
 - `scripts/data_checks.py` → `results/data-checks.md`: PASS. 0 near-dups (MinHash Jaccard ≥0.5), lines short 16/21/49, medium 24/32/75, long 38/46/66; 12 industries, 16 system pairs; no integration-vendor names; org-name scan shows only invented names.
 - Spend $1.47 total. Next: chunk 4 labels.
+
+## 2026-12-04 — Chunk 4: labels ✅
+- DeepSeek labeled 440 calls with the call-to-spec extract prompt + schema; checker-feedback retries (≤3); 59 truncations re-run at 40k max tokens. 439/440 pass every check (100% schema-valid among kept).
+- Fable 5.2 (Claude Code subagents) labeled 100 random calls for `results/label-agreement.md` only: req F1 0.854 (P .80 / R .92), con F1 0.683, topic-coverage agreement 72%. DeepSeek extracts ~15% more requirements than Fable.
+- Spend $8.76 total.
+
+## 2026-12-04 — Chunk 5: split + lock ✅
+- `scripts/split.py`: train 300 / dev 50 / test 50 (+39 spare). Test drawn by seed from the Fable-sample IDs so every test call has a 2nd reference label (scored vs both, to expose the home advantage of DeepSeek-trained students).
+- `data/test_adversarial/`: 10 Claude-authored adversarial calls + gold (test only; injection, reversals, no-requirement call, etc.).
+- `data/test.lock` (sha256 of test.jsonl + 21 adversarial files); `split.py verify` → LOCK OK. `provenance_check.py` → PASS (350 train/dev records, zero Claude-authored).
+- Next: CHECKPOINT 1, then chunk 6 baselines.

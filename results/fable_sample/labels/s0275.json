@@ -1,0 +1,523 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Coppergate Components",
+    "date": "2026-02-27",
+    "participants": [
+      {
+        "name": "Anika Kowalski",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Bianchi",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Hannah Holloway",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Coppergate Components' sellers work in Salesforce while operations works in SAP S/4HANA, so ship dates and order status are pasted across by hand and fed by scheduled CSV extracts. They want a governed integration that puts customer, availability and order status data in Salesforce and hands standard quotes to SAP. Cutover must be stable before the Q2 quarter-end freeze on June 15, with success measured by June 1.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall provide a governed integration between SAP S/4HANA and Salesforce with audit logs, retry handling and clear ownership of failures.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every sync is recorded in an audit log.",
+        "Failed messages are retried.",
+        "Each failure has a named owner."
+      ],
+      "source": {
+        "quote": "so we want a governed integration with audit logs, retry handling, and clear ownership of failures",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:00:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync customer master and ship-to addresses from SAP to Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A customer master or ship-to change in SAP appears in Salesforce."
+      ],
+      "source": {
+        "quote": "we need customer master and ship-to addresses from SAP to Salesforce",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:01:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send material availability and order status from SAP to Salesforce so sellers see confirmed ship dates on quotes and opportunities.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Confirmed ship dates are visible on Salesforce quotes and opportunities."
+      ],
+      "source": {
+        "quote": "plus material availability and order status back to Salesforce",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:01:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not migrate historical orders into Salesforce in phase one.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No historical orders are loaded into Salesforce in phase one."
+      ],
+      "source": {
+        "quote": "We do not want historical order migration into Salesforce",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:01:17",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a quote for a standard pump configuration is ready, the system shall hand it off from Salesforce into SAP as an order.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A standard-configuration quote in Salesforce creates an order in SAP."
+      ],
+      "source": {
+        "quote": "We also need a quote-to-order handoff from Salesforce into SAP for standard pump configurations.",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:01:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall not automate custom pricing logic in this phase; custom engineered pumps stay on manual review.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "Quotes for custom engineered pumps are not sent automatically to SAP."
+      ],
+      "source": {
+        "quote": "we do not want to automate custom pricing logic in this phase",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:01:42",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall feed a Salesforce dashboard showing open orders, promised ship date and at-risk status.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The Salesforce dashboard shows open orders, promised ship date and at-risk status."
+      ],
+      "source": {
+        "quote": "Sales needs a dashboard in Salesforce showing open orders, promised ship date, and at-risk status.",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh order status in Salesforce within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An SAP order status change is visible in Salesforce within 5 minutes."
+      ],
+      "source": {
+        "quote": "Order status should refresh within five minutes",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall refresh ATP inventory in Salesforce every fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "ATP inventory in Salesforce is no more than 15 minutes old."
+      ],
+      "source": {
+        "quote": "ATP inventory can refresh every fifteen minutes",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide an IT operations dashboard showing sync failures, record counts and latency.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "The dashboard shows sync failures, record counts and latency."
+      ],
+      "source": {
+        "quote": "I need an IT operations dashboard showing sync failures, record counts, and latency",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-3",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce an hourly reconciliation report comparing SAP order changes against Salesforce updates.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "A report each hour lists SAP order changes without a matching Salesforce update."
+      ],
+      "source": {
+        "quote": "I would also like an hourly reconciliation report that compares SAP order changes against Salesforce updates",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:02:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 150 customer master changes a day and roughly 200 standard quotes per week.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "150 customer master changes a day and 200 standard quotes a week are processed."
+      ],
+      "source": {
+        "quote": "Customer master changes are small, maybe 150 a day, and the sales team creates roughly 200 standard quotes per week.",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:03:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 12,000 SAP order line changes per day at quarter-end and about 25,000 inventory records daily without manual intervention.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 12,000 order line changes and 25,000 inventory records is processed without manual intervention."
+      ],
+      "source": {
+        "quote": "During quarter-end we have around 12,000 SAP order line changes per day",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:03:32",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall reduce order entry cycle time from about twenty minutes to under eight minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Measured order entry cycle time is under 8 minutes by June 1."
+      ],
+      "source": {
+        "quote": "reducing order entry cycle time from about twenty minutes to under eight minutes",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:04:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall make 95 percent of order status updates visible in Salesforce within five minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "95 percent of order status updates are visible in Salesforce within 5 minutes."
+      ],
+      "source": {
+        "quote": "having 95 percent of order status updates visible in Salesforce within five minutes",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:04:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall eliminate the manual CSV extracts for order status and ATP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "No manual CSV extract is used for order status or ATP after go-live."
+      ],
+      "source": {
+        "quote": "eliminating the manual CSV extracts for order status and ATP",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:04:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall achieve 99.5 percent successful message delivery.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "At least 99.5 percent of messages are delivered successfully."
+      ],
+      "source": {
+        "quote": "I would add 99.5 percent successful message delivery",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep a full audit trail for every order change.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every order change has an audit trail entry."
+      ],
+      "source": {
+        "quote": "a full audit trail for every order change",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Success is measured by June 1.",
+      "source": {
+        "quote": "Success by June 1 is reducing order entry cycle time",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:04:18",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "timeline",
+      "statement": "Cutover must be complete and stable before the Q2 quarter-end freeze on June 15.",
+      "source": {
+        "quote": "We also need to complete cutover before our Q2 quarter-end freeze on June 15",
+        "speaker": "Elena Bianchi",
+        "timestamp": "00:04:38",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "45,000 to 60,000 US dollars approved for year one, including implementation and subscription.",
+      "source": {
+        "quote": "We have 45,000 to 60,000 US dollars approved for year one, including implementation and subscription.",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:05:11",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "budget",
+      "statement": "Preference for a fixed-fee implementation under 50,000 if the scope is clear enough.",
+      "source": {
+        "quote": "We would prefer a fixed-fee implementation under 50,000 if the scope is clear enough",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:05:11",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "organizational",
+      "statement": "The customer's IT team will handle the security review.",
+      "source": {
+        "quote": "Elena’s team will handle security review",
+        "speaker": "Anika Kowalski",
+        "timestamp": "00:05:11",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The design is sized to the higher IT figure until SAP logs are reviewed.",
+      "risk_if_wrong": "Over- or under-sizing of the integration."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which peak is right: 6,000 or 12,000 order line changes per day?",
+      "why_it_matters": "Two different peak figures were given.",
+      "topic": "volume"
+    },
+    {
+      "id": "Q-2",
+      "question": "How must the integration authenticate to SAP S/4HANA and Salesforce, and what will the security review require?",
+      "why_it_matters": "No authentication or security requirements were stated.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many retries, and who owns and is alerted on each type of failure?",
+      "why_it_matters": "Retry handling and ownership were named without detail.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is the audit trail driven by a regulation, and how long must it be kept?",
+      "why_it_matters": "No regulation or retention period was given.",
+      "topic": "compliance"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "SAP S/4HANA and Salesforce Sales Cloud, both directions."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Flows, directions and exclusions stated."
+    },
+    "volume": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "Two different peak figures."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3"
+      ],
+      "note": "Five minutes order status, fifteen minutes ATP."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Retry and ownership named, 99.5 percent delivery."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Audit trail only."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "45,000 to 60,000 US dollars year one."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "June 1 success date, June 15 freeze."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1",
+        "R-SLA-3",
+        "R-SYS-2",
+        "R-ERR-1"
+      ],
+      "note": "Cycle time, 95 percent in five minutes, 99.5 percent delivery."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Peak order line volume differs: operations said about 6,000 order line updates at peak; IT said around 12,000 SAP order line changes per day at quarter-end. To be validated against SAP logs.",
+      "sources": [
+        {
+          "quote": "during peak it is closer to 6,000",
+          "speaker": "Anika Kowalski",
+          "timestamp": "00:03:13",
+          "call_number": 1
+        },
+        {
+          "quote": "During quarter-end we have around 12,000 SAP order line changes per day",
+          "speaker": "Elena Bianchi",
+          "timestamp": "00:03:32",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

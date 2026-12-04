@@ -1,0 +1,42 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Rookfield University (fictional community college). Date: 2026-09-13. Call 1.
+# Participants: Priya Ng (Compliance Officer, Rookfield University), Zara Sandoval (Supply Chain Manager, Rookfield University), Jonah Ferris (Account Executive, vendor)
+
+[00:00:04] Jonah Ferris: Good morning, Priya, Zara. Thanks for making time on a Friday. How's the weather out at Rookfield today?
+[00:00:19] Priya Ng: Morning, Jonah. It's gorgeous, honestly. Seventy-two degrees and not a cloud in the sky.
+[00:00:31] Zara Sandoval: Which is a nice change from last week. I sat through a soccer match Saturday that ended three to two in the last minute, so my nerves are still recovering.
+[00:00:48] Jonah Ferris: Ha, well at least the weather's cooperating. So, I understand you're looking at connecting BambooHR with Okta—can you tell me a bit about what's driving that?
+[00:01:03] Priya Ng: Yes. Right now HR manages employee records in BambooHR, and IT provisions Okta accounts by hand. It's about three thousand four hundred staff and student-worker records in BambooHR, and honestly the manual handoff is where our compliance risk lives.
+[00:01:24] Zara Sandoval: I manage the supply chain side of campus operations, and my concern is timeliness. When a new hire is entered in BambooHR, we need Okta access ready the same day or a shift gets covered badly. We're talking hundreds of onboarding events a year.
+[00:01:47] Jonah Ferris: That's helpful. And who are the users we're mostly talking about—full-time staff, student workers, contractors?
+[00:02:02] Priya Ng: Mostly full-time staff, roughly one thousand nine hundred of those, and student workers make up the rest. Contractors we handle outside BambooHR, so let's not worry about them.
+[00:02:19] Zara Sandoval: For the student workers, the volume spikes every August and January. Last August we onboarded four hundred and twelve in a two-week window, so the integration has to hold up under that load.
+[00:02:37] Jonah Ferris: Understood. What does the current workflow look like, step by step?
+[00:02:46] Priya Ng: HR enters the new hire in BambooHR, then emails a roster to the IT service desk, then IT creates the Okta profile, then someone manually emails the employee their credentials. It's four or five handoffs, and audit hates it.
+[00:03:04] Zara Sandoval: And when someone leaves, the reverse happens. HR marks them terminated in BambooHR, but the Okta deactivation is a separate ticket. We had a case last spring where an account stayed active for nine days after termination.
+[00:03:25] Jonah Ferris: That's exactly the kind of gap this solves. So on the Okta side, are you using lifecycle management already, or would this be the first automated feed?
+[00:03:38] Priya Ng: First automated feed. We use Okta for SSO and MFA today, but provisioning is fully manual. That's the piece we want to change.
+[00:03:52] Jonah Ferris: Got it. Let's talk timeline. Is there a date you're working toward?
+[00:04:02] Priya Ng: Our next audit cycle starts in February, so we'd want this live and stable by the end of January. That gives us roughly four and a half months from today.
+[00:04:17] Zara Sandoval: And honestly, I'd like the August spike to not repeat itself next year, so earlier is better.
+[00:04:27] Jonah Ferris: That's a reasonable runway. On compliance—Priya, you mentioned audit. What standards are you being measured against?
+[00:04:39] Priya Ng: We're under FERPA for student records, and our internal audit follows a least-privilege and timely-deprovisioning checklist. The key requirement is that any termination deactivates Okta access within one business day, and we need an audit trail showing who changed what and when.
+[00:05:02] Jonah Ferris: So deprovision within twenty-four hours, and full change logging. Anything else?
+[00:05:11] Priya Ng: Yes, one thing to rule out—we do not want the integration touching payroll data or compensation fields. BambooHR holds salary information, and we've decided that stays out of scope entirely.
+[00:05:28] Jonah Ferris: Noted, we'll scope only identity and employment-status fields. Any other boundaries?
+[00:05:37] Zara Sandoval: I think that covers it. The payroll exclusion is the big one from my side too.
+[00:05:46] Jonah Ferris: Great. On volume and frequency, how often should we sync? Real-time, hourly?
+[00:05:56] Priya Ng: Hourly would be fine for updates, but onboarding and terminations we'd want near real-time—within fifteen minutes ideally. Does your platform support event-driven triggers?
+[00:06:12] Jonah Ferris: It does. We can do a webhook trigger on new hires and terminations, plus an hourly reconciliation job for everything else. Does that match your thinking?
+[00:06:25] Zara Sandoval: That sounds right. And the reconciliation is important because we've had data-entry corrections in BambooHR that were never reflected in Okta.
+[00:06:38] Jonah Ferris: We'll make the reconciliation idempotent so corrections flow through. How many distinct Okta groups or roles are we mapping to?
+[00:06:51] Priya Ng: About fifteen role groups—faculty, staff, student worker, plus department-specific ones. And we need department managers to approve access requests for the sensitive groups, maybe five of those.
+[00:07:08] Jonah Ferris: Five approval-gated groups, fifteen total mappings. That's manageable. Who on your side would own the configuration and the ongoing support?
+[00:07:21] Priya Ng: IT operations would own it day to day. I'd own the compliance review, and Zara would sign off on the operational impact.
+[00:07:32] Zara Sandoval: And we should probably plan for a post-launch review after thirty days, just to confirm the SLA is being met.
+[00:07:43] Jonah Ferris: Absolutely. Let me also ask—do you have any concern about data residency or encryption in transit?
+[00:07:54] Priya Ng: Standard TLS is fine, and our data stays in the US, so no special residency requirements. We do require that credentials are never logged, though.
+[00:08:07] Jonah Ferris: Understood. I think we have enough for a scope draft. Next step from my side: I'll send over a written scope summary covering the BambooHR-to-Okta flow, the hourly reconciliation, the fifteen-minute termination SLA, and the payroll exclusion by Monday.
+[00:08:27] Priya Ng: That works. Send it to both of us and we'll review before our next call.
+[00:08:35] Zara Sandoval: Thanks, Jonah. Appreciate the time.
+[00:08:41] Jonah Ferris: Thank you both—have a great weekend.

@@ -1,0 +1,427 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Larchmere Vale Family Health",
+    "date": "2026-09-22",
+    "participants": [
+      {
+        "name": "Ngozi Adebayo-Finch",
+        "role": "Chief Medical Information Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Wendell Prouse",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Saoirse Dunleavy",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Larchmere Vale Family Health wants appointment bookings, changes and cancellations in Epic to reach Salesforce Health Cloud so the outreach team can send reminders and cut an 11 percent no-show rate. The data is PHI under HIPAA: only five named data elements may flow, everything stays in United States data centers, and diagnosis codes, clinical notes and the clearinghouse billing feed are excluded. They would like to go live in the first quarter of next year, after a business associate agreement and security review.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When an appointment is booked, changed or cancelled in Epic, the system shall create or update it in Salesforce Health Cloud.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an appointment booked, changed or cancelled in Epic, when the flow runs, then the matching appointment in Salesforce Health Cloud is created or updated."
+      ],
+      "source": {
+        "quote": "it has to be created or updated in Salesforce Health Cloud so the outreach team can send reminders",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:00:25",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send only patient name, mobile number, appointment date and time, clinic location and provider's name.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any message sent to Salesforce Health Cloud, when its fields are inspected, then it contains only patient name, mobile number, appointment date and time, clinic location and provider's name."
+      ],
+      "source": {
+        "quote": "That is the complete list, nothing else may be sent.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:00:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not send diagnosis codes or clinical notes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any message sent by the integration, when it is inspected, then it contains no diagnosis codes and no clinical notes."
+      ],
+      "source": {
+        "quote": "We will not send diagnosis codes or clinical notes through this integration, full stop.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:01:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall process and store all patient data in United States data centers only, including backups and logs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any patient data, backup or log held by the integration, when its location is checked, then it is in a United States data center."
+      ],
+      "source": {
+        "quote": "All patient data must be processed and stored in United States data centers only, and that includes backups and logs.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:02:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall not allow anyone outside the United States, including vendor support staff, to access patient data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an access attempt to patient data from outside the United States, including by vendor support staff, when it is made, then it is denied."
+      ],
+      "source": {
+        "quote": "Nobody outside the United States may access patient data, support staff included.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:02:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data in transit with TLS 1.2 or higher and at rest with AES-256.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection, when it is inspected, then it uses TLS 1.2 or higher.",
+        "Given any stored patient data, when it is inspected, then it is encrypted with AES-256."
+      ],
+      "source": {
+        "quote": "Data must be encrypted in transit with TLS 1.2 or higher and at rest with AES-256.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:03:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "When a patient record is accessed through the integration, the system shall log the access and keep the audit logs for six years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an access to a patient record through the integration, when the audit log is queried, then the access is recorded.",
+        "Given an audit log entry, when 6 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "Every access to a patient record through the integration has to be logged, and those audit logs must be kept for six years.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:03:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,400 appointment events a day across nine clinics.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,400 appointment events in a day, when they are processed, then all are reflected in Salesforce Health Cloud."
+      ],
+      "source": {
+        "quote": "We have nine clinics and about two thousand four hundred appointment events a day across them.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:03:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an appointment changes in Epic, the system shall deliver the change to Salesforce Health Cloud within 5 minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an appointment change at time T, when the flow runs, then Health Cloud shows it by T + 5 minutes."
+      ],
+      "source": {
+        "quote": "An appointment change needs to reach Health Cloud within five minutes, because same-day cancellations free up slots.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:04:19",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not include a billing status feed to the clearinghouse in this project (out of scope; vendor suggestion declined by the customer).",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We will not be doing the clearinghouse billing feed in this project, that is out of scope.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:04:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a visit is completed, the system shall trigger a patient satisfaction survey.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Possibly later, I'd need to take that to the patient experience committee.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:05:22",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall use Epic's FHIR APIs with backend OAuth 2.0 and a separate Salesforce service account that has only the permissions it needs.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the Epic connection, when it is inspected, then it uses the FHIR APIs with backend OAuth 2.0.",
+        "Given the Salesforce service account, when its permissions are reviewed, then it has only those the integration needs."
+      ],
+      "source": {
+        "quote": "It has to use Epic's FHIR APIs with backend OAuth 2.0, and a separate Salesforce service account with only the permissions it needs.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:05:43",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When an update fails, the system shall retry, and after three failed attempts shall alert the outreach supervisor.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an update that fails 3 times, when the third attempt fails, then the outreach supervisor receives an alert."
+      ],
+      "source": {
+        "quote": "If an update fails it has to retry, and after three failed attempts the outreach supervisor gets an alert.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:06:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "non_functional",
+      "topic": "error_handling",
+      "statement": "The system shall not include patient names in failure alerts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failure alert, when its content is inspected, then it contains no patient name."
+      ],
+      "source": {
+        "quote": "But the alert must not contain patient names.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:06:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall support reminders such that the no-show rate falls from 11 percent to 7 percent or lower six months after go-live.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given six months after go-live, when the no-show rate is measured, then it is 7 percent or lower (baseline 11 percent)."
+      ],
+      "source": {
+        "quote": "I want it at seven percent or lower six months after go-live.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:07:36",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "compliance",
+      "statement": "The data is PHI under HIPAA; a signed business associate agreement must be in place before any patient data moves, including test data.",
+      "source": {
+        "quote": "there must be a signed business associate agreement in place before any patient data moves, including test data",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:01:44",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "compliance",
+      "statement": "The vendor must notify the customer within twenty-four hours of discovering any breach involving the customer's data; this goes in the contract.",
+      "source": {
+        "quote": "You must notify us within twenty-four hours of discovering any breach involving our data.",
+        "speaker": "Wendell Prouse",
+        "timestamp": "00:06:41",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "budget",
+      "statement": "Budget is ninety thousand dollars.",
+      "source": {
+        "quote": "Budget is ninety thousand dollars.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "Go-live wanted in the first quarter of next year, but only after the business associate agreement and security review; no date committed.",
+      "source": {
+        "quote": "We'd like to go live in the first quarter of next year, but the agreement and the security review come first, so I can't give you a date.",
+        "speaker": "Ngozi Adebayo-Finch",
+        "timestamp": "00:07:06",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "What is the committed go-live date once the business associate agreement and security review are complete?",
+      "why_it_matters": "Only a wish for the first quarter of next year was stated; no date.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-2",
+      "question": "Does the patient experience committee want the post-visit satisfaction survey, and in which phase?",
+      "why_it_matters": "The customer said 'possibly later' and must consult the committee.",
+      "topic": "users_workflow"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many times and at what interval should a failed update be retried before it counts as a failed attempt, and through which channel is the outreach supervisor alerted?",
+      "why_it_matters": "Only 'three failed attempts' and 'an alert' were stated.",
+      "topic": "error_handling"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Epic appointments to Salesforce Health Cloud; clearinghouse billing feed out of scope."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Five named data elements only; no diagnosis codes or clinical notes."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "About 2,400 appointment events a day across nine clinics."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Within 5 minutes."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2"
+      ],
+      "note": "Epic FHIR APIs with backend OAuth 2.0, least-privilege Salesforce service account, TLS 1.2 or higher, AES-256."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Retry; alert the outreach supervisor after three failed attempts; no patient names in alerts."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "HIPAA with signed business associate agreement, United States-only processing, storage and access, six-year audit logs, 24-hour breach notification."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$90,000."
+    },
+    "timeline": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "First quarter of next year wanted; agreement and security review first; no date."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "No-show rate from 11 percent to 7 percent or lower six months after go-live."
+    }
+  },
+  "conflicts": []
+}

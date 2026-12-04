@@ -1,0 +1,21 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Halvorn Industries (fictional packaging machinery). Date: 2026-05-01. Call 1.
+# Participants: Theo Mensah (Compliance Officer, Halvorn Industries), Aisha Sandoval (Security Architect, Halvorn Industries), Mei Calloway (Finance Lead, Halvorn Industries), Chloe Quinlan (CIO, Halvorn Industries), Kwame Moreau (Solutions Architect, vendor)
+
+[00:00:10] Kwame Moreau: Good morning, everyone. Thanks for making time. I’m Kwame, solutions architect on our platform. Traffic was 41 minutes coming in, so I’m glad we’re all on the call.
+[00:00:25] Chloe Quinlan: Morning, Kwame. Chloe, CIO. We’ve got Theo from compliance, Aisha security, and Mei finance. Rain here was about two inches overnight, so if my connection drops, that’s why.
+[00:00:39] Kwame Moreau: Understood. To start, can you walk me through today’s flow from the partner SFTP CSV drops into Oracle EBS, and where ShipStation fits?
+[00:00:58] Mei Calloway: Sure. We receive about 14 partner CSV files each weekday, roughly 4,000 to 9,000 rows per file, for orders and shipment confirmations. We load them into Oracle EBS, then push tracking updates into ShipStation.
+[00:01:21] Kwame Moreau: Got it. What latency are you expecting from file arrival to EBS and ShipStation?
+[00:01:38] Chloe Quinlan: We need 95% of files processed within 20 minutes, and all files no later than 45 minutes. That’s the operational SLA we’re aiming for.
+[00:01:56] Theo Mensah: On compliance, we need a full audit trail for every file: who touched it, checksum, timestamp, and outcome. Keep records seven years. And just to be clear, we are not going to use email alerts that include raw file contents. That’s out.
+[00:02:20] Aisha Sandoval: Security-wise, partner SFTP credentials need to be vaulted, keys rotated every 90 days, and traffic restricted by IP allowlist. We won’t approve direct database writes into EBS from the SFTP server, either.
+[00:02:43] Kwame Moreau: That makes sense. Our platform can stage and validate the CSV, then call Oracle EBS interfaces. We could also add a quarantine queue with automatic retries and a partner file-health dashboard. Maybe that would help?
+[00:03:07] Mei Calloway: Maybe. Let’s see the core flow first — sorry, Theo, go ahead.
+[00:03:20] Theo Mensah: I was going to add that error handling needs to be explicit. If a file fails schema validation, we need a quarantine notice within five minutes, with row-level error details, and no partial load into EBS.
+[00:03:44] Kwame Moreau: Understood. On retries, do you want automatic retry for transport errors, but manual release after validation failures?
+[00:04:02] Aisha Sandoval: Yes — automatic retry up to three times for transport errors, then alert. Validation failures should go to quarantine and require owner approval. And don’t copy failed files to a third-party bucket; keep them in the controlled environment.
+[00:04:26] Kwame Moreau: Good. What would success look like at go-live, and what timeline are you targeting?
+[00:04:48] Chloe Quinlan: Success is at least 98% of partner files processed without manual intervention in the first month, zero duplicate shipments in ShipStation, and clean audit evidence. We want a pilot by July 15 and production by August 28.
+[00:05:13] Kwame Moreau: That’s helpful. Next step from my side: I’ll draft a short requirements summary with the SLA, quarantine, audit and security controls, then send it for review by Monday. Anything else before we close?
+[00:05:32] Chloe Quinlan: No, that’s good. Send the summary over; we’ll route it through security and compliance.

@@ -1,0 +1,30 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Larkspur Credit Union (fictional equipment leasing). Date: 2026-01-01. Call 1.
+# Participants: Mateo Achebe (Supply Chain Manager, Larkspur Credit Union), Hannah Ishikawa (Sales Engineer, vendor)
+
+[00:00:03] Hannah Ishikawa: Hi Mateo, thanks for making time on New Year's Day—I know it's a holiday, so I appreciate it. I wanted to confirm we're focused on Workday to ADP first, with Mailchimp as a later piece?
+[00:00:12] Mateo Achebe: Yeah, happy to do it. I'm Supply Chain Manager here, but I'm coordinating the HR ops side because this touches payroll and vendor records. We're Larkspur Credit Union, specifically the equipment leasing arm. Workday is our HR system of record, ADP handles payroll, and Mailchimp is used for some candidate and employee communications.
+[00:00:31] Hannah Ishikawa: Got it. So what does success look like for this integration, at least for the first phase?
+[00:00:57] Mateo Achebe: For phase one, success is getting employee and contractor changes from Workday into ADP accurately and on time. We have about 850 employees and 120 contractors, so roughly 970 people total. Payroll runs twice a month. Weekly changes are usually 15 to 30 records, but during open enrollment or leasing-season ramp-up we can see 100 or more in a week. Phase two would be Mailchimp, but I don't want to mix that into the first go-live.
+[00:01:23] Hannah Ishikawa: That makes sense. So phase one is Workday to ADP only, and phase two is Mailchimp. When are you hoping each phase lands?
+[00:01:48] Mateo Achebe: Phase one needs to be live by April 15, 2026, before the next benefits cycle gets messy. Phase two, honestly, is Q3—maybe September 30, 2026—but we can scope that after phase one stabilizes.
+[00:02:11] Hannah Ishikawa: Perfect. For phase one, what data are we moving, and how many fields are we talking about?
+[00:02:34] Mateo Achebe: Core employee data: legal name, employee ID, department, cost center, location, job code, manager, pay rate, tax setup, and status. Probably 38 fields, some conditional. We also need terminations and rehires handled cleanly—those cause the most manual work today.
+[00:02:58] Hannah Ishikawa: And for error handling, what should happen when a record fails—say ADP rejects a pay rate or tax code?
+[00:03:22] Mateo Achebe: We need an error queue with the reason, not just a failed status. Retry up to three times, then alert HR ops and me. No silent failures. If it's near payroll cutoff, we need a hard stop and a clear alert, because a missed pay is a serious issue. Our payroll cutoff is noon two business days before each pay run.
+[00:03:51] Hannah Ishikawa: Understood. What reporting do you need around this?
+[00:04:15] Mateo Achebe: Daily reconciliation report by 7 a.m. showing records sent, accepted, failed, and pending. CSV is fine, plus a dashboard view would help. For audit, we need a record of who changed what and when, and we need to retain those logs for seven years.
+[00:04:39] Hannah Ishikawa: Compliance is going to be important here. What specific controls do your auditors expect?
+[00:05:03] Mateo Achebe: PII has to be encrypted in transit and at rest, role-based access, audit logs, and data residency in the US. We're financial, so we also need quarterly access reviews and evidence for auditors. We can't have employee tax data sitting in some shared folder.
+[00:05:31] Hannah Ishikawa: Makes sense. So just to restate the phased scope: phase one is Workday to ADP for active employees and contractors, with error handling, reporting, and compliance controls; phase two is Mailchimp for communications. Is that right?
+[00:05:54] Mateo Achebe: Sorry—quick interruption, my facilities lead just pinged me about a delivery, but I'm back. Yes, that's right. Phase one only for now. Phase two is Mailchimp and we'll treat it separately.
+[00:06:17] Hannah Ishikawa: No problem. For phase two, at a high level, what would Mailchimp need—just so we know it's not hidden in phase one?
+[00:06:42] Mateo Achebe: Phase two would sync basic contact info for onboarding welcome emails and recruiter updates—probably 970 contacts, 5 to 10 updates a day. But again, lower priority. I don't want phase two to delay payroll.
+[00:07:07] Hannah Ishikawa: Agreed. What are the hard success criteria for phase one—numbers you'd measure?
+[00:07:31] Mateo Achebe: At least 99.5 percent of records processed without manual intervention, payroll prep time down from about two days to three hours, and zero missed pay runs due to integration errors. That last one is the real success criterion.
+[00:07:58] Hannah Ishikawa: And what schedule do you need? Daily, near-real-time, payroll-week exceptions?
+[00:08:20] Mateo Achebe: Daily at 6 a.m., plus a 6 p.m. run for same-day changes. During payroll week, add a 10 p.m. run. Weekends only if there's an emergency correction, but we need an audit trail for those.
+[00:08:46] Hannah Ishikawa: Great. I'll write this up as phase one Workday to ADP, phase two Mailchimp, with the April 15 target for phase one and Q3 for phase two. Next steps from my side: I'll send a requirements summary and a security questionnaire, and we'll ask for sample Workday extracts and ADP file layouts.
+[00:09:10] Mateo Achebe: One more interruption—sorry—our CFO wants a one-page summary before Friday, so if you can keep the phase-one scope very clear, that'll help. I'll get you the sample files by Monday.
+[00:09:33] Hannah Ishikawa: Will do. I'll keep phase one and phase two visibly separate in the summary, and we can review it on the next call. Thanks, Mateo.
+[00:09:58] Mateo Achebe: Thanks, Hannah. Talk soon.

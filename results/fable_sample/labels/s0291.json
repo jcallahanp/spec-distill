@@ -1,0 +1,484 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Fenmarrow Machine Works",
+    "date": "2026-03-14",
+    "participants": [
+      {
+        "name": "Lucia Haddad",
+        "role": "Director of IT",
+        "side": "customer"
+      },
+      {
+        "name": "Arjun Osei",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Theo Duarte",
+        "role": "Sales Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Fenmarrow Machine Works needs to connect Workday employee and payroll data into ADP for payroll processing. They want tiered latency, automatic retries with a dead-letter queue, conditional field mapping by worker type and strong security and audit controls. No deadline or reason for timing was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall send employee and payroll data from Workday to ADP for payroll processing.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a change in Workday, when the integration runs, then the change is present in ADP."
+      ],
+      "source": {
+        "quote": "We need to connect Workday as our source of employee and payroll data into ADP for payroll processing",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:00:22",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a few thousand changes in a typical weekly cycle.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a few thousand changes in a week, when processed, then all are delivered to ADP."
+      ],
+      "source": {
+        "quote": "On a typical weekly cycle, maybe a few thousand changes flow through",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:00:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle the month-end and quarter-end peak volume.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,500 records in a single day, when processed, then all are delivered within the SLA."
+      ],
+      "source": {
+        "quote": "we can see around two thousand five hundred records in a single day",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:01:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a standard change is made in Workday, the system shall reflect it in ADP within the same business day.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a standard change, when made in Workday, then it is in ADP the same business day."
+      ],
+      "source": {
+        "quote": "pretty fast is fine — within the same business day",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:01:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a termination or pay rate change is made in Workday, the system shall reflect it in ADP in under ten minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination or pay rate change, when made in Workday, then it is in ADP in under 10 minutes."
+      ],
+      "source": {
+        "quote": "we need them reflected in under ten minutes",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:01:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall retry three times with exponential backoff.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failing record, when it fails, then 3 retries run with exponential backoff."
+      ],
+      "source": {
+        "quote": "the system should retry three times with exponential backoff",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When retries are exhausted, the system shall alert the payroll team and log the failure with the payload details.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that failed 3 retries, when the last retry fails, then the payroll team is alerted and the failure is logged with payload details."
+      ],
+      "source": {
+        "quote": "it should alert the payroll team and log the failure with the payload details",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:02:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate to Workday with OAuth 2.0 and to ADP with a certificate.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a call to Workday, when made, then it uses OAuth 2.0.",
+        "Given a call to ADP, when made, then it uses certificate-based authentication."
+      ],
+      "source": {
+        "quote": "We use OAuth two point zero for Workday and ADP requires certificate-based authentication",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt all data in transit with TLS 1.2 or higher.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any connection, when inspected, then it uses TLS 1.2 or higher."
+      ],
+      "source": {
+        "quote": "all data in transit encrypted with TLS one point two or higher",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall provide SSO for admin access to the integration platform.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an admin, when they sign in to the platform, then access is through SSO."
+      ],
+      "source": {
+        "quote": "we prefer SSO for admin access to the integration platform",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map fields with conditional logic based on worker type (hourly, salaried, contractor).",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an hourly, salaried or contractor record, when mapped, then the mapping for that worker type is applied."
+      ],
+      "source": {
+        "quote": "We need a mapping layer that supports conditional logic based on worker type",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:03:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record still fails after retries, the system shall place it in a dead-letter queue for manual review.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a record that exhausted retries, when checked, then it is in the dead-letter queue."
+      ],
+      "source": {
+        "quote": "Dead-letter queue is fine, but we need a dashboard that shows failures by error type",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard that shows failures by error type.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given failed records, when the dashboard is opened, then failures are grouped by error type."
+      ],
+      "source": {
+        "quote": "we need a dashboard that shows failures by error type",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When failed records are corrected, the system shall allow a batch to be replayed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a corrected batch of about 500 records, when replay is triggered, then the batch is reprocessed."
+      ],
+      "source": {
+        "quote": "we need the ability to replay a batch after correction",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-4",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall apply field-level encryption to SSNs and bank account numbers.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an SSN or bank account number, when stored or sent, then the field is encrypted."
+      ],
+      "source": {
+        "quote": "we need field-level encryption for SSNs and bank account numbers",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an audit log entry, when 7 years have not yet passed, then it is still retrievable."
+      ],
+      "source": {
+        "quote": "audit logs must be retained for seven years",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall handle reversals and adjustments from ADP back into Workday for reporting.",
+      "priority": "could",
+      "acceptance_criteria": [
+        "Given a reversal or adjustment in ADP, when synced, then it appears in Workday."
+      ],
+      "source": {
+        "quote": "we need the integration to handle reversals and adjustments from ADP back into Workday for reporting",
+        "speaker": "Lucia Haddad",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "technology",
+      "statement": "ADP requires certificate-based authentication; Workday uses OAuth 2.0.",
+      "source": {
+        "quote": "ADP requires certificate-based authentication",
+        "speaker": "Arjun Osei",
+        "timestamp": "00:02:46",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The ADP-to-Workday reversal flow is phase two, as the vendor proposed.",
+      "risk_if_wrong": "The customer asked for it and did not confirm the deferral; scope may be larger."
+    },
+    {
+      "id": "A-2",
+      "statement": "A five-minute scheduled sync is the delivery mechanism.",
+      "risk_if_wrong": "If critical events need real-time streaming the design changes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Is the limit for critical events under ten minutes or five minutes?",
+      "why_it_matters": "Both figures were stated.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "Is the ADP-to-Workday reversal and adjustment flow in this phase or phase two?",
+      "why_it_matters": "The customer asked; the vendor deferred without confirmation.",
+      "topic": "systems"
+    },
+    {
+      "id": "Q-3",
+      "question": "Which fields differ for hourly, salaried and contractor workers?",
+      "why_it_matters": "The mapping rules were not listed.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-4",
+      "question": "Which regulations or audit controls apply beyond seven-year log retention?",
+      "why_it_matters": "Only retention was stated.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "Not discussed.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-7",
+      "question": "How will success be measured?",
+      "why_it_matters": "Not discussed.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Workday to ADP; reverse flow scope open."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1"
+      ],
+      "note": "Conditional mapping by worker type; fields not listed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "A few thousand weekly, 2,500 a day at peak."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Tiered SLA; ten versus five minutes for critical events."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3",
+        "R-SEC-4"
+      ],
+      "note": "OAuth 2.0, certificate, TLS 1.2+, SSO, field-level encryption."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4"
+      ],
+      "note": "Retries, alert, dead-letter queue, replay."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1"
+      ],
+      "note": "Seven-year audit retention only."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Critical updates were first required in under ten minutes, later five minutes was called the maximum; the under-ten-minute summary was then confirmed.",
+      "sources": [
+        {
+          "quote": "we need them reflected in under ten minutes",
+          "speaker": "Arjun Osei",
+          "timestamp": "00:01:41",
+          "call_number": 1
+        },
+        {
+          "quote": "five minutes is the maximum we can tolerate",
+          "speaker": "Lucia Haddad",
+          "timestamp": "00:04:26",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

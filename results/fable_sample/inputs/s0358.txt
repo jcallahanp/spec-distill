@@ -1,0 +1,50 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Thistlewood Living (fictional home goods). Date: 2026-05-14. Call 1.
+# Participants: Ken Lindgren (Controller, Thistlewood Living), Leila Achebe (HR Systems Manager, Thistlewood Living), Dana Whitfield (Account Executive, vendor)
+
+[00:00:11] Dana Whitfield: Hi Ken, Leila, thanks for making time. I know you have a hard stop at 11:30. Quick agenda: current EDI and SAP flow, where it breaks, latency expectations, who touches it, timeline and budget. Anything to add?
+[00:00:24] Ken Lindgren: Morning Dana. That works. Leila is sitting in because she owns the user access side for the SAP support group, even though this isn't an HR project. We just need to be clear on who's allowed to see errors.
+[00:00:41] Leila Achebe: Yep. And I'll be blunt—I'm not the EDI expert. I mainly want to make sure we don't create a second admin queue that nobody owns.
+[00:00:55] Dana Whitfield: Fair. Let's start with systems. What's moving between EDI 850/856 and SAP today?
+[00:01:13] Ken Lindgren: We receive 850 purchase orders and send 856 ASNs. Most partners send via VAN, a couple through SFTP. Then our current mapper drops files, transforms them, and loads into S/4HANA. It's held together with duct tape.
+[00:01:36] Dana Whitfield: When you say duct tape, what breaks most often?
+[00:01:49] Ken Lindgren: SKU mismatches. Partner sends an item number that doesn't map to the SAP material master. The 850 gets stuck. On the 856 side, we get rejects when the pack hierarchy doesn't match the sales order.
+[00:02:08] Leila Achebe: Sorry—Ken, the 856 reject usually shows up as a delivery error in SAP, right? Not in the EDI tool?
+[00:02:22] Ken Lindgren: Correct. That's part of the problem. The error appears in SAP, but the EDI team sees a successful handoff. So nobody knows until customer service calls.
+[00:02:40] Dana Whitfield: So error handling is a big one. Roughly how many of those rejects or stuck orders do you see?
+[00:02:58] Ken Lindgren: It's fuzzy. A few dozen a week, maybe more at month-end. Not enough to justify a huge ops team, but enough that we look bad.
+[00:03:14] Dana Whitfield: And today, who fixes them?
+[00:03:27] Ken Lindgren: Two people in customer service, plus one EDI analyst. They check a shared inbox, then rekey or resend. Leila's team gives them SAP access, but HR doesn't touch the data.
+[00:03:47] Leila Achebe: And I'd like to keep it that way. We are not going to pull HR data or employee records into this integration. That's a hard no.
+[00:04:02] Dana Whitfield: Understood—out of scope. So users workflow: customer service and one EDI analyst monitor and fix. How many people need to see the new error queue?
+[00:04:20] Ken Lindgren: Probably six in customer service, two EDI, and me for reporting. So nine total. Maybe ten if we include a backup.
+[00:04:37] Dana Whitfield: Okay. What would make the error queue usable for them?
+[00:04:53] Ken Lindgren: They need the partner name, document type, the failing field, and a link to the SAP document. And they should be able to retry without opening three systems.
+[00:05:12] Leila Achebe: Also a comment field. Right now everything is in email threads. If someone is out, nobody knows what changed.
+[00:05:28] Dana Whitfield: That's helpful. On latency—how quickly does an 850 need to become a sales order in SAP?
+[00:05:45] Ken Lindgren: Under ten minutes during business hours. That's our target. For 856, within fifteen minutes of the delivery being created.
+[00:06:02] Dana Whitfield: Is that a hard SLA or best effort?
+[00:06:16] Ken Lindgren: Let's call it a hard SLA for 850s. If it's slower than ten minutes, customer service starts calling. For 856, fifteen minutes is fine, but if it backs up over an hour we have a problem.
+[00:06:36] Dana Whitfield: And outside business hours?
+[00:06:49] Ken Lindgren: Overnight can be batch. We don't need real-time at 2 a.m. Just have it ready by 6 a.m.
+[00:07:06] Dana Whitfield: Got it. Now timeline. What's driving the date?
+[00:07:21] Ken Lindgren: We want a pilot with two trading partners by August 15, then full go-live September 30. That's tied to peak season prep.
+[00:07:40] Dana Whitfield: September 30 full go-live. Is that fixed?
+[00:07:55] Ken Lindgren: Yes. Well—I should correct myself. Pilot August 15 is fixed, but full go-live can slide to October 15 if we need a buffer. I don't want to repeat last year's mess.
+[00:08:16] Dana Whitfield: Appreciate that. Budget—have you set a range?
+[00:08:33] Ken Lindgren: We've penciled in about $120,000 for implementation and first-year subscription.
+[00:08:49] Leila Achebe: Ken, that was the old number.
+[00:09:03] Ken Lindgren: Right, sorry. I need to correct that. Finance cut it. We're really at $75,000 total for year one, and that has to include your platform fees.
+[00:09:24] Dana Whitfield: Thanks for clarifying. I'll keep the model at $75k. Any constraints on how that's split between services and subscription?
+[00:09:41] Ken Lindgren: Keep subscription under $30k if you can. The rest can be implementation. But I need a clear number before I can get sign-off.
+[00:09:59] Dana Whitfield: Understood. Let's talk about the current EDI translator. Are we replacing it or leaving it?
+[00:10:17] Ken Lindgren: Leave it for now. We're not going to rip out the translator this phase. The integration platform can sit in front of SAP and handle mapping and error visibility.
+[00:10:36] Leila Achebe: And just to be clear, we are not adding a separate SAP admin role for this. The existing EDI analyst owns retries.
+[00:10:53] Dana Whitfield: Good. So the platform monitors, maps, and routes, but doesn't replace the translator yet. For error handling, what should happen after a retry fails twice?
+[00:11:13] Ken Lindgren: Escalate to the EDI analyst and create a ticket. But don't auto-retry more than twice. We've had duplicate orders from overzealous retries.
+[00:11:31] Dana Whitfield: That's a concrete rule. Any partners or document types we should exclude from the pilot?
+[00:11:46] Ken Lindgren: Start with 850 only for two partners. 856 stays manual until phase two. And no 810 invoices—that's explicitly out of scope.
+[00:12:04] Dana Whitfield: Perfect. I'll draft a discovery summary with systems, error queue requirements, latency targets, users, timeline, and budget. Next step: send it by Monday, then a technical call with your EDI analyst.
+[00:12:26] Ken Lindgren: That works. Send it to me and Leila. She'll validate the access model.
+[00:12:40] Leila Achebe: Yep. And please keep the HR data exclusion in writing.
+[00:12:54] Dana Whitfield: Will do. Thanks both—I'll follow up with the summary and a proposed technical session for next week.

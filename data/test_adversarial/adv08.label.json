@@ -1,0 +1,274 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Dunmore & Pike Building Supply",
+    "date": "2026-04-02",
+    "participants": [
+      {
+        "name": "Tomasz Wielgus",
+        "role": "Warehouse Systems Lead",
+        "side": "customer"
+      },
+      {
+        "name": "Renata Coelho-Brandt",
+        "role": "Purchasing Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Ifeanyi Marlowe",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Dunmore & Pike's warehouse scans deliveries in Fishbowl and purchasing then retypes every receipt into NetSuite. They want a scanned receipt to create the NetSuite item receipt against the purchase order within thirty minutes, with over-receipts held for purchasing approval. It has to be live by June fifteenth, before stocktake.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When a receipt is scanned in Fishbowl, the system shall create the item receipt in NetSuite against the purchase order automatically.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a delivery scanned in Fishbowl, when the flow runs, then an item receipt exists in NetSuite against the matching purchase order with no retyping."
+      ],
+      "source": {
+        "quote": "when a receipt is scanned in Fishbowl it has to create the item receipt in NetSuite against the purchase order",
+        "speaker": "Tomasz Wielgus",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 350 receipts a day, with more on Mondays.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 350 receipts scanned in a day, when they are processed, then each creates an item receipt in NetSuite."
+      ],
+      "source": {
+        "quote": "three hundred and fifty receipts a day",
+        "speaker": "Renata Coelho-Brandt",
+        "timestamp": "00:01:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a receipt is scanned in Fishbowl, the system shall have the item receipt in NetSuite within 30 minutes of the scan.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a scan at time T, when the flow runs, then the item receipt is in NetSuite by T + 30 minutes."
+      ],
+      "source": {
+        "quote": "Within thirty minutes of the scan, the receipt has to be in NetSuite.",
+        "speaker": "Tomasz Wielgus",
+        "timestamp": "00:04:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the scanned quantity is over the purchase order quantity, the system shall hold the receipt without posting it and send it to purchasing for approval.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a scanned quantity above the purchase order quantity, when the receipt is processed, then it is not posted to NetSuite and is sent to purchasing for approval."
+      ],
+      "source": {
+        "quote": "Over-receipts get held for purchasing approval, that's a must.",
+        "speaker": "Renata Coelho-Brandt",
+        "timestamp": "00:05:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the scanned quantity is under the purchase order quantity, the system shall post it as a partial receipt and leave the purchase order open.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a scanned quantity below the purchase order quantity, when the receipt is processed, then a partial item receipt is posted and the purchase order stays open."
+      ],
+      "source": {
+        "quote": "Partial receipt, the PO stays open.",
+        "speaker": "Tomasz Wielgus",
+        "timestamp": "00:05:40",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall authenticate with tokens and not with passwords stored in scripts.",
+      "priority": "should",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "IT said something about, about no passwords in scripts, they want token something",
+        "speaker": "Tomasz Wielgus",
+        "timestamp": "00:06:41",
+        "call_number": 1
+      },
+      "status": "tentative"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide a dashboard showing stuck receipts.",
+      "priority": "could",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "Send me a picture of it.",
+        "speaker": "Renata Coelho-Brandt",
+        "timestamp": "00:07:11",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "timeline",
+      "statement": "Must be live by June fifteenth, before stocktake on the last weekend of June; stated as firm.",
+      "source": {
+        "quote": "so it has to be live by June fifteenth",
+        "speaker": "Tomasz Wielgus",
+        "timestamp": "00:07:32",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The half-finished statements about returns to the supplier are not requirements; returns were parked.",
+      "risk_if_wrong": "If returns are needed for go-live, scope and effort are understated."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Are returns to the supplier in scope, and if so what should happen?",
+      "why_it_matters": "The customer started to describe returns, stopped, and parked the topic.",
+      "topic": "systems"
+    },
+    {
+      "id": "Q-2",
+      "question": "Which fields from the Fishbowl scan must be carried to the NetSuite item receipt (PO number, item, quantity, lot, location)?",
+      "why_it_matters": "No fields were discussed.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-3",
+      "question": "What exactly does IT require for authentication and credential storage?",
+      "why_it_matters": "The customer relayed a half-remembered 'no passwords in scripts, token something' and needs to ask IT.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-4",
+      "question": "What should happen when a receipt fails to post to NetSuite for technical reasons, and how is purchasing notified of held over-receipts?",
+      "why_it_matters": "Only quantity mismatches were discussed.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-5",
+      "question": "Are there any compliance or audit requirements for receipts?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-6",
+      "question": "What is the budget?",
+      "why_it_matters": "The participants do not know; the finance director owns it.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-7",
+      "question": "How will success be measured?",
+      "why_it_matters": "Not discussed.",
+      "topic": "success_criteria"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Fishbowl receipts to NetSuite item receipts; returns to the supplier parked."
+    },
+    "data": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No fields discussed."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1"
+      ],
+      "note": "About 350 receipts a day, more on Mondays."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1"
+      ],
+      "note": "Within 30 minutes of the scan."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SEC-1"
+      ],
+      "note": "Unconfirmed: no passwords in scripts, tokens; customer must ask IT."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2"
+      ],
+      "note": "Over-receipts held for purchasing approval, under-receipts post as partial; technical failures not discussed."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Unknown to participants; finance director owns it."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Live by June fifteenth, firm."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    }
+  },
+  "conflicts": []
+}

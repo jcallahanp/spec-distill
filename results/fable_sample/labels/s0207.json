@@ -1,0 +1,526 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Sablemere Home Goods",
+    "date": "2026-05-27",
+    "participants": [
+      {
+        "name": "Darnell Delacroix",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Callum Castillo",
+        "role": "HR Systems Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Rosa Strand",
+        "role": "Compliance Officer",
+        "side": "customer"
+      },
+      {
+        "name": "Aisha Ferris",
+        "role": "Operations Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Elena Novak",
+        "role": "Solutions Architect",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Sablemere Home Goods moves worker changes from BambooHR to Okta and Box by hand, so removing access after a termination can take hours. They want lifecycle events to drive Okta accounts and groups, with Box access following, and audit evidence. Two store openings in September are the stress test.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall provision Okta identities from BambooHR as the source of truth for worker data.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker record in BambooHR, then the Okta identity is created and updated from it."
+      ],
+      "source": {
+        "quote": "BambooHR is our source of truth for worker data.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall manage about 1,850 employees, about 140 seasonal workers and about 210 contractors from BambooHR.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the full BambooHR worker population, then every worker has the correct Okta state."
+      ],
+      "source": {
+        "quote": "Roughly one thousand eight hundred fifty employees, plus about one forty seasonal, and contractors are in there too.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:01:24",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a hire, rehire, termination, job change or manager change occurs in BambooHR, the system shall apply it in Okta.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the five event types in BambooHR, then Okta reflects the change with no IT ticket."
+      ],
+      "source": {
+        "quote": "Hire, rehire, termination, job change.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall assign Okta groups by department and location.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker's department and location, then they are in the matching Okta groups."
+      ],
+      "source": {
+        "quote": "We want groups by department and location",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:02:08",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a new hire has a start date, the system shall have the Okta profile and groups ready twenty-four hours before it.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a start date, then the Okta profile and groups exist 24 hours earlier."
+      ],
+      "source": {
+        "quote": "Ideally profile in Okta twenty-four hours ahead, groups ready, no ticket to IT.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:03:07",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall record who changed what and retain audit logs for seven years.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given any identity change, then an audit entry shows who changed what and is retrievable for seven years."
+      ],
+      "source": {
+        "quote": "We also need evidence—who changed what, retained for audit.",
+        "speaker": "Rosa Strand",
+        "timestamp": "00:04:04",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "When an Okta group membership is removed, the system shall remove the matching Box folder access.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a user removed from an Okta group, then their Box access to that group's folders is removed."
+      ],
+      "source": {
+        "quote": "If the group drops, folder access should follow.",
+        "speaker": "Aisha Ferris",
+        "timestamp": "00:04:33",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall apply the lifecycle to contractors held in BambooHR as contingent workers, some of whom get Okta without Box.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a contingent worker marked Okta only, then they have an Okta account and no Box access."
+      ],
+      "source": {
+        "quote": "They're in BambooHR as contingent workers.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:04:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a termination is recorded in BambooHR, the system shall deactivate the Okta user within two minutes for high-risk roles and within five minutes for everyone else.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a high-risk termination at time T, then the user is inactive by T + 2 minutes (p95).",
+        "Given any other termination at time T, then the user is inactive by T + 5 minutes (p95)."
+      ],
+      "source": {
+        "quote": "For audit I'd actually like two minutes for high-risk roles, five for everyone else.",
+        "speaker": "Rosa Strand",
+        "timestamp": "00:05:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall identify high-risk roles from the flag in BambooHR.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a worker with the BambooHR high-risk flag, then the two-minute termination target applies to them."
+      ],
+      "source": {
+        "quote": "There's a flag in BambooHR.",
+        "speaker": "Rosa Strand",
+        "timestamp": "00:06:03",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall cut onboarding tickets by eighty percent and need zero manual Okta group edits for standard hires within ninety days.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given ninety days of operation, then onboarding tickets are down 80% and no standard hire needed a manual Okta group edit."
+      ],
+      "source": {
+        "quote": "Cut onboarding tickets by eighty percent.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:07:12",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle a store opening of thirty-five hires, with two openings in September.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given thirty-five hires entered for one store opening, then all are provisioned within the hire SLA."
+      ],
+      "source": {
+        "quote": "Two openings in September, thirty-five hires each.",
+        "speaker": "Aisha Ferris",
+        "timestamp": "00:07:41",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-3",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a hire event occurs, the system shall place the user in their Okta groups in under five minutes at p95.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given hire events, then 95% have groups assigned in under five minutes."
+      ],
+      "source": {
+        "quote": "p95 for hire event to Okta group under five minutes",
+        "speaker": "Elena Novak",
+        "timestamp": "00:07:57",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a BambooHR webhook is missed or fails, the system shall retry and shall run a reconciliation job to catch what was missed.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a dropped webhook, then the change is applied by a retry or by the next reconciliation run."
+      ],
+      "source": {
+        "quote": "Need retries and a reconciliation job, or we'll be chasing ghosts.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:08:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-4",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an Okta group changes, the system shall update Box permissions within ten minutes.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given an Okta group change at time T, then Box permissions match by T + 10 minutes (p95)."
+      ],
+      "source": {
+        "quote": "We can live with ten minutes there.",
+        "speaker": "Darnell Delacroix",
+        "timestamp": "00:08:28",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When a worker is rehired, the system shall match them on employee ID, not email, so no duplicate Okta account is created.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a seasonal rehire with the same email as before, then the existing Okta account is reused and no duplicate exists."
+      ],
+      "source": {
+        "quote": "We should match on employee ID, not email.",
+        "speaker": "Callum Castillo",
+        "timestamp": "00:09:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall store termination reports in Box as evidence and retain them for thirty days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination, then its report is in Box and is kept for thirty days."
+      ],
+      "source": {
+        "quote": "Thirty-day retention for termination reports?",
+        "speaker": "Rosa Strand",
+        "timestamp": "00:09:29",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "Year-one budget of sixty-five thousand for software and implementation, excluding internal time.",
+      "source": {
+        "quote": "sixty-five thousand is more realistic after finance review",
+        "speaker": "Darnell Delacroix",
+        "timestamp": "00:10:04",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "About seventy people in finance and IT admin carry the high-risk flag.",
+      "risk_if_wrong": "The two-minute path would be sized wrong."
+    },
+    {
+      "id": "A-2",
+      "statement": "Okta service accounts are outside the integration.",
+      "risk_if_wrong": "Service accounts could be changed by lifecycle rules."
+    },
+    {
+      "id": "A-3",
+      "statement": "Box access is granted through Okta SAML groups, so no separate Box rules are needed.",
+      "risk_if_wrong": "Folder access would not follow group changes."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Which BambooHR fields are synced, what is the Okta group naming scheme, and which contractors get Box?",
+      "why_it_matters": "The customer still owes API details, group naming and sample files.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How does the integration authenticate to BambooHR, Okta and Box?",
+      "why_it_matters": "API access details are still to be sent.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "How many retries, how often does reconciliation run, and who is alerted on failure?",
+      "why_it_matters": "Retries and reconciliation were asked for without numbers.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-4",
+      "question": "Is seven years the confirmed audit log retention, and which audit standard applies?",
+      "why_it_matters": "Retention was stated as probable and no standard was named.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the go-live date, given the two store openings in September?",
+      "why_it_matters": "No date was given.",
+      "topic": "timeline"
+    },
+    {
+      "id": "Q-6",
+      "question": "Is there a Box API limit or volume concern for about six hundred forty active folders?",
+      "why_it_matters": "The vendor asked and nobody answered.",
+      "topic": "volume"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "BambooHR source, Okta target, Box downstream."
+    },
+    "data": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Groups by department and location, high-risk flag, employee ID match; fields and naming open."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "1,850 employees, 140 seasonal, 210 contractors, thirty-five hires per opening."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2",
+        "R-SLA-3",
+        "R-SLA-4"
+      ],
+      "note": "Termination two and five minutes, hires five minutes p95, Box ten minutes."
+    },
+    "auth_security": {
+      "status": "partial",
+      "requirement_ids": [],
+      "note": "Box uses Okta SAML; integration authentication not discussed."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Retries and reconciliation asked for; no detail."
+    },
+    "compliance": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2"
+      ],
+      "note": "Audit evidence and retention; seven years is probable."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "Sixty-five thousand for year one after finance review."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "No go-live date."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-OTH-1"
+      ],
+      "note": "Eighty percent fewer onboarding tickets, zero manual group edits, clean audit sample."
+    }
+  },
+  "conflicts": [
+    {
+      "description": "Termination removal time changed: first under five minutes for all, then two minutes for high-risk roles and five for everyone else. The later position is used.",
+      "sources": [
+        {
+          "quote": "We need under five minutes—well, I'll refine that in a sec.",
+          "speaker": "Rosa Strand",
+          "timestamp": "00:02:24",
+          "call_number": 1
+        },
+        {
+          "quote": "For audit I'd actually like two minutes for high-risk roles, five for everyone else.",
+          "speaker": "Rosa Strand",
+          "timestamp": "00:05:31",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Year-one budget changed from seventy-five thousand to sixty-five thousand after finance review. The later figure is used.",
+      "sources": [
+        {
+          "quote": "On budget—we penciled seventy-five thousand for year one.",
+          "speaker": "Darnell Delacroix",
+          "timestamp": "00:03:20",
+          "call_number": 1
+        },
+        {
+          "quote": "I'll pull the budget line—sixty-five thousand is more realistic after finance review.",
+          "speaker": "Darnell Delacroix",
+          "timestamp": "00:10:04",
+          "call_number": 1
+        }
+      ]
+    },
+    {
+      "description": "Retention of termination reports in Box changed from ninety days to thirty days. Thirty is used.",
+      "sources": [
+        {
+          "quote": "Thirty-day retention for termination reports?",
+          "speaker": "Rosa Strand",
+          "timestamp": "00:09:29",
+          "call_number": 1
+        },
+        {
+          "quote": "Earlier I thought ninety, but thirty is enough for the audit window.",
+          "speaker": "Rosa Strand",
+          "timestamp": "00:09:29",
+          "call_number": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Selkirk Bay Trading (fictional electrical supply). Date: 2026-07-17. Call 1.
+# Participants: Callum Larsen (Compliance Officer, Selkirk Bay Trading), Noor Ng (Integration Lead, Selkirk Bay Trading), Priya Osei (Solutions Architect, vendor)
+
+[00:00:07] Priya Osei: Hi both, thanks for making time. I’d like to understand your current Shopify to NetSuite flow, the data you need moved, reporting, access, and then timeline and budget. Can you start with how orders get into NetSuite today?
+[00:00:22] Noor Ng: Today our Shopify store handles B2B electrical supply orders, and we export completed orders to CSV every morning and import them into NetSuite. It works, but it is manual and we want a direct integration for new orders.
+[00:00:37] Priya Osei: Got it. Which records should sync between Shopify and NetSuite, and are there any data elements you want to explicitly leave out?
+[00:00:55] Callum Larsen: Yes, one clear exclusion: we are not migrating historical Shopify orders. Only orders created from go-live forward should flow into NetSuite. We also don’t want draft orders synced.
+[00:01:12] Priya Osei: Understood, no historical orders and no draft orders. For the new orders, what data fields do you need mapped—customer, line items, pricing, shipping, anything else?
+[00:01:29] Noor Ng: We need Shopify customer account ID, billing and shipping address, item SKU and variant, quantity, unit price, discounts, shipping method, and order total. NetSuite already has the item master and customer records, so we mainly need to create sales orders.
+[00:01:47] Priya Osei: That’s helpful. What reporting do you need after the integration is live, and where should those reports live?
+[00:02:04] Callum Larsen: We need a daily sales order summary in NetSuite showing order count and total value by channel, and a weekly report of orders that have not yet been fulfilled. Those should be NetSuite saved searches, not Shopify reports.
+[00:02:22] Priya Osei: Thanks. Now on authentication and access, how do you expect the integration to connect to Shopify and NetSuite?
+[00:02:40] Noor Ng: For Shopify, we will create a custom app with API credentials scoped to orders and customers. For NetSuite, we use token-based authentication with a dedicated integration role. We also need the connection to use our approved IP range.
+[00:02:58] Priya Osei: That works. What timeline are you targeting, and what budget has been approved for this integration?
+[00:03:17] Noor Ng: We want to go live by September 15, 2026, with August reserved for testing. Our approved budget is up to $30,000 for the integration work.
+[00:03:35] Priya Osei: A phased approach could work well: order creation first, then the reporting saved searches. Would you also want fulfillment status updates from NetSuite back to Shopify?
+[00:03:52] Callum Larsen: Fulfillment status updates are out of scope for this phase. We are keeping that manual until the next review. Let’s focus on new order creation and the reports Noor described.
+[00:04:10] Priya Osei: Understood. I’ll document the scope as new Shopify orders only, no historical or draft orders, no fulfillment status updates, with data mapping, NetSuite saved searches, token auth and IP allowlisting, a September 15 go-live, and a $30,000 budget ceiling. I’ll send a requirements summary and a proposed next call for data mapping.
+[00:04:28] Noor Ng: That sounds right. Please send the summary to Callum and me, and we can review the data mapping fields before the next call.

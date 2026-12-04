@@ -1,0 +1,23 @@
+# SYNTHETIC CALL (fictional company and people; not a real customer)
+# Customer: Ashgrove Medical Group (fictional outpatient clinics). Date: 2026-05-03. Call 1.
+# Participants: Pavel Delacroix (Controller, Ashgrove Medical Group), Priya Kaur (Operations Manager, Ashgrove Medical Group), Chloe Mbeki (Finance Lead, Ashgrove Medical Group), Elena Mensah (Supply Chain Manager, Ashgrove Medical Group), Tomasz Haddad (Solutions Engineer, vendor)
+
+[00:00:11] Tomasz Haddad: Hi everyone, thanks for making time. I’m Tomasz from the platform team—can you hear me okay?
+[00:00:19] Pavel Delacroix: Yep, we can hear you. I’m Pavel, controller here. We’ve got Priya, Chloe, and Elena on too.
+[00:00:26] Priya Kaur: Morning. Sorry, I may need to hop off right at the end, but I’m here for the workflow piece.
+[00:00:34] Tomasz Haddad: No problem. Quick agenda: current Epic feeds, what you need in Snowflake, compliance, reporting, and timeline. Where do you want to start?
+[00:00:45] Chloe Mbeki: Maybe timeline, because finance is planning around a September close. We’d like the first finance dashboard live before the fifteenth of September if possible.
+[00:00:53] Tomasz Haddad: That’s helpful. Is the fifteenth a hard deadline or a target?
+[00:01:04] Pavel Delacroix: Target, but pretty firm. We want a pilot by the first week of August and full rollout by early October. Compliance review will probably take a couple of weeks.
+[00:01:15] Tomasz Haddad: Okay. On data—what Epic feeds are you sending today? HL7, FHIR, both?
+[00:01:29] Priya Kaur: Both, unfortunately. We get ADT and scheduling through HL7, and some newer FHIR resources from registration. The volume is a few thousand messages a day, maybe two thousand five hundred on a busy day, but it can spike when the new clinics open.
+[00:01:42] Tomasz Haddad: Got it. And you want that landing in Snowflake pretty fast? Near real-time or hourly batches?
+[00:01:54] Priya Kaur: Pretty fast for ADT—within fifteen minutes would be ideal. Finance extracts can be nightly. Oh, sorry, Elena, you wanted to add the supply side.
+[00:02:08] Elena Mensah: Yes—thanks. Supply chain needs encounter-level supply usage and par-level inventory, but today it’s mostly manual. If we can get that into Snowflake, we could refresh the clinic dashboards hourly.
+[00:02:24] Tomasz Haddad: That makes sense. For compliance, I’m assuming PHI, so we’ll need HIPAA safeguards, audit logging, encryption in transit and at rest, and a BAA. Anything else your security team will ask about?
+[00:02:38] Pavel Delacroix: Yes—role-based access, retention rules, and a clear audit trail for anyone querying PHI. Also, we don’t want Epic users writing back from Snowflake. This is read-only reporting.
+[00:02:52] Chloe Mbeki: And on reporting, finance wants daily revenue and outstanding claims by clinic, plus a monthly reconciliation view. We have four analysts who’d mostly use pre-built dashboards, not raw SQL.
+[00:03:03] Tomasz Haddad: Good. So users are mostly dashboard consumers, with a smaller analyst group? And Operations and Supply Chain have their own views?
+[00:03:19] Priya Kaur: Right. Operations needs scheduling, no-show, and patient-flow dashboards; Supply Chain needs inventory turns and usage variance. Chloe and Pavel review finance. We don’t need everyone in Snowflake directly—maybe a viewer role per team.
+[00:03:35] Tomasz Haddad: That’s clear. I’ll draft an integration outline with the Epic feed inventory, a read-only Snowflake landing pattern, compliance checklist, and phased timeline. Can you send me sample FHIR resources and your current message counts by Thursday?
+[00:03:47] Pavel Delacroix: Yes, we can do that. Chloe will pull the finance fields, Priya will get the feed counts, Elena will send the supply metrics. Thanks, everyone.

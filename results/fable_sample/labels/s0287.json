@@ -1,0 +1,581 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Tidemark Wholesale",
+    "date": "2026-07-12",
+    "participants": [
+      {
+        "name": "Zara Castillo",
+        "role": "Clinical Systems Analyst",
+        "side": "customer"
+      },
+      {
+        "name": "Pavel Haddad",
+        "role": "Registrar",
+        "side": "customer"
+      },
+      {
+        "name": "Anika Ferris",
+        "role": "Supply Chain Manager",
+        "side": "customer"
+      },
+      {
+        "name": "Nadia Moreau",
+        "role": "Account Executive",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Tidemark Wholesale moves data from Dynamics 365 to Salesforce with a nightly CSV export, manual uploads and manual account creation, which causes duplicate accounts and status mismatches. They want inventory, account and order status synced to Salesforce within fifteen minutes, with an error queue, alerts and safe retries. No timeline or budget was given.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall integrate Dynamics 365 as the source with Salesforce as the target.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Orders, inventory and accounts from Dynamics 365 are synced to Salesforce without a CSV upload."
+      ],
+      "source": {
+        "quote": "Source is Dynamics three sixty-five.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:01:15",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 2,500 active accounts plus new accounts every week.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "2,500 active accounts are synced."
+      ],
+      "source": {
+        "quote": "Sales ops does about two thousand five hundred active accounts, plus new ones every week.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:02:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When stock moves in Dynamics 365, the system shall show the inventory change in Salesforce within fifteen minutes.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A stock movement is visible in Salesforce within 15 minutes."
+      ],
+      "source": {
+        "quote": "inventory visibility in Salesforce within fifteen minutes of a stock movement",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:02:49",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-1",
+      "type": "non_functional",
+      "topic": "other",
+      "statement": "The system shall achieve ninety-nine percent sync success without manual supervision.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "99 percent of sync operations succeed without manual intervention."
+      ],
+      "source": {
+        "quote": "maybe ninety-nine percent sync success without someone babysitting it",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:03:05",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle around 400 orders a day, with more on Mondays.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A day with 400 orders is processed."
+      ],
+      "source": {
+        "quote": "We do around four hundred orders a day, sometimes more on Mondays.",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:03:21",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When a sales rep creates a quote in Salesforce, the system shall submit it to Dynamics 365 for order entry.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A quote submitted in Salesforce creates an order in Dynamics 365 without copy-paste."
+      ],
+      "source": {
+        "quote": "it submits to Dynamics three sixty-five for order entry",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:03:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall send order status from Dynamics 365 back to Salesforce so reps see states such as shipped and backordered.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An order's shipped or backordered status is visible in Salesforce."
+      ],
+      "source": {
+        "quote": "We need status back in Salesforce so the rep sees shipped, backordered, whatever.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:04:10",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a record fails, the system shall place it in an error queue with the reason and a retry button.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A failed record is in the error queue with a reason such as missing SKU or bad customer ID.",
+        "The record can be retried from the queue."
+      ],
+      "source": {
+        "quote": "It should go to an error queue.",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:04:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall make the error queue available to supply chain ops in the morning and sales ops in the afternoon.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Both supply chain ops and sales ops can work the error queue."
+      ],
+      "source": {
+        "quote": "Supply chain ops in the morning, and sales ops in the afternoon.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:05:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-3",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 250 exceptions a week in the error queue.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "The queue handles 250 exceptions a week."
+      ],
+      "source": {
+        "quote": "We have about two hundred fifty exceptions a week now",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:05:27",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-2",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a sync fails, the system shall notify someone; no failure shall be silent.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Every failure produces an alert."
+      ],
+      "source": {
+        "quote": "If it fails, someone needs to know.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:05:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-3",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall send alerts by email to a distribution list and show them on a dashboard, on a fifteen-minute cadence.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Alerts reach the email distribution list and appear on the dashboard.",
+        "Alerts are issued every 15 minutes."
+      ],
+      "source": {
+        "quote": "Email to a distribution list, and a dashboard we can check.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:06:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-4",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "The system shall make retry idempotent so repeated retries create no duplicates.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Retrying the same record twice creates no duplicate in the target."
+      ],
+      "source": {
+        "quote": "And retry should be idempotent.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:06:46",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync historical order lines.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No historical order lines are loaded into Salesforce."
+      ],
+      "source": {
+        "quote": "We are not going to sync historical order lines.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:07:16",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync current availability, and possibly allocated quantity, with no inventory history backfill.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Current availability is in Salesforce.",
+        "No inventory history is loaded."
+      ],
+      "source": {
+        "quote": "Just current availability and maybe allocated quantity.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:07:45",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-4",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync account name, billing address, ship-to locations, tax ID and class of trade.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed account field is present in Salesforce."
+      ],
+      "source": {
+        "quote": "Account name, billing address, ship-to locations, tax ID, class of trade.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:08:13",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-5",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall use the Dynamics 365 customer ID as the key for matching accounts in Salesforce.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each Salesforce account is matched on the Dynamics customer ID and no duplicate account is created."
+      ],
+      "source": {
+        "quote": "And customer ID from Dynamics needs to be the key.",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:08:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-6",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall sync order number, status, order date, requested ship date, line items, quantities and warehouse.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Each listed order field is present in Salesforce."
+      ],
+      "source": {
+        "quote": "Order number, status, order date, requested ship date, line items, quantities, warehouse.",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:09:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-7",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall not sync pricing to Salesforce.",
+      "priority": "wont",
+      "acceptance_criteria": [
+        "No pricing fields are written to Salesforce."
+      ],
+      "source": {
+        "quote": "actually, no, let’s not do pricing",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:09:02",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When an order is canceled in Dynamics 365, the system shall show it as canceled in Salesforce within fifteen minutes, ninety-nine percent of the time.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "99 percent of cancellations show as canceled in Salesforce within 15 minutes."
+      ],
+      "source": {
+        "quote": "Fifteen minutes is our target.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:09:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-5",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When the API is down, the system shall queue the updates and raise an alert.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "During an API outage updates are queued and an alert is raised.",
+        "Queued updates are delivered when the API returns."
+      ],
+      "source": {
+        "quote": "If the API is down, queue it and alert.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:09:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-2",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall pass a sandbox test with about 100 orders and 50 accounts before go-live, and have a rollback plan.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "A sandbox test with 100 orders and 50 accounts passes before go-live.",
+        "A rollback plan is documented."
+      ],
+      "source": {
+        "quote": "We need a sandbox test with about one hundred orders and fifty accounts before go-live.",
+        "speaker": "Zara Castillo",
+        "timestamp": "00:10:18",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-OTH-3",
+      "type": "functional",
+      "topic": "other",
+      "statement": "The system shall be delivered with documentation of the error queue fields.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Documentation describes every error queue field."
+      ],
+      "source": {
+        "quote": "And please document the error queue fields.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:10:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a daily exception report at seven thirty, before the warehouse starts.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "An exception report is delivered at 7:30 each day."
+      ],
+      "source": {
+        "quote": "Daily at, uh, seven thirty, before the warehouse starts.",
+        "speaker": "Pavel Haddad",
+        "timestamp": "00:10:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "organizational",
+      "statement": "The supply chain team that will run the error queue are not developers.",
+      "source": {
+        "quote": "My team will run it, but we’re not developers.",
+        "speaker": "Anika Ferris",
+        "timestamp": "00:10:34",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The fifteen-minute targets apply to order status updates in general, not only cancellations.",
+      "risk_if_wrong": "Other status changes could lag."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Should parent-child account relationships be synced?",
+      "why_it_matters": "Zara said 'maybe'.",
+      "topic": "data"
+    },
+    {
+      "id": "Q-2",
+      "question": "How must the integration authenticate to Dynamics 365 and Salesforce?",
+      "why_it_matters": "Security was not discussed.",
+      "topic": "auth_security"
+    },
+    {
+      "id": "Q-3",
+      "question": "Are there regulatory or audit requirements for medical supply data such as tax ID?",
+      "why_it_matters": "Not discussed.",
+      "topic": "compliance"
+    },
+    {
+      "id": "Q-4",
+      "question": "What budget is available?",
+      "why_it_matters": "Not discussed.",
+      "topic": "budget"
+    },
+    {
+      "id": "Q-5",
+      "question": "What is the target go-live date?",
+      "why_it_matters": "Not discussed.",
+      "topic": "timeline"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1"
+      ],
+      "note": "Dynamics 365 to Salesforce; quotes back to Dynamics."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3",
+        "R-DAT-4",
+        "R-DAT-5",
+        "R-DAT-6",
+        "R-DAT-7"
+      ],
+      "note": "Account and order fields, key, exclusions."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2",
+        "R-VOL-3"
+      ],
+      "note": "2,500 accounts, 400 orders a day, 250 exceptions a week."
+    },
+    "latency_sla": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen minutes for inventory and cancellations."
+    },
+    "auth_security": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "error_handling": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-ERR-1",
+        "R-ERR-2",
+        "R-ERR-3",
+        "R-ERR-4",
+        "R-ERR-5"
+      ],
+      "note": "Error queue, alerts, idempotent retry, outage queueing."
+    },
+    "compliance": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "budget": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "timeline": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not discussed."
+    },
+    "success_criteria": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-OTH-1",
+        "R-SLA-2"
+      ],
+      "note": "Fifteen-minute visibility, ninety-nine percent sync success, sandbox test."
+    }
+  },
+  "conflicts": []
+}

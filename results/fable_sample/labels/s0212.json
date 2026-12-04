@@ -1,0 +1,591 @@
+{
+  "schema_version": "2",
+  "call": {
+    "customer": "Vantrell Home Goods",
+    "date": "2026-02-18",
+    "participants": [
+      {
+        "name": "Aisha Kaur",
+        "role": "CIO",
+        "side": "customer"
+      },
+      {
+        "name": "Darnell Calloway",
+        "role": "Solutions Engineer",
+        "side": "vendor"
+      }
+    ],
+    "call_number": 1,
+    "calls_merged": [
+      1
+    ]
+  },
+  "summary": "Vantrell Home Goods moves employee changes from Workday HCM to ADP Workforce Now through twice-weekly manual exports that produce 20 to 30 errors a cycle. They want an automated, auditable integration that keeps EU and UK payroll data in region and gives payroll a reconciliation before each cycle. US go-live is wanted by July 1, 2026 and EU/UK by September 1, 2026, with budget review on March 6.",
+  "requirements": [
+    {
+      "id": "R-SYS-1",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall move employee changes from Workday HCM to ADP Workforce Now without manual export, Excel cleanup or upload.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee change in Workday HCM, then it reaches ADP Workforce Now with no manual file handling."
+      ],
+      "source": {
+        "quote": "Right now HR ops exports from Workday HCM every Tuesday and Thursday, cleans it up in Excel, and uploads into ADP Workforce Now.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:00:58",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-1",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When HR ops records a new hire, termination, pay rate change, deduction change or cost center move in Workday, the system shall send it to ADP.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given each of the five change types, then the change appears in ADP Workforce Now."
+      ],
+      "source": {
+        "quote": "HR ops initiates new hires, terminations, pay rate changes, deduction changes, and cost center moves.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-2",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall let payroll review and approve changes before each payroll cycle.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given pending changes for a cycle, then a payroll admin can review and approve them before the cycle runs."
+      ],
+      "source": {
+        "quote": "Payroll reviews and approves before each cycle.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-3",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "The system shall give finance users reporting and audit access only.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a finance user, then they can view reports and audit records and cannot change data."
+      ],
+      "source": {
+        "quote": "Finance only needs reporting and audit access.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:01:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-1",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall support about 2,400 employees across the US, Canada, UK, Germany and France.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 2,400 employee records in five countries, then all are kept in sync."
+      ],
+      "source": {
+        "quote": "We have about 2,400 employees—roughly 1,850 hourly and 550 salaried—across the US, Canada, UK, Germany, and France.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:01:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-VOL-2",
+      "type": "non_functional",
+      "topic": "volume",
+      "statement": "The system shall handle about 110 new hires and 70 terminations a month and about 2,600 pay or position changes a year.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given 110 hires and 70 terminations in a month, then all are processed without manual correction."
+      ],
+      "source": {
+        "quote": "about 110 new hires and 70 terminations a month, and maybe 2,600 pay or position changes a year",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:01:59",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-1",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map legal name, preferred name, national ID or SSN, date of birth, bank account, tax forms, salary and bonus, department, location, cost center, worker type and termination reason.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee record, then each of the twelve listed fields arrives in ADP with the Workday value."
+      ],
+      "source": {
+        "quote": "Legal name, preferred name, national ID or SSN, date of birth, bank account, tax forms, salary and bonus, department, location, cost center, worker type, and termination reason.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-2",
+      "type": "functional",
+      "topic": "data",
+      "statement": "The system shall map the custom shift differential fields.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee with a shift differential, then the custom fields arrive in ADP."
+      ],
+      "source": {
+        "quote": "We also have a couple of custom fields for apparel-specific shift differentials.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:02:35",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-1",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall persist and process EU payroll data only in the EU region, with US access only under a documented break-glass exception.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an EU employee record, then it is never stored or processed on US infrastructure.",
+        "Given the deployment, then proof of EU-only processing can be shown to the security team."
+      ],
+      "source": {
+        "quote": "The integration cannot persist or process EU payroll data in the US, even for support, unless it’s a documented break-glass exception.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-2",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep UK employee data in an approved UK or EU region.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a UK employee record, then it is stored and processed in an approved UK or EU region."
+      ],
+      "source": {
+        "quote": "We also need UK data kept in an approved UK or EU region.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:03:14",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-3",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall keep an immutable audit trail of pay rate and cost center changes for seven years, showing who changed what and when.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a pay rate or cost center change, then an unalterable entry with actor, change and time is retrievable for seven years."
+      ],
+      "source": {
+        "quote": "For SOX, we need an immutable audit trail for pay rate and cost center changes for seven years, including who changed what and when.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:03:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-1",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt bank and tax ID fields at field level, enforce role-based access and support quarterly access reviews.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a bank account or tax ID field, then it is encrypted at field level.",
+        "Given a quarter end, then an access list can be produced for review."
+      ],
+      "source": {
+        "quote": "We need field-level encryption for bank and tax IDs, role-based access, and quarterly access reviews.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:03:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-CMP-4",
+      "type": "non_functional",
+      "topic": "compliance",
+      "statement": "The system shall delete or mask failed payloads containing PII within 30 days.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a failed payload with PII older than 30 days, then it is deleted or masked."
+      ],
+      "source": {
+        "quote": "GDPR also means we can’t retain failed payloads with PII longer than 30 days unless they’re masked.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:03:55",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-1",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall produce a pre-payroll reconciliation report comparing Workday changes to ADP before each cycle and raise a variance alert when net pay changes by more than $500 per employee.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given an employee whose net pay changes by $501, then a variance alert is raised.",
+        "Given a payroll cycle, then the reconciliation is available before it runs."
+      ],
+      "source": {
+        "quote": "with a variance alert if net pay changes by more than $500 per employee",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:04:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-RPT-2",
+      "type": "functional",
+      "topic": "reporting",
+      "statement": "The system shall provide an error dashboard by location and error type, an audit report for pay changes and a monthly headcount-by-cost-center report.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a month, then the three reports are available with the stated breakdowns."
+      ],
+      "source": {
+        "quote": "We also need an error dashboard by location and error type, an audit report for pay changes, and a monthly headcount-by-cost-center report for finance.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:04:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-1",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "The system shall make the reconciliation report available the same day.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given changes made on a day, then the reconciliation covering them is available that day."
+      ],
+      "source": {
+        "quote": "Ideally the reconciliation is available same day.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:04:34",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SYS-2",
+      "type": "functional",
+      "topic": "systems",
+      "statement": "The system shall not integrate any system other than Workday HCM and ADP Workforce Now; SSO identity is out of scope.",
+      "priority": "wont",
+      "acceptance_criteria": [],
+      "source": {
+        "quote": "We have identity via SSO, but that’s not part of this integration.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:05:52",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-DAT-3",
+      "type": "functional",
+      "topic": "data",
+      "statement": "When an employee is rehired within 12 months, the system shall match them to the prior employee ID instead of creating a duplicate.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a rehire 11 months after leaving, then the prior employee ID is reused and no duplicate record exists in ADP."
+      ],
+      "source": {
+        "quote": "If someone comes back within 12 months, we need to match them to the prior employee ID instead of creating a duplicate.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:06:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-USR-4",
+      "type": "functional",
+      "topic": "users_workflow",
+      "statement": "When an employee goes on leave of absence, the system shall suspend deductions and keep the record active.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a leave of absence, then deductions stop and the ADP record stays active."
+      ],
+      "source": {
+        "quote": "Leave of absence should suspend deductions but keep the record active.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:06:20",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-ERR-1",
+      "type": "functional",
+      "topic": "error_handling",
+      "statement": "When a change fails or is an exception, the system shall place it in an error queue with retry and a manual review path.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given a failed change, then it appears in the error queue and can be retried or reviewed by a person."
+      ],
+      "source": {
+        "quote": "we’d put in an error queue with a retry and manual review path",
+        "speaker": "Darnell Calloway",
+        "timestamp": "00:06:31",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SLA-2",
+      "type": "non_functional",
+      "topic": "latency_sla",
+      "statement": "When a termination is recorded in Workday, the system shall deliver it to ADP the same day without waiting for a batch.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given a termination entered on a day, then ADP shows it that day."
+      ],
+      "source": {
+        "quote": "And terminations need to flow same day so ADP stops pay and benefits correctly.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:06:48",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-2",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall encrypt data at rest and in transit and export audit logs to the customer's SIEM.",
+      "priority": "must",
+      "acceptance_criteria": [
+        "Given the audit log, then it can be exported to the SIEM.",
+        "Given stored and moving data, then both are encrypted."
+      ],
+      "source": {
+        "quote": "audit logs exportable to our SIEM, encryption at rest and in transit",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:07:26",
+        "call_number": 1
+      },
+      "status": "agreed"
+    },
+    {
+      "id": "R-SEC-3",
+      "type": "non_functional",
+      "topic": "auth_security",
+      "statement": "The system shall keep PII out of logs.",
+      "priority": "should",
+      "acceptance_criteria": [
+        "Given the integration logs, then they contain no PII."
+      ],
+      "source": {
+        "quote": "avoid PII in logs, and provide exportable audit records",
+        "speaker": "Darnell Calloway",
+        "timestamp": "00:07:43",
+        "call_number": 1
+      },
+      "status": "tentative"
+    }
+  ],
+  "constraints": [
+    {
+      "id": "C-1",
+      "category": "budget",
+      "statement": "$45,000 for platform and implementation this fiscal year.",
+      "source": {
+        "quote": "We’ve set aside $45,000 for an integration platform and implementation this fiscal year.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-2",
+      "category": "budget",
+      "statement": "Budget can stretch to $65,000 if compliance requirements are handled cleanly.",
+      "source": {
+        "quote": "If the compliance requirements are handled cleanly, I can stretch that to $65,000.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-3",
+      "category": "timeline",
+      "statement": "US go-live by July 1, 2026; EU/UK by September 1, 2026.",
+      "source": {
+        "quote": "We want US go-live by July 1, 2026, and EU/UK by September 1, 2026.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:05:15",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-4",
+      "category": "timeline",
+      "statement": "One-page compliance summary due February 25; budget review March 6.",
+      "source": {
+        "quote": "I need a one-page compliance summary for legal and my CISO by February 25, because budget review is March 6.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:08:02",
+        "call_number": 1
+      }
+    },
+    {
+      "id": "C-5",
+      "category": "technology",
+      "statement": "A US-hosted middleware that only masks data is not acceptable; the runtime for EU data must be in the EU.",
+      "source": {
+        "quote": "I can’t accept a US-hosted middleware that just masks data.",
+        "speaker": "Aisha Kaur",
+        "timestamp": "00:07:26",
+        "call_number": 1
+      }
+    }
+  ],
+  "assumptions": [
+    {
+      "id": "A-1",
+      "statement": "The ADP tenant in Frankfurt and the Workday EU tenant in Amsterdam are the endpoints for EU data.",
+      "risk_if_wrong": "Regional routing would be designed wrong."
+    },
+    {
+      "id": "A-2",
+      "statement": "About 180 EU and 45 UK employees fall under the residency rules.",
+      "risk_if_wrong": "Regional sizing would be off."
+    }
+  ],
+  "open_questions": [
+    {
+      "id": "Q-1",
+      "question": "Apart from same-day terminations, how fast must other changes reach ADP: per event, daily, or before each cycle?",
+      "why_it_matters": "Only terminations and the reconciliation were given a time.",
+      "topic": "latency_sla"
+    },
+    {
+      "id": "Q-2",
+      "question": "How many retries, who reviews the error queue, and who is alerted?",
+      "why_it_matters": "The vendor's error queue was accepted without detail.",
+      "topic": "error_handling"
+    },
+    {
+      "id": "Q-3",
+      "question": "What result defines success, for example how far the 20 to 30 errors a cycle must fall?",
+      "why_it_matters": "No target was stated.",
+      "topic": "success_criteria"
+    },
+    {
+      "id": "Q-4",
+      "question": "What are the custom shift differential fields and their ADP targets?",
+      "why_it_matters": "They were mentioned but not named.",
+      "topic": "data"
+    }
+  ],
+  "topic_coverage": {
+    "systems": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SYS-1",
+        "R-SYS-2"
+      ],
+      "note": "Workday HCM to ADP Workforce Now only."
+    },
+    "data": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-DAT-1",
+        "R-DAT-2",
+        "R-DAT-3"
+      ],
+      "note": "Field list, custom fields and rehire matching given."
+    },
+    "volume": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-VOL-1",
+        "R-VOL-2"
+      ],
+      "note": "2,400 employees, 110 hires and 70 terminations a month, 2,600 changes a year."
+    },
+    "latency_sla": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-SLA-1",
+        "R-SLA-2"
+      ],
+      "note": "Same-day terminations and reconciliation; other changes not timed."
+    },
+    "auth_security": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-SEC-1",
+        "R-SEC-2",
+        "R-SEC-3"
+      ],
+      "note": "Field-level encryption, role-based access, quarterly reviews, SIEM export."
+    },
+    "error_handling": {
+      "status": "partial",
+      "requirement_ids": [
+        "R-ERR-1"
+      ],
+      "note": "Error queue with retry and manual review; no detail."
+    },
+    "compliance": {
+      "status": "covered",
+      "requirement_ids": [
+        "R-CMP-1",
+        "R-CMP-2",
+        "R-CMP-3",
+        "R-CMP-4"
+      ],
+      "note": "GDPR residency, SOX audit trail for seven years, 30-day limit on failed payloads."
+    },
+    "budget": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "$45,000, stretching to $65,000."
+    },
+    "timeline": {
+      "status": "covered",
+      "requirement_ids": [],
+      "note": "US July 1, 2026; EU/UK September 1, 2026."
+    },
+    "success_criteria": {
+      "status": "missing",
+      "requirement_ids": [],
+      "note": "Not stated."
+    }
+  },
+  "conflicts": []
+}
