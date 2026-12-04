@@ -9,10 +9,14 @@
 2. **Budget cap $60 total.** Before every paid call/batch: `python scripts/budget.py check <est_usd>`; it exits non-zero if the cap
    would be crossed -> stop and message John. Log actual cost after each step.
 3. **Test set is locked** after chunk 5. Training code must never read `data/test*`.
-4. **Secrets** live only in `.env` (gitignored). Never print, log, commit or echo keys.
+4. **Secrets** live only in the VM vault: `secret set NAME -` (stdin), `secret get NAME`, `secret ls`.
+   Never print, log, commit or echo values. No `.env` with real values.
 5. **Nothing public** (repo, HF model, write-up) without John's explicit yes. HF repos private.
 6. **Tear down** anything that bills by the hour (Bedrock imported model, GPU job) right after it is used.
-7. **No browser automation.** CLIs and APIs only (aws, hf, python, curl).
+7. **Accounts and keys:** follow ~/.claude/CLAUDE.md. Create the keys you need yourself (agent-chrome via the
+   agent-browser MCP, or a CLI's own browser sign-in), scope each one narrowly, and store it straight in the vault.
+   Prefer CLIs/APIs for the build itself; use the browser for account tasks. At a password/2FA/CAPTCHA page:
+   `notify "sign-in needed: <site>" "spec-distill"`, leave it open, wait.
 8. Fictional data only. No real people, companies, or client material. The files in `reference/` are fictional demo calls: test-only.
 
 ## How to work
