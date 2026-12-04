@@ -50,3 +50,4 @@ Research done read-only by a Claude Code subagent. Model names and prices in PLA
 - Labels: DeepSeek only for train/dev. Kimi dropped (terms §3.2(5) risk + cost). Fable 5.2 via Claude Code subagents labels ~100 calls for an agreement report only.
 - Student: Qwen3 8B (`Qwen/Qwen3-8B`, `Qwen3ForCausalLM`, CMI-supported); stretch Qwen3 4B.
 - Claude benchmark: Anthropic API.
+- AWS dropped (John, 2026-12-04): account on free plan / registration incomplete, so no IAM, Ergo or Bedrock CMI. Student is served with vLLM inside an HF Job; latency there is GPU-local (no network hop) — noted as a caveat next to the API latencies. Qwen3 8B stays (no CMI constraint now, but switching back would cost nothing; keep it for stability).
