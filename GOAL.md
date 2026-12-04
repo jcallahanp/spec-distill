@@ -1,0 +1,19 @@
+# GOAL — spec-distill
+
+Show, with honest numbers, when a small fine-tuned open model is good enough to turn a discovery-call
+transcript into a call-to-spec requirements JSON — versus frontier models — and what each costs.
+
+## Finished deliverable
+1. Private repo `jcallahanp/spec-distill`; `make eval MODEL=<name>` reproduces every number.
+2. A LoRA fine-tuned small model (main: Qwen 3.5 9B, stretch: Qwen 3.5 4B; fallback Llama 3.1 8B)
+   on Hugging Face (PRIVATE) and imported into Amazon Bedrock (Custom Model Import) for the test window.
+3. Results table on the locked 50-call test set:
+   Claude Fable 5.2, Claude Sonnet 5.5, Claude Haiku 5.5, Amazon Ergo, base small model (zero-shot), fine-tuned small model.
+   Columns: schema-valid %, requirement F1, constraint F1, hallucinated items / call, p50/p95 latency, $ per 1,000 calls.
+4. One error-analysis loop: find the student's weak categories, add teacher data for them, retrain once, show before/after.
+5. Write-up: model card, case study (`docs/CASE-STUDY.md`), chart, architecture diagram, 90-second demo script.
+
+## Done means
+- Every number traces to a file in `results/` produced by `make eval`.
+- Teardown done: no Bedrock imported model, no GPU job, nothing billing. Cost report in `results/cost.md`.
+- John has approved anything before it becomes public (nothing is public by default).
