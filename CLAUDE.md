@@ -2,7 +2,9 @@
 
 ## Hard rules (never break)
 1. **No Claude-written content in training data.** Anthropic's terms bar using Claude output to train other models.
-   Train/dev transcripts come from DeepSeek; train/dev labels from Kimi (DeepSeek as second labeler).
+   Train/dev transcripts AND labels come from DeepSeek only (John, 2026-12-04: Kimi dropped over its terms §3.2(5)).
+   Claude Fable 5.2 (Claude Code subagents, Max plan) labels a ~100-call sample ONLY to measure agreement/quality, reported
+   in results; Fable output never enters train/dev and is never used to select, filter or fix training examples.
    Every record carries `provenance: {author_model, prompt_id}`. `scripts/provenance_check.py` must pass before any training run.
    Claude MAY: write code, design the taxonomy, write teacher prompts, write TEST-ONLY adversarial calls, resolve TEST-label disputes,
    grade outputs, analyse errors, write docs. Disclose this in the case study.

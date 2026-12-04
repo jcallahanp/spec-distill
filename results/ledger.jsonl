@@ -1,0 +1,3 @@
+{"ts": "2026-12-04T17:33:01Z", "usd": 4e-06, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-haiku-5-5", "tokens_in": 18, "tokens_out": 4}
+{"ts": "2026-12-04T17:33:02Z", "usd": 7.6e-05, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-sonnet-5-5", "tokens_in": 18, "tokens_out": 4}
+{"ts": "2026-12-04T17:33:05Z", "usd": 0.000304, "provider": "anthropic", "step": "chunk1-smoke", "note": "claude-fable-5-2", "tokens_in": 18, "tokens_out": 4}

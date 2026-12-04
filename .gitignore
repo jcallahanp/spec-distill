@@ -5,3 +5,4 @@ __pycache__/
 *.bin
 checkpoints/
 data/raw_cache/
+.playwright-mcp/

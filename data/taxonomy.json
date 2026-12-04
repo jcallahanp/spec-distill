@@ -1,0 +1,427 @@
+{
+ "version": 1,
+ "note": "Designed by Claude (allowed: taxonomy design). Scenario specs are sampled from this by scripts/scenarios.py with a fixed seed; transcripts are then written by DeepSeek. All companies and people are fictional.",
+ "industries": [
+  {
+   "id": "retail",
+   "label": "omnichannel retail",
+   "examples": [
+    "home goods",
+    "outdoor gear",
+    "apparel"
+   ]
+  },
+  {
+   "id": "manufacturing",
+   "label": "discrete manufacturing",
+   "examples": [
+    "industrial pumps",
+    "packaging machinery",
+    "auto parts"
+   ]
+  },
+  {
+   "id": "distribution",
+   "label": "wholesale distribution",
+   "examples": [
+    "food service supply",
+    "electrical supply",
+    "medical supply"
+   ]
+  },
+  {
+   "id": "healthcare",
+   "label": "healthcare provider network",
+   "examples": [
+    "outpatient clinics",
+    "dental group",
+    "home health agency"
+   ]
+  },
+  {
+   "id": "financial",
+   "label": "financial services",
+   "examples": [
+    "credit union",
+    "equipment leasing",
+    "insurance brokerage"
+   ]
+  },
+  {
+   "id": "higher_ed",
+   "label": "higher education",
+   "examples": [
+    "community college",
+    "private university",
+    "online academy"
+   ]
+  },
+  {
+   "id": "logistics",
+   "label": "third-party logistics",
+   "examples": [
+    "cold-chain carrier",
+    "freight brokerage",
+    "fulfilment centre"
+   ]
+  },
+  {
+   "id": "saas",
+   "label": "B2B software company",
+   "examples": [
+    "HR tech vendor",
+    "field service app",
+    "martech startup"
+   ]
+  },
+  {
+   "id": "public_sector",
+   "label": "local government",
+   "examples": [
+    "county utilities",
+    "city permits office",
+    "transit authority"
+   ]
+  },
+  {
+   "id": "hospitality",
+   "label": "hospitality",
+   "examples": [
+    "regional hotel group",
+    "restaurant chain",
+    "event venues"
+   ]
+  },
+  {
+   "id": "energy",
+   "label": "energy and utilities",
+   "examples": [
+    "solar installer",
+    "water utility",
+    "fuel distributor"
+   ]
+  },
+  {
+   "id": "nonprofit",
+   "label": "nonprofit",
+   "examples": [
+    "food bank network",
+    "membership association",
+    "foundation"
+   ]
+  }
+ ],
+ "system_pairs": [
+  {
+   "id": "shopify_netsuite",
+   "source": "Shopify",
+   "target": "NetSuite",
+   "domain": "ERP/e-com",
+   "fits": [
+    "retail",
+    "distribution",
+    "nonprofit",
+    "hospitality"
+   ]
+  },
+  {
+   "id": "salesforce_netsuite",
+   "source": "Salesforce",
+   "target": "NetSuite",
+   "domain": "CRM/ERP",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "workday_adp",
+   "source": "Workday",
+   "target": "ADP",
+   "domain": "HR/payroll",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "bamboohr_okta",
+   "source": "BambooHR",
+   "target": "Okta",
+   "domain": "HR/identity",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "edi_sap",
+   "source": "EDI 850/856 trading partners",
+   "target": "SAP S/4HANA",
+   "domain": "EDI/ERP",
+   "fits": [
+    "manufacturing",
+    "distribution",
+    "retail",
+    "logistics"
+   ]
+  },
+  {
+   "id": "dynamics_salesforce",
+   "source": "Microsoft Dynamics 365",
+   "target": "Salesforce",
+   "domain": "ERP/CRM",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "hubspot_quickbooks",
+   "source": "HubSpot",
+   "target": "QuickBooks Online",
+   "domain": "CRM/accounting",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "epic_datalake",
+   "source": "Epic (HL7/FHIR feeds)",
+   "target": "Snowflake",
+   "domain": "EHR/analytics",
+   "fits": [
+    "healthcare"
+   ]
+  },
+  {
+   "id": "magento_sap_b1",
+   "source": "Adobe Commerce",
+   "target": "SAP Business One",
+   "domain": "e-com/ERP",
+   "fits": [
+    "retail",
+    "distribution",
+    "manufacturing"
+   ]
+  },
+  {
+   "id": "servicenow_jira",
+   "source": "ServiceNow",
+   "target": "Jira",
+   "domain": "ITSM/dev",
+   "fits": [
+    "any"
+   ]
+  },
+  {
+   "id": "sftp_oracle",
+   "source": "partner SFTP CSV drops",
+   "target": "Oracle EBS",
+   "domain": "file/ERP",
+   "fits": [
+    "manufacturing",
+    "distribution",
+    "logistics",
+    "financial",
+    "energy",
+    "public_sector"
+   ]
+  },
+  {
+   "id": "banner_canvas",
+   "source": "Ellucian Banner",
+   "target": "Canvas LMS",
+   "domain": "SIS/LMS",
+   "fits": [
+    "higher_ed"
+   ]
+  },
+  {
+   "id": "coupa_sap",
+   "source": "Coupa",
+   "target": "SAP S/4HANA",
+   "domain": "procurement/ERP",
+   "fits": [
+    "manufacturing",
+    "energy",
+    "public_sector",
+    "logistics",
+    "distribution"
+   ]
+  },
+  {
+   "id": "stripe_netsuite",
+   "source": "Stripe",
+   "target": "NetSuite",
+   "domain": "payments/ERP",
+   "fits": [
+    "saas",
+    "retail",
+    "nonprofit",
+    "hospitality"
+   ]
+  },
+  {
+   "id": "opera_snowflake",
+   "source": "Oracle OPERA PMS",
+   "target": "Snowflake",
+   "domain": "PMS/analytics",
+   "fits": [
+    "hospitality"
+   ]
+  },
+  {
+   "id": "sap_salesforce",
+   "source": "SAP S/4HANA",
+   "target": "Salesforce",
+   "domain": "ERP/CRM",
+   "fits": [
+    "any"
+   ]
+  }
+ ],
+ "extra_system": {
+  "p": 0.45,
+  "options": [
+   "ShipStation",
+   "Slack",
+   "Microsoft Teams",
+   "Zendesk",
+   "a legacy SQL Server database",
+   "Power BI",
+   "Mailchimp",
+   "Twilio",
+   "Box",
+   "an on-prem FTP server"
+  ]
+ },
+ "call_length": [
+  {
+   "id": "short",
+   "turns": [
+    12,
+    20
+   ],
+   "p": 0.3
+  },
+  {
+   "id": "medium",
+   "turns": [
+    20,
+    34
+   ],
+   "p": 0.45
+  },
+  {
+   "id": "long",
+   "turns": [
+    34,
+    50
+   ],
+   "p": 0.25
+  }
+ ],
+ "messiness": [
+  {
+   "id": "clean",
+   "p": 0.3,
+   "desc": "people speak in full sentences, stay on topic"
+  },
+  {
+   "id": "natural",
+   "p": 0.45,
+   "desc": "some filler words, small talk, an interruption or two"
+  },
+  {
+   "id": "messy",
+   "p": 0.25,
+   "desc": "frequent filler, tangents, half-finished sentences, people talk over each other, one off-topic story"
+  }
+ ],
+ "difficulty_traits": {
+  "note": "each scenario samples 1-4 of these; they create the hard cases for extraction",
+  "options": [
+   {
+    "id": "changed_mind",
+    "desc": "a customer states a number or choice, then corrects it later in the call"
+   },
+   {
+    "id": "conflicting_speakers",
+    "desc": "two customer participants give contradicting values and it is not resolved"
+   },
+   {
+    "id": "vendor_suggestion",
+    "desc": "the vendor suggests a feature; the customer is non-committal (maybe / let's see)"
+   },
+   {
+    "id": "explicit_no",
+    "desc": "the customer explicitly rules something out (won't / not in scope / skip it)"
+   },
+   {
+    "id": "vague_numbers",
+    "desc": "the customer gives fuzzy numbers (a few thousand, pretty fast) for at least one topic"
+   },
+   {
+    "id": "words_for_numbers",
+    "desc": "numbers are spoken as words (two thousand five hundred), not digits"
+   },
+   {
+    "id": "missing_topics",
+    "desc": "two or more of these topics are never discussed: volume, latency, security, error handling, compliance, budget, timeline, success criteria"
+   },
+   {
+    "id": "compliance_heavy",
+    "desc": "a regulation or legal rule (HIPAA, PCI, GDPR, SOX, FERPA, data residency) drives a requirement"
+   },
+   {
+    "id": "phased_scope",
+    "desc": "the customer splits scope into phase one and phase two"
+   },
+   {
+    "id": "small_talk_numbers",
+    "desc": "small talk contains numbers that are NOT requirements (weather, a sports score, a commute)"
+   },
+   {
+    "id": "many_participants",
+    "desc": "four or more customer participants with different roles"
+   },
+   {
+    "id": "nonnative_jargon",
+    "desc": "customer uses internal acronyms and explains some of them"
+   }
+  ]
+ },
+ "topics": [
+  "systems",
+  "data",
+  "volume",
+  "latency_sla",
+  "auth_security",
+  "error_handling",
+  "compliance",
+  "users_workflow",
+  "reporting",
+  "budget",
+  "timeline",
+  "success_criteria"
+ ],
+ "vendor_roles": [
+  "Solutions Engineer",
+  "Sales Engineer",
+  "Solutions Architect",
+  "Account Executive"
+ ],
+ "customer_roles": [
+  "Director of IT",
+  "CIO",
+  "Integration Lead",
+  "Operations Manager",
+  "Finance Lead",
+  "Controller",
+  "Compliance Officer",
+  "Data Engineer",
+  "HR Systems Manager",
+  "E-commerce Manager",
+  "Supply Chain Manager",
+  "Security Architect",
+  "Registrar",
+  "Clinical Systems Analyst"
+ ]
+}

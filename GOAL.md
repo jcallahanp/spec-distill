@@ -5,7 +5,7 @@ transcript into a call-to-spec requirements JSON — versus frontier models — 
 
 ## Finished deliverable
 1. Private repo `jcallahanp/spec-distill`; `make eval MODEL=<name>` reproduces every number.
-2. A LoRA fine-tuned small model (main: Qwen 3.5 9B, stretch: Qwen 3.5 4B; fallback Llama 3.1 8B)
+2. A LoRA fine-tuned small model (main: Qwen3 8B, stretch: Qwen3 4B; John 2026-12-04, because Bedrock CMI does not support Qwen 3.5)
    on Hugging Face (PRIVATE) and imported into Amazon Bedrock (Custom Model Import) for the test window.
 3. Results table on the locked 50-call test set:
    Claude Fable 5.2, Claude Sonnet 5.5, Claude Haiku 5.5, Amazon Ergo, base small model (zero-shot), fine-tuned small model.
