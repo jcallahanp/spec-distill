@@ -15,3 +15,8 @@
 - Labels use the same `reference/prompts/extract.md` + schema every model gets. Pilot (2 calls): both labels 100% check-pass on attempt 2; first-attempt misses were ID formats / cross-refs, fixed by checker-feedback retry (no Claude in the loop).
 - Pilot cost: transcript ≈ $0.005, label ≈ $0.015 → 440 ≈ $9. Spend $0.07. OpenRouter credit $10 (John).
 - Next: chunk 3, generate 440 transcripts.
+
+## 2026-12-04 — Chunk 3: transcripts ✅
+- 440 DeepSeek V4.1 Flash-1017 transcripts in `data/raw/transcripts.jsonl`, provenance on every record, format-validated (speakers, timestamps, turn count) with up to 4 tries.
+- `scripts/data_checks.py` → `results/data-checks.md`: PASS. 0 near-dups (MinHash Jaccard ≥0.5), lines short 16/21/49, medium 24/32/75, long 38/46/66; 12 industries, 16 system pairs; no integration-vendor names; org-name scan shows only invented names.
+- Spend $1.47 total. Next: chunk 4 labels.
