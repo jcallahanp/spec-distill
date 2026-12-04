@@ -76,12 +76,12 @@ def main(d):
         return "—" if x is None else f"{x:.{p}f}"
     L = [f"# Results ({d.name}) — test set n=50 (+10 adversarial)", "",
          "All numbers from `eval/score.py`. Quality vs two references: DeepSeek gold (the student's teacher) / Fable gold.", "",
-         "| model | schema-valid % | checks pass % | req F1 (DS / Fable) | con F1 (DS / Fable) | halluc./call | adv. req F1 | p50 / p95 s | $ / 1k calls |",
+         "| model | schema-valid % | checks pass % (ours / call-to-spec) | req F1 (DS / Fable) | con F1 (DS / Fable) | halluc./call | adv. req F1 | p50 / p95 s | $ / 1k calls |",
          "|---|---|---|---|---|---|---|---|---|"]
     for k, r in sorted(out.items(), key=lambda kv: -kv[1]["vs_fable"]["req_f1"]):
         a, b = r["vs_deepseek"], r["vs_fable"]
         cost = fmt(r["usd_per_1000"], 2) + (f" (list {r['usd_per_1000_list']:.2f})" if r.get("usd_per_1000_list") else "")
-        L.append(f"| {r['model']} ({r['setting']}) | {a['schema_valid_pct']:.0f} | {a['checks_pass_pct']:.0f} | "
+        L.append(f"| {r['model']} ({r['setting']}) | {a['schema_valid_pct']:.0f} | {a['checks_pass_pct']:.0f} / {fmt(a.get('cts_checks_pass_pct'), 0)} | "
                  f"{fmt(a['req_f1'])} / {fmt(b['req_f1'])} | {fmt(a['con_f1'])} / {fmt(b['con_f1'])} | "
                  f"{a['hallucinated_per_call']:.2f} | {fmt(r.get('adversarial', {}).get('req_f1'))} | "
                  f"{fmt(r.get('latency_p50_s'), 0)} / {fmt(r.get('latency_p95_s'), 0)} (n={r.get('latency_n', 0)}) | {cost} |")

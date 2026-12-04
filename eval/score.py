@@ -28,6 +28,17 @@ from eval.checks import SCHEMA, check, norm  # noqa: E402
 
 VALIDATOR = Draft202012Validator(SCHEMA)
 
+# Extra metric: call-to-spec's own checks (stricter: quote on the cited line, by the cited speaker), imported
+# read-only from ~/projects/call-to-spec-oss so they cannot drift. The main checks_pass column is unchanged.
+CTS = Path.home() / "projects/call-to-spec-oss/python"
+try:
+    sys.path.insert(0, str(CTS))
+    from pipeline.checks import check as cts_check  # noqa: E402
+    import subprocess as _sp
+    CTS_COMMIT = _sp.run(["git", "-C", str(CTS), "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+except Exception:  # repo absent: column reported as None
+    cts_check, CTS_COMMIT = None, None
+
 
 def parse(row):
     if "label" in row and row["label"] is not None:
@@ -103,6 +114,7 @@ def score_call(gold, pred, transcript):
     valid = pred is not None and not any(True for _ in VALIDATOR.iter_errors(pred))
     out = {"schema_valid": valid, "parsed": pred is not None}
     out["checks_pass"] = bool(valid and not check(pred, transcript))
+    out["cts_checks_pass"] = bool(valid and not cts_check(pred, {1: transcript})) if cts_check else None
     pr = pred if isinstance(pred, dict) else {}
     for key, short in (("requirements", "req"), ("constraints", "con")):
         P, G = items(pr, key), items(gold, key)
@@ -115,7 +127,9 @@ def score_call(gold, pred, transcript):
 def aggregate(per_call, latencies, costs):
     n = len(per_call)
     agg = {"n": n, "schema_valid_pct": 100 * sum(c["schema_valid"] for c in per_call) / n,
-           "checks_pass_pct": 100 * sum(c["checks_pass"] for c in per_call) / n}
+           "checks_pass_pct": 100 * sum(c["checks_pass"] for c in per_call) / n,
+           "cts_checks_pass_pct": (100 * sum(bool(c.get("cts_checks_pass")) for c in per_call) / n
+                                   if cts_check else None), "cts_commit": CTS_COMMIT}
     for s in ("req", "con"):
         p, r, f = prf(sum(c[f"{s}_tp"] for c in per_call), sum(c[f"{s}_np"] for c in per_call),
                       sum(c[f"{s}_ng"] for c in per_call))

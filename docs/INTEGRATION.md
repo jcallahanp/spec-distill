@@ -11,5 +11,7 @@ Contract lives in ~/projects/call-to-spec-oss:
 - When a candidate exists: message the call-to-spec session; it runs the checks via Max plan or our endpoint, never an API key.
 
 Gaps to close on our side before handing over:
-- Training data is single-call only; MERGE MODE is not covered.
-- Add their stricter line/speaker check as an extra metric column (does not change existing scores).
+- Known gap (v1): training data is single-call only; MERGE MODE not covered. call-to-spec will route merges to Claude
+  and single-call extraction to the student until merges are covered.
+- Done: eval/score.py imports their python/pipeline/checks.py read-only as an extra column (`cts_checks_pass_pct`,
+  commit recorded). Our frozen copy stays the primary column so v1 baselines and training retries remain comparable.
