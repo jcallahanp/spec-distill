@@ -1,0 +1,11 @@
+{
+ "model": "Qwen/Qwen3-8B",
+ "adapter": null,
+ "gpu_usd_h": 2.5,
+ "load_s": 121.10376644134521,
+ "latency_calls": 10,
+ "test_batch_wall_s": 336.4160940647125,
+ "test_calls_per_hour": 535.0516909734273,
+ "adversarial_batch_wall_s": 154.24735641479492,
+ "adversarial_calls_per_hour": 233.39135811955472
+}

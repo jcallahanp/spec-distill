@@ -1341,3 +1341,4 @@
 {"ts": "2026-12-04T20:11:15Z", "usd": 0.309909, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-haiku-5-5 test batch msgbatch_01LG8NV5j45mhDa6pjbJ4f9C"}
 {"ts": "2026-12-04T20:11:15Z", "usd": 10.257252, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-fable-5-2 test batch msgbatch_01Ev7ohZSgov4R19GthD3YUk"}
 {"ts": "2026-12-04T20:11:15Z", "usd": 3.639733, "provider": "anthropic", "step": "chunk6-baseline", "note": "claude-sonnet-5-5 test batch msgbatch_01B64oAneA3kGKyjX5kXJCrj"}
+{"ts": "2026-12-04T20:45:46Z", "usd": 0.97, "provider": "hf-jobs", "step": "chunk6-baseline", "note": "qwen3-8b base eval a100 1393s"}

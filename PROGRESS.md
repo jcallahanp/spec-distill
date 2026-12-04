@@ -31,3 +31,10 @@
 - `data/test_adversarial/`: 10 Claude-authored adversarial calls + gold (test only; injection, reversals, no-requirement call, etc.).
 - `data/test.lock` (sha256 of test.jsonl + 21 adversarial files); `split.py verify` → LOCK OK. `provenance_check.py` → PASS (350 train/dev records, zero Claude-authored).
 - Next: CHECKPOINT 1, then chunk 6 baselines.
+
+## 2026-12-04 — Chunk 6: baselines ✅
+- `results/v1/table.md` (single scorer). Test n=50, req F1 vs DeepSeek / Fable gold:
+  Fable 5.2 (medium) 0.869/0.892, 100% valid · Sonnet 5.5 (high) 0.867/0.864, 98% · Haiku 5.5 (high) 0.792/0.791, 86% (6 truncated at 32k) · base Qwen3 8B zero-shot 0.557/0.586, 56% valid (11 runaway outputs).
+- $/1k calls: Fable $205 (batch; $410 list) · Sonnet $73 ($146) · Haiku $6.2 ($12.4) · base Qwen3 8B $4.67 on A100 (535 calls/h batched).
+- Claude ran via the Anthropic API (billed $17.49) before John's rule: no API billing, Max-plan subagents only. Claude latency only 1–2 sequential calls per model (labelled small sample).
+- Spend $27.22. Next: chunk 7 training (running).
