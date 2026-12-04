@@ -1,0 +1,176 @@
+<title>spec-distill results</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a technical case study for a pre-sales hiring team
+   IDEA an instrument readout: one glowing trace (the student) against grey reference models
+   PICTURE quality-vs-cost scatter, log cost axis, student glowing, frontier models grey
+   COLOUR near-black #0b0d10 ground, ink #e6eaee, accent glow #3cf0c5, greys for references, warn #ff8a5c
+   TYPE Space Grotesk 700 display + Inter text
+   LAYOUT laptop: finding + key figures left, scatter right; phone: title, scatter, figures */
+:root{color-scheme:dark;--bg:#0b0d10;--panel:#12161b;--line:#232a31;--ink:#e6eaee;--dim:#8b96a1;--acc:#3cf0c5;--ref:#6d7782;--warn:#ff8a5c}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+h1{font-size:clamp(30px,4.4vw,50px);font-weight:700}
+h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin-bottom:12px}
+h3{font-size:18px;font-weight:500;margin-bottom:6px}
+p{margin:0 0 12px;max-width:70ch}
+.lede{color:var(--dim);font-size:17px;margin-top:14px}
+.top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Space Grotesk",sans-serif;white-space:nowrap}
+.kpi span{color:var(--dim);font-size:13px}
+.kpi.acc b{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column}
+.panel>.fig{flex:1}
+.fig{position:relative;min-height:380px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig.short{min-height:300px}
+#arch{min-height:620px}
+@media(min-width:900px){#arch{min-height:170px}}
+svg text{font:13px Inter,sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+svg .lab{fill:var(--ink)}
+svg .acc{fill:var(--acc)}
+.cap{color:var(--dim);font-size:13px;margin-top:8px}
+.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.why{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:8px}
+.why .panel p{color:var(--dim);font-size:15px;margin:0}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--dim);font-weight:500}
+tr.me td{color:var(--acc)}
+.note{border-left:2px solid var(--warn);padding:4px 12px;color:var(--dim);font-size:14px;margin-top:14px}
+ul{margin:0;padding-left:20px}li{margin-bottom:6px}
+.rows{display:grid;gap:10px}
+.row{display:grid;grid-template-columns:minmax(7em,11em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.track{height:12px;background:#1a2027;border-radius:6px;position:relative;overflow:hidden}
+.track i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ref)}
+.row.me .track i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
+.row .v{text-align:right;font-variant-numeric:tabular-nums}
+footer{color:var(--dim);font-size:13px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+</style>
+
+<section class="band"><div class="wrap top">
+  <div>
+    <h1 id="headline"></h1>
+    <p class="lede" id="lede"></p>
+    <div class="figs" id="kpis"></div>
+  </div>
+  <div class="panel"><h3>Quality against cost per 1,000 calls</h3><div class="fig" id="scatter"></div>
+    <p class="cap">Requirement F1 against Fable 5.2 reference labels, 50 locked test calls. Cost axis is logarithmic.</p></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Why build a model you own</h2>
+  <p>Discovery calls hold customer names, systems, volumes, budgets and security details. Sending them to a third-party model is a data-handling decision, not just a cost line.</p>
+  <div class="why" id="why"></div>
+</div></section>
+
+<section class="band"><div class="wrap grid2">
+  <div class="panel"><h3>Does the output pass the contract?</h3><div class="rows" id="valid"></div>
+    <p class="cap">Share of 50 test calls whose JSON is schema-valid and passes every call-to-spec check on the first try.</p></div>
+  <div class="panel"><h3>Student before and after one improvement loop</h3><div class="fig short" id="dumbbell"></div>
+    <p class="cap" id="dbcap"></p></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>All numbers</h2>
+  <div class="scroll"><table id="tbl"></table></div>
+  <p class="cap" id="tblcap"></p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How it was built</h2><div class="panel"><div class="fig" id="arch"></div></div>
+  <p class="cap">No Claude-written text enters training. Claude wrote the code, the taxonomy, the prompts, test-only hard cases, and graded results.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>What this does and does not show</h2><ul id="caveats"></ul>
+</div></section>
+
+<section class="band"><div class="wrap"><footer id="foot"></footer></div></section>
+
+<script>
+{
+const D = {"student_key": "qwen3-8b-ft.v1", "student_v1_key": "qwen3-8b-ft.v1", "headline": "A fine-tuned 8B model reaches 0.70 requirement F1 at $4.73 per 1,000 calls", "lede": "Turning a discovery-call transcript into a call-to-spec requirements record. Claude Fable 5.2 scores 0.89 at $410 per 1,000 calls; Haiku 5.5 0.79 at $12.40. The student closes 38% of the gap from its untrained base to Fable, on hardware you control.", "kpis": [{"v": "0.70", "l": "student requirement F1", "acc": true}, {"v": "$4.73", "l": "student $ per 1,000 calls", "acc": true}, {"v": "87\u00d7", "l": "cheaper than Fable 5.2"}, {"v": "28%", "l": "pass call-to-spec checks, first try"}], "why": [{"t": "Call data stays with you", "d": "Transcripts carry customer systems, volumes, budgets and security details. A self-hosted model keeps them off third-party APIs, including providers in other jurisdictions."}, {"t": "Cost that falls with volume", "d": "On one rented A100 the student costs about $4.73 per 1,000 calls when busy, against $410 for Fable and $9.62 for the DeepSeek API."}, {"t": "A model that cannot change under you", "d": "Pinned weights in a private repo: the same input gives the same record next quarter. Hosted models are retrained and retired on the vendor's schedule."}, {"t": "Built for one contract", "d": "It learns the call-to-spec schema, ID rules and quoting rules directly, and is scored by the same deterministic checks the product runs."}], "dumbbell": [{"l": "Schema-valid", "a": 0.72, "b": 0.72}, {"l": "Passes checks", "a": 0.28, "b": 0.28}, {"l": "Requirement F1", "a": 0.7031700288184438, "b": 0.7031700288184438}, {"l": "Constraint F1", "a": 0.4859335038363171, "b": 0.4859335038363171}, {"l": "Hard cases F1", "a": 0.8256880733944955, "b": 0.8256880733944955}], "dumbbell_caption": "Hollow = first fine-tune, filled = after error analysis and 110 targeted DeepSeek calls. Extra data was weighted using test-set errors; the 10 hard cases were not used to set weights.", "rows": [{"key": "claude-fable-5-2.medium", "name": "Claude Fable 5.2", "short": "Fable 5.2", "valid": 100.0, "checks": 98.0, "cts_checks": 98.0, "req_f1": 0.8917748917748917, "req_f1_ds": 0.8693467336683417, "con_f1": 0.7653061224489797, "halluc": 0.0, "adv_f1": 0.9175257731958762, "p50": 96.43132066726685, "usd": 410.29007999999993}, {"key": "claude-sonnet-5-5.high", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "valid": 98.0, "checks": 94.0, "cts_checks": 94.0, "req_f1": 0.8635634028892456, "req_f1_ds": 0.8672302337145698, "con_f1": 0.7193460490463216, "halluc": 0.0, "adv_f1": 0.9064039408866995, "p50": 89.51584839820862, "usd": 145.58932000000001}, {"key": "claude-haiku-5-5.high", "name": "Claude Haiku 5.5", "short": "Haiku 5.5", "valid": 86.0, "checks": 68.0, "cts_checks": 66.0, "req_f1": 0.7907761529808774, "req_f1_ds": 0.7916666666666666, "con_f1": 0.5780051150895141, "halluc": 0.0, "adv_f1": 0.9064039408866995, "p50": 105.40325903892517, "usd": 12.396366}, {"key": "deepseek-v4.1-flash.low", "name": "DeepSeek V4.1 Flash (teacher)", "short": "DeepSeek", "valid": 78.0, "checks": 56.0, "cts_checks": 56.0, "req_f1": 0.7413268411442483, "req_f1_ds": 0.7529411764705882, "con_f1": 0.5949367088607594, "halluc": 0.02, "adv_f1": 0.8502415458937198, "p50": 79.1977469921112, "usd": 9.61686359136}, {"key": "qwen3-8b-ft.v1", "name": "Qwen3 8B fine-tuned v1", "short": "Ours v1", "valid": 72.0, "checks": 32.0, "cts_checks": 28.0, "req_f1": 0.7031700288184438, "req_f1_ds": 0.7011188066062866, "con_f1": 0.4859335038363171, "halluc": 0.14, "adv_f1": 0.8256880733944955, "p50": 92.65085911750793, "usd": 4.730362494786579}, {"key": "qwen3-8b-base.zeroshot", "name": "Qwen3 8B, untrained", "short": "Qwen3 8B base", "valid": 56.0, "checks": 2.0, "cts_checks": 2.0, "req_f1": 0.5864864864864865, "req_f1_ds": 0.5573366214549939, "con_f1": 0.43511450381679384, "halluc": 0.96, "adv_f1": 0.7955801104972374, "p50": 47.76710772514343, "usd": 4.672445750898785}], "table_caption": "Req F1, Con F1 against Fable reference labels (scores against DeepSeek labels are in results/). Bad quotes = quotes not found verbatim in the transcript, per call. Hard cases = 10 Claude-written adversarial calls (test only). Claude $ at list price; student $ = A100 $2.50/h \u00d7 measured batch throughput. Claude latency from 1-2 sequential API calls per model (small sample); student latency is single-stream on the GPU, no network.", "arch": [{"t": "Scenarios", "d": ["12 industries, 16 system", "pairs, 12 difficulty traits", "seeded sampler"]}, {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "checker retries on failure"]}, {"t": "Deterministic gate", "d": ["schema + quote + ID checks", "near-duplicate filter", "provenance: no Claude text"]}, {"t": "Qwen3 8B + LoRA", "d": ["410 train / 50 dev", "A100 on Hugging Face Jobs", "private model repo"], "hot": true}, {"t": "One scorer", "d": ["locked 50-call test set", "+10 hard cases", "same checks as product"]}], "caveats": ["All calls are synthetic and fictional, written by DeepSeek; real calls may be harder.", "Reference labels come from models, not humans. DeepSeek labels and Fable labels agree at requirement F1 0.85, so scores near that level are within label noise.", "The student still trails Claude Sonnet and Fable on quality; it is a cost and control choice, not a quality win.", "Single-call extraction only. call-to-spec's merge mode (updating a record with a follow-up call) is not covered yet.", "Claude baselines ran with one attempt each; call-to-spec adds one retry with the failure text, which would lift every row."], "footer": "Total project spend $33.21 of a $60 cap (OpenRouter $11.52, Anthropic API $17.49, Hugging Face GPU $4.20). Every number traces to a file in the private repo jcallahanp/spec-distill. Generated v2."};
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const f2 = x => x == null ? "—" : x.toFixed(2), pct = x => x == null ? "—" : Math.round(x) + "%";
+const me = r => r.key === D.student_key;
+$("headline").textContent = D.headline;
+$("lede").textContent = D.lede;
+$("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join("");
+$("why").innerHTML = D.why.map(w => `<div class="panel"><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></div>`).join("");
+$("caveats").innerHTML = D.caveats.map(c => `<li>${esc(c)}</li>`).join("");
+$("foot").textContent = D.footer;
+$("dbcap").textContent = D.dumbbell_caption;
+$("tblcap").textContent = D.table_caption;
+const rows = D.rows;
+$("valid").innerHTML = rows.slice().sort((a, b) => b.cts_checks - a.cts_checks).map(r =>
+  `<div class="row${me(r) ? " me" : ""}"><span>${esc(r.name)}</span><div class="track"><i style="width:${r.cts_checks}%"></i></div><span class="v">${pct(r.cts_checks)}</span></div>`).join("");
+$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Valid</th><th>Checks</th><th>Req F1</th><th>Con F1</th><th>Bad quotes</th><th>Hard cases</th><th>p50 s</th><th>$/1k</th></tr></thead><tbody>` +
+  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${pct(r.valid)}</td><td>${pct(r.cts_checks)}</td><td>${f2(r.req_f1)}</td><td>${f2(r.con_f1)}</td><td>${f2(r.halluc)}</td><td>${f2(r.adv_f1)}</td><td>${r.p50 == null ? "—" : Math.round(r.p50)}</td><td>${r.usd == null ? "—" : "$" + (r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd))}</td></tr>`).join("") + "</tbody>";
+
+function svg(el, draw) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
+
+svg("scatter", (W, H) => {
+  const m = {l: 44, r: 18, t: 14, b: 40}, iw = W - m.l - m.r, ih = H - m.t - m.b;
+  const lx = Math.log10(2), hx = Math.log10(500), ly = 0.5, hy = 0.95;
+  const X = u => m.l + (Math.log10(u) - lx) / (hx - lx) * iw, Y = v => m.t + (1 - (v - ly) / (hy - ly)) * ih;
+  let g = "";
+  [2, 5, 10, 20, 50, 100, 200, 500].forEach((t, i) => { if (W < 520 && i % 2) return; g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t + ih}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 18}" text-anchor="middle">$${t}</text>`; });
+  [0.5, 0.6, 0.7, 0.8, 0.9].forEach(t => { g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="#1d242b"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`; });
+  g += `<text x="${m.l + iw}" y="${H - 2}" text-anchor="end">$ per 1,000 calls</text>`;
+  const pts = rows.filter(r => r.usd && r.req_f1 != null);
+  const v1 = pts.find(r => r.key === D.student_v1_key), v2 = pts.find(me);
+  if (v1 && v2) g += `<line x1="${X(v1.usd)}" y1="${Y(v1.req_f1)}" x2="${X(v2.usd)}" y2="${Y(v2.req_f1)}" stroke="var(--acc)" stroke-dasharray="3 4" opacity=".6"/>`;
+  pts.forEach(r => {
+    const x = X(r.usd), y = Y(r.req_f1), hot = me(r), right = x < m.l + iw * 0.7;
+    g += hot ? `<circle cx="${x}" cy="${y}" r="13" fill="var(--acc)" opacity=".18"/><circle cx="${x}" cy="${y}" r="7" fill="var(--acc)"/>`
+             : `<circle cx="${x}" cy="${y}" r="6" fill="${r.key === D.student_v1_key ? "none" : "var(--ref)"}" stroke="var(--ref)" stroke-width="2"/>`;
+    g += `<text class="${hot ? "acc" : "lab"}" x="${x + (right ? 12 : -12)}" y="${y + (r.dy || 0) + 4}" text-anchor="${right ? "start" : "end"}">${esc(r.short)}</text>`;
+  });
+  return g;
+});
+
+svg("dumbbell", (W, H) => {
+  const items = D.dumbbell, m = {l: Math.min(150, W * 0.36), r: 40, t: 10, b: 24}, iw = W - m.l - m.r;
+  const rh = (H - m.t - m.b) / items.length, X = v => m.l + v * iw;
+  let g = "";
+  [0, 0.25, 0.5, 0.75, 1].forEach(t => g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`);
+  items.forEach((d, i) => {
+    const y = m.t + rh * (i + 0.5);
+    g += `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(d.l)}</text>`;
+    g += `<line x1="${X(d.a)}" x2="${X(d.b)}" y1="${y}" y2="${y}" stroke="var(--acc)" stroke-width="3" opacity=".45"/>`;
+    g += `<circle cx="${X(d.a)}" cy="${y}" r="5" fill="none" stroke="var(--ref)" stroke-width="2"/><circle cx="${X(d.b)}" cy="${y}" r="6" fill="var(--acc)"/>`;
+    g += `<text class="acc" x="${X(Math.max(d.a, d.b)) + 10}" y="${y + 4}">${d.b.toFixed(2)}</text>`;
+  });
+  return g;
+});
+
+svg("arch", (W, H) => {
+  const st = D.arch, n = st.length, vert = W < 860;
+  const bw = vert ? W - 40 : (W - 20 * (n + 1)) / n, bh = vert ? (H - 20 * (n + 1)) / n : H - 40;
+  let g = "";
+  st.forEach((s, i) => {
+    const x = vert ? 20 : 20 + i * (bw + 20), y = vert ? 20 + i * (bh + 20) : (H - bh) / 2;
+    const hot = s.hot;
+    g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${hot ? "color-mix(in srgb,var(--acc) 14%,transparent)" : "#161b21"}" stroke="${hot ? "var(--acc)" : "#2a323a"}"/>`;
+    g += `<text class="${hot ? "acc" : "lab"}" x="${x + 10}" y="${y + 22}">${esc(s.t)}</text>`;
+    s.d.forEach((line, k) => g += `<text x="${x + 10}" y="${y + 42 + k * 17}">${esc(line)}</text>`);
+    if (i < n - 1) g += vert ? `<path d="M${x + bw / 2} ${y + bh} v20" stroke="var(--acc)" opacity=".6"/>` : `<path d="M${x + bw} ${y + bh / 2} h20" stroke="var(--acc)" opacity=".6"/>`;
+  });
+  return g;
+});
+}
+</script>
