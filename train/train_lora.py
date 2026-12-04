@@ -30,6 +30,8 @@ ap.add_argument("--repo-merged", required=True)
 ap.add_argument("--epochs", type=float, default=2)
 ap.add_argument("--lr", type=float, default=1e-4)
 ap.add_argument("--rank", type=int, default=32)
+ap.add_argument("--no-push", action="store_true")
+ap.add_argument("--limit", type=int)
 a = ap.parse_args()
 
 inp = Path(a.inputs)
@@ -40,7 +42,7 @@ system = (inp / "system.txt").read_text()
 
 def rows(name):
     out = []
-    for r in map(json.loads, (inp / name).read_text().splitlines()):
+    for r in list(map(json.loads, (inp / name).read_text().splitlines()))[: a.limit]:
         prompt = tok.apply_chat_template(
             [{"role": "system", "content": system}, {"role": "user", "content": "Transcript (call 1):\n\n" + r["transcript"]}],
             tokenize=False, add_generation_prompt=True, enable_thinking=False)
@@ -53,9 +55,9 @@ lens = [len(tok(x["prompt"] + x["completion"]).input_ids) for x in train]
 print("train seq len max", max(lens), "mean", sum(lens) / len(lens), flush=True)
 
 cfg = SFTConfig(
-    output_dir="/tmp/out", num_train_epochs=a.epochs, learning_rate=a.lr, lr_scheduler_type="cosine", warmup_ratio=0.05,
+    output_dir="/tmp/out", num_train_epochs=a.epochs, learning_rate=a.lr, lr_scheduler_type="cosine", warmup_steps=3,
     per_device_train_batch_size=1, gradient_accumulation_steps=8, per_device_eval_batch_size=1,
-    gradient_checkpointing=True, bf16=True, max_length=max(lens) + 16, logging_steps=5,
+    gradient_checkpointing=True, bf16=torch.cuda.is_available(), max_length=max(lens) + 16, logging_steps=5,
     eval_strategy="steps", eval_steps=10, save_strategy="no", report_to="none",
     completion_only_loss=True, dataset_kwargs={"add_special_tokens": False},
     model_init_kwargs={"torch_dtype": torch.bfloat16, "attn_implementation": "sdpa"},
@@ -69,6 +71,9 @@ tr.train()
 last_eval = tr.evaluate()
 print("eval after", last_eval, flush=True)
 
+if a.no_push:
+    print("dry run ok", last_eval)
+    raise SystemExit(0)
 api = HfApi()
 log = {"base": a.base, "epochs": a.epochs, "lr": a.lr, "rank": a.rank, "n_train": len(train), "n_dev": len(dev),
        "dev_loss_before": first_eval["eval_loss"], "dev_loss_after": last_eval["eval_loss"], "history": tr.state.log_history}

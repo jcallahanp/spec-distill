@@ -8,7 +8,10 @@
    Every record carries `provenance: {author_model, prompt_id}`. `scripts/provenance_check.py` must pass before any training run.
    Claude MAY: write code, design the taxonomy, write teacher prompts, write TEST-ONLY adversarial calls, resolve TEST-label disputes,
    grade outputs, analyse errors, write docs. Disclose this in the case study.
-2. **Budget cap $60 total.** Before every paid call/batch: `python scripts/budget.py check <est_usd>`; it exits non-zero if the cap
+2. **No Anthropic API billing** (John, 2026-12-04). All Claude work (labels for agreement, grading, error analysis,
+   adversarial cases) runs as Claude Code subagents on the Max plan. Never call the Anthropic API with ANTHROPIC_API_KEY.
+   (The chunk 6 baselines already billed ~$17.50 via the API before this rule; their results are kept.)
+2b. **Budget cap $60 total.** Before every paid call/batch: `python scripts/budget.py check <est_usd>`; it exits non-zero if the cap
    would be crossed -> stop and message John. Log actual cost after each step.
 3. **Test set is locked** after chunk 5. Training code must never read `data/test*`.
 4. **Secrets** live only in the VM vault: `secret set NAME -` (stdin), `secret get NAME`, `secret ls`.
