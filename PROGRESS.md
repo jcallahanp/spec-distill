@@ -38,3 +38,9 @@
 - $/1k calls: Fable $205 (batch; $410 list) · Sonnet $73 ($146) · Haiku $6.2 ($12.4) · base Qwen3 8B $4.67 on A100 (535 calls/h batched).
 - Claude ran via the Anthropic API (billed $17.49) before John's rule: no API billing, Max-plan subagents only. Claude latency only 1–2 sequential calls per model (labelled small sample).
 - Spend $27.22. Next: chunk 7 training (running).
+
+## 2026-12-04 — Chunk 7: fine-tune ✅
+- LoRA r=32 on Qwen/Qwen3-8B, 300 train / 50 dev, 2 epochs, lr 1e-4, completion-only loss, A100 49 min ($2.10 incl. one failed launch on a removed TRL arg; CPU dry-run with a tiny Qwen3 before relaunch).
+- Dev loss 0.470 → 0.274 (monotone at every eval). Token accuracy 0.896 → 0.920.
+- Pushed PRIVATE: `jcallahanp/spec-distill-qwen3-8b-lora` (adapter + train_log.json), `jcallahanp/spec-distill-qwen3-8b-merged`.
+- Spend $29.32. Next: chunk 8, fine-tuned eval on HF Jobs (running).
