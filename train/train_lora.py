@@ -46,7 +46,7 @@ def rows(name):
         prompt = tok.apply_chat_template(
             [{"role": "system", "content": system}, {"role": "user", "content": "Transcript (call 1):\n\n" + r["transcript"]}],
             tokenize=False, add_generation_prompt=True, enable_thinking=False)
-        out.append({"prompt": prompt, "completion": json.dumps(r["label"], ensure_ascii=False) + "<|im_end|>"})
+        out.append({"prompt": prompt, "completion": json.dumps(r["label"], ensure_ascii=False, separators=(",", ":")) + "<|im_end|>"})
     return Dataset.from_list(out)
 
 

@@ -30,8 +30,22 @@ LAST = ["Ruiz", "Okafor", "Nair", "Lindgren", "Haddad", "Kowalski", "Brennan", "
         "Strand", "Bianchi", "Kaur", "Whitfield", "Mbeki", "Larsen", "Duarte", "Ferris", "Yilmaz", "Calloway", "Ng", "Oyelaran"]
 
 
-def pick(rng, items):
-    return rng.choices(items, weights=[i["p"] for i in items])[0]
+import os
+
+OVER = json.loads(Path(os.environ["OVERSAMPLE"]).read_text()) if os.environ.get("OVERSAMPLE") else None
+
+
+def pick(rng, items, weights=None):
+    return rng.choices(items, weights=[(weights or {}).get(i["id"], i["p"]) if weights else i["p"] for i in items])[0]
+
+
+def weighted_sample(rng, items, k, w):
+    pool, out = list(items), []
+    for _ in range(k):
+        x = rng.choices(pool, weights=[w.get(i["id"], 1.0) for i in pool])[0]
+        pool.remove(x)
+        out.append(x)
+    return out
 
 
 def person(rng, used):
@@ -45,15 +59,21 @@ def person(rng, used):
 def scenario(rng, i, prefix):
     pair = rng.choice(TAX["system_pairs"])
     ind = rng.choice([x for x in TAX["industries"] if "any" in pair["fits"] or x["id"] in pair["fits"]])
-    length = pick(rng, TAX["call_length"])
-    mess = pick(rng, TAX["messiness"])
-    traits = rng.sample(TAX["difficulty_traits"]["options"], k=rng.choice([1, 2, 2, 3, 3, 4]))
+    length = pick(rng, TAX["call_length"], OVER and OVER["length_weights"])
+    mess = pick(rng, TAX["messiness"], OVER and OVER["messiness_weights"])
+    k = rng.choice([1, 2, 2, 3, 3, 4])
+    traits = (weighted_sample(rng, TAX["difficulty_traits"]["options"], k, OVER["trait_weights"]) if OVER
+              else rng.sample(TAX["difficulty_traits"]["options"], k=k))
     n_cust = 4 if any(t["id"] == "many_participants" for t in traits) else rng.choice([2, 3] if any(t["id"] == "conflicting_speakers" for t in traits) else [1, 2, 2, 3])
     used = set()
     cust = [{"name": person(rng, used), "role": r} for r in rng.sample(TAX["customer_roles"], n_cust)]
     vendor = {"name": person(rng, used), "role": rng.choice(TAX["vendor_roles"])}
     extra = rng.choice(TAX["extra_system"]["options"]) if rng.random() < TAX["extra_system"]["p"] else None
-    focus = rng.sample(TAX["topics"], k=rng.randint(4, 8))
+    if OVER:  # 6-8 topics, always incl. the topics behind most coverage/open-question failures
+        must = ["error_handling", "latency_sla", "success_criteria"]
+        focus = must + rng.sample([t for t in TAX["topics"] if t not in must], k=rng.randint(3, 5))
+    else:
+        focus = rng.sample(TAX["topics"], k=rng.randint(4, 8))
     return {
         "scenario_id": f"{prefix}{i:04d}",
         "industry": ind["id"], "industry_label": rng.choice(ind["examples"]),

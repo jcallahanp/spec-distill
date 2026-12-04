@@ -1,0 +1,20 @@
+{
+  "n_extra": 100,
+  "trait_weights": {
+    "phased_scope": 2.0,
+    "many_participants": 2.0,
+    "missing_topics": 2.0,
+    "compliance_heavy": 1.5,
+    "explicit_no": 1.5,
+    "vague_numbers": 1.5,
+    "vendor_suggestion": 1.5,
+    "conflicting_speakers": 1.25,
+    "small_talk_numbers": 1.25,
+    "nonnative_jargon": 1.0,
+    "words_for_numbers": 1.0,
+    "changed_mind": 0.75
+  },
+  "length_weights": {"short": 0.10, "medium": 0.45, "long": 0.45},
+  "messiness_weights": {"clean": 0.15, "natural": 0.40, "messy": 0.45},
+  "notes": "Trait weights are relative odds for weighted sampling without replacement of 1-4 traits per scenario (uniform = 1.0); length and messiness weights are probabilities replacing the taxonomy p values. scripts/scenarios.py currently samples traits uniformly and needs a weights option. Use a new seed and id prefix so nothing collides with existing scenarios. Topic focus: when sampling focus topics, prefer 6-8 topics and include error_handling, latency_sla and success_criteria more often (the topics behind most coverage/open-question failures). Transcripts and labels come from DeepSeek with the unchanged prompts; no example is selected, filtered or edited using Claude output. Retrain once on 300 + 100: 3 epochs, one canonical JSON key order, compact separators. Weights were derived from test-set errors: disclose, and treat the adversarial set as the cleaner comparison."
+}
