@@ -1,0 +1,27 @@
+credit 11.178987162
+spent $30.4511 + est $3.5000 vs cap $60.00: OK
+0 done, 110 to do
+20/110  spent $30.542
+40/110  spent $30.624
+60/110  spent $30.707
+80/110  spent $30.769
+100/110  spent $30.868
+done. total spent $30.927
+0 done, 110 to do
+20/110  spent $31.223
+40/110  spent $31.603
+60/110  spent $31.930
+80/110  spent $32.193
+100/110  spent $32.472
+done. total spent $32.661
+CHAIN-DONE
+s0001 88s $0.0123 length
+s0006 140s $0.0074 length
+s0041 81s $0.0073 length
+s0044 53s $0.0166 stop
+s0056 103s $0.0118 length
+s0058 75s $0.0106 stop
+s0062 30s $0.0133 stop
+s0123 96s $0.0046 stop
+s0126 70s $0.0293 length
+s0135 56s $0.0054 stop
