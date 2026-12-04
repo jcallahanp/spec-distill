@@ -10,6 +10,8 @@ def secret(name):
 
 
 def anthropic_smoke():
+    if __import__("os").environ.get("ALLOW_ANTHROPIC_API_BILLING") != "yes-john-approved":
+        raise SystemExit("Anthropic API billing is disabled (John, 2026-12-04). Use Max-plan Claude Code subagents.")
     import anthropic
     c = anthropic.Anthropic(api_key=secret("ANTHROPIC_API_KEY"))
     for m in ["claude-haiku-5-5", "claude-sonnet-5-5", "claude-fable-5-2"]:

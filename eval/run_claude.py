@@ -33,6 +33,8 @@ def load_split(split):
 
 
 def client():
+    if __import__("os").environ.get("ALLOW_ANTHROPIC_API_BILLING") != "yes-john-approved":
+        raise SystemExit("Anthropic API billing is disabled (John, 2026-12-04). Use Max-plan Claude Code subagents.")
     key = subprocess.run(["secret", "get", "ANTHROPIC_API_KEY"], capture_output=True, text=True, check=True).stdout.strip()
     return anthropic.Anthropic(api_key=key, max_retries=4, timeout=900)
 
