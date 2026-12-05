@@ -15,6 +15,7 @@
    "con_precision": 0.6816143497757847,
    "con_recall": 0.7102803738317757,
    "con_f1": 0.6956521739130436,
+   "check_item_pass_pct": 99.91341991341992,
    "hallucinated_per_call": 0.0
   },
   "vs_fable": {
@@ -29,6 +30,7 @@
    "con_precision": 0.672645739910314,
    "con_recall": 0.8875739644970414,
    "con_f1": 0.7653061224489797,
+   "check_item_pass_pct": 99.91341991341992,
    "hallucinated_per_call": 0.0
   },
   "adversarial": {
@@ -43,6 +45,7 @@
    "con_precision": 0.5641025641025641,
    "con_recall": 1.0,
    "con_f1": 0.7213114754098361,
+   "check_item_pass_pct": 99.6661101836394,
    "hallucinated_per_call": 0.0
   },
   "latency_n": 1,
@@ -68,6 +71,7 @@
    "con_precision": 0.5630630630630631,
    "con_recall": 0.5841121495327103,
    "con_f1": 0.573394495412844,
+   "check_item_pass_pct": 84.32743726861374,
    "hallucinated_per_call": 0.0
   },
   "vs_fable": {
@@ -82,6 +86,7 @@
    "con_precision": 0.509009009009009,
    "con_recall": 0.6686390532544378,
    "con_f1": 0.5780051150895141,
+   "check_item_pass_pct": 86.68076109936575,
    "hallucinated_per_call": 0.0
   },
   "adversarial": {
@@ -96,6 +101,7 @@
    "con_precision": 0.5405405405405406,
    "con_recall": 0.9090909090909091,
    "con_f1": 0.6779661016949153,
+   "check_item_pass_pct": 98.85807504078304,
    "hallucinated_per_call": 0.0
   },
   "latency_n": 2,
@@ -121,6 +127,7 @@
    "con_precision": 0.7222222222222222,
    "con_recall": 0.6682242990654206,
    "con_f1": 0.6941747572815534,
+   "check_item_pass_pct": 98.00089847259659,
    "hallucinated_per_call": 0.0
   },
   "vs_fable": {
@@ -135,6 +142,7 @@
    "con_precision": 0.6666666666666666,
    "con_recall": 0.7810650887573964,
    "con_f1": 0.7193460490463216,
+   "check_item_pass_pct": 98.11108612547785,
    "hallucinated_per_call": 0.0
   },
   "adversarial": {
@@ -149,6 +157,7 @@
    "con_precision": 0.6666666666666666,
    "con_recall": 0.9090909090909091,
    "con_f1": 0.7692307692307692,
+   "check_item_pass_pct": 99.65576592082616,
    "hallucinated_per_call": 0.0
   },
   "latency_n": 1,
@@ -174,6 +183,7 @@
    "con_precision": 0.7482993197278912,
    "con_recall": 0.514018691588785,
    "con_f1": 0.6094182825484765,
+   "check_item_pass_pct": 73.03370786516854,
    "hallucinated_per_call": 0.02
   },
   "vs_fable": {
@@ -188,6 +198,7 @@
    "con_precision": 0.6394557823129252,
    "con_recall": 0.5562130177514792,
    "con_f1": 0.5949367088607594,
+   "check_item_pass_pct": 77.07509881422925,
    "hallucinated_per_call": 0.02
   },
   "adversarial": {
@@ -202,6 +213,7 @@
    "con_precision": 0.6060606060606061,
    "con_recall": 0.9090909090909091,
    "con_f1": 0.7272727272727273,
+   "check_item_pass_pct": 98.8195615514334,
    "hallucinated_per_call": 0.1
   },
   "latency_n": 50,
@@ -226,6 +238,7 @@
    "con_precision": 0.6344086021505376,
    "con_recall": 0.2757009345794392,
    "con_f1": 0.3843648208469055,
+   "check_item_pass_pct": 44.74420972257572,
    "hallucinated_per_call": 0.96
   },
   "vs_fable": {
@@ -240,6 +253,7 @@
    "con_precision": 0.6129032258064516,
    "con_recall": 0.33727810650887574,
    "con_f1": 0.43511450381679384,
+   "check_item_pass_pct": 48.483177054605626,
    "hallucinated_per_call": 0.96
   },
   "adversarial": {
@@ -254,6 +268,7 @@
    "con_precision": 0.8125,
    "con_recall": 0.5909090909090909,
    "con_f1": 0.6842105263157896,
+   "check_item_pass_pct": 64.83516483516483,
    "hallucinated_per_call": 0.3
   },
   "latency_n": 10,
@@ -278,6 +293,7 @@
    "con_precision": 0.509009009009009,
    "con_recall": 0.5280373831775701,
    "con_f1": 0.518348623853211,
+   "check_item_pass_pct": 69.68503937007874,
    "hallucinated_per_call": 0.14
   },
   "vs_fable": {
@@ -292,6 +308,7 @@
    "con_precision": 0.42792792792792794,
    "con_recall": 0.5621301775147929,
    "con_f1": 0.4859335038363171,
+   "check_item_pass_pct": 73.87961335676626,
    "hallucinated_per_call": 0.14
   },
   "adversarial": {
@@ -306,6 +323,7 @@
    "con_precision": 0.6428571428571429,
    "con_recall": 0.8181818181818182,
    "con_f1": 0.7200000000000001,
+   "check_item_pass_pct": 98.58044164037855,
    "hallucinated_per_call": 0.0
   },
   "latency_n": 10,
@@ -313,6 +331,61 @@
   "latency_p95_s": 145.0731770992279,
   "usd_per_1000": 4.730362494786579,
   "truncated": 9
+ },
+ "qwen3-8b-ft.v2+retry": {
+  "model": "qwen3-8b-ft",
+  "setting": "v2+retry",
+  "n_test": 50,
+  "vs_deepseek": {
+   "n": 50,
+   "schema_valid_pct": 94.0,
+   "checks_pass_pct": 76.0,
+   "cts_checks_pass_pct": 72.0,
+   "cts_commit": "0a34cd1",
+   "req_precision": 0.7992277992277992,
+   "req_recall": 0.8038834951456311,
+   "req_f1": 0.8015488867376573,
+   "con_precision": 0.6267281105990783,
+   "con_recall": 0.6355140186915887,
+   "con_f1": 0.631090487238979,
+   "check_item_pass_pct": 92.79685966633954,
+   "hallucinated_per_call": 0.04
+  },
+  "vs_fable": {
+   "n": 50,
+   "schema_valid_pct": 94.0,
+   "checks_pass_pct": 76.0,
+   "cts_checks_pass_pct": 72.0,
+   "cts_commit": "0a34cd1",
+   "req_precision": 0.7374517374517374,
+   "req_recall": 0.8603603603603603,
+   "req_f1": 0.7941787941787941,
+   "con_precision": 0.543778801843318,
+   "con_recall": 0.6982248520710059,
+   "con_f1": 0.6113989637305699,
+   "check_item_pass_pct": 94.08955223880596,
+   "hallucinated_per_call": 0.04
+  },
+  "adversarial": {
+   "n": 10,
+   "schema_valid_pct": 100.0,
+   "checks_pass_pct": 80.0,
+   "cts_checks_pass_pct": 70.0,
+   "cts_commit": "0a34cd1",
+   "req_precision": 0.7142857142857143,
+   "req_recall": 0.8854166666666666,
+   "req_f1": 0.7906976744186046,
+   "con_precision": 0.68,
+   "con_recall": 0.7727272727272727,
+   "con_f1": 0.7234042553191491,
+   "check_item_pass_pct": 98.57142857142857,
+   "hallucinated_per_call": 0.1
+  },
+  "latency_n": 1,
+  "latency_p50_s": 53.46721935272217,
+  "latency_p95_s": 53.46721935272217,
+  "usd_per_1000": 6.898669338888591,
+  "truncated": 2
  },
  "qwen3-8b-ft.v2": {
   "model": "qwen3-8b-ft",
@@ -330,6 +403,7 @@
    "con_precision": 0.6164383561643836,
    "con_recall": 0.6308411214953271,
    "con_f1": 0.6235565819861433,
+   "check_item_pass_pct": 91.48977987421384,
    "hallucinated_per_call": 0.06
   },
   "vs_fable": {
@@ -344,6 +418,7 @@
    "con_precision": 0.547945205479452,
    "con_recall": 0.7100591715976331,
    "con_f1": 0.6185567010309277,
+   "check_item_pass_pct": 92.34278912914104,
    "hallucinated_per_call": 0.06
   },
   "adversarial": {
@@ -358,6 +433,7 @@
    "con_precision": 0.68,
    "con_recall": 0.7727272727272727,
    "con_f1": 0.7234042553191491,
+   "check_item_pass_pct": 98.40764331210191,
    "hallucinated_per_call": 0.1
   },
   "latency_n": 10,

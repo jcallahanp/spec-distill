@@ -110,11 +110,30 @@ def prf(tp, np_, ng):
     return p, r, (2 * p * r / (p + r) if p + r else 0.0)
 
 
+def check_items(rec):
+    """Number of individual checks call-to-spec runs on a record: one per cited source, per id, per must-have
+    (acceptance criteria), per topic_coverage entry, plus one per merged call."""
+    if not isinstance(rec, dict):
+        return 0
+    srcs = len(items(rec, "requirements")) + len(items(rec, "constraints")) + sum(
+        len(c.get("sources", [])) for c in items(rec, "conflicts"))
+    ids = sum(len(items(rec, k)) for k in ("requirements", "constraints", "assumptions", "open_questions"))
+    musts = sum(1 for r in items(rec, "requirements") if r.get("priority") == "must")
+    return srcs + ids + musts + len(rec.get("topic_coverage") or {}) + len((rec.get("call") or {}).get("calls_merged") or [])
+
+
 def score_call(gold, pred, transcript):
     valid = pred is not None and not any(True for _ in VALIDATOR.iter_errors(pred))
     out = {"schema_valid": valid, "parsed": pred is not None}
     out["checks_pass"] = bool(valid and not check(pred, transcript))
     out["cts_checks_pass"] = bool(valid and not cts_check(pred, {1: transcript})) if cts_check else None
+    # Per-check view: an invalid record fails as many checks as the reference record has.
+    if valid and cts_check:
+        n_items = check_items(pred)
+        out["check_items"], out["check_fails"] = n_items, min(n_items, len(cts_check(pred, {1: transcript})))
+    else:
+        n_items = check_items(gold)
+        out["check_items"], out["check_fails"] = n_items, n_items
     pr = pred if isinstance(pred, dict) else {}
     for key, short in (("requirements", "req"), ("constraints", "con")):
         P, G = items(pr, key), items(gold, key)
@@ -134,6 +153,8 @@ def aggregate(per_call, latencies, costs):
         p, r, f = prf(sum(c[f"{s}_tp"] for c in per_call), sum(c[f"{s}_np"] for c in per_call),
                       sum(c[f"{s}_ng"] for c in per_call))
         agg.update({f"{s}_precision": p, f"{s}_recall": r, f"{s}_f1": f})
+    ti = sum(c.get("check_items", 0) for c in per_call)
+    agg["check_item_pass_pct"] = 100 * (ti - sum(c.get("check_fails", 0) for c in per_call)) / ti if ti else None
     agg["hallucinated_per_call"] = sum(c["hallucinated"] for c in per_call) / n
     lat = sorted(x for x in latencies if x is not None)
     if lat:

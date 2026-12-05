@@ -26,6 +26,7 @@ ap.add_argument("--inputs", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--gpu-usd-h", type=float, required=True)
 ap.add_argument("--max-tokens", type=int, default=12000)
+ap.add_argument("--retry", help="split name: generate only rows of <inputs>/<split>_retry.jsonl {id, transcript, feedback}")
 a = ap.parse_args()
 
 inp, out = Path(a.inputs), Path(a.out)
@@ -44,15 +45,33 @@ load_s = time.time() - t_load
 sp = SamplingParams(temperature=0.0, max_tokens=a.max_tokens)
 
 
-def msgs(tr):
-    return [{"role": "system", "content": system}, {"role": "user", "content": "Transcript (call 1):\n\n" + tr}]
+def msgs(tr, feedback=None):
+    u = "Transcript (call 1):\n\n" + tr
+    if feedback:  # mirrors call-to-spec's one retry (python/pipeline/extract.py user_message)
+        u += "\n\nYour previous record failed these checks. Fix them:\n" + feedback
+    return [{"role": "system", "content": system}, {"role": "user", "content": u}]
 
 
 def gen(batch):
-    return llm.chat([msgs(r["transcript"]) for r in batch], sp, lora_request=lora,
+    return llm.chat([msgs(r["transcript"], r.get("feedback")) for r in batch], sp, lora_request=lora,
                     chat_template_kwargs={"enable_thinking": False}, use_tqdm=False)
 
 
+if a.retry:
+    meta = {"model": a.model, "retry": True, "gpu_usd_h": a.gpu_usd_h, "load_s": load_s}
+    for split in a.retry.split(","):
+        rows = [json.loads(l) for l in (inp / f"{split}_retry.jsonl").read_text().splitlines()]
+        t0 = time.time()
+        res = gen(rows)
+        wall = time.time() - t0
+        meta[f"{split}_retry_n"], meta[f"{split}_retry_wall_s"] = len(rows), wall
+        with (out / f"{split}_retry.jsonl").open("w") as f:
+            for r, o in zip(rows, res):
+                f.write(json.dumps({"id": r["id"], "output": o.outputs[0].text, "usd": a.gpu_usd_h * wall / 3600 / len(rows),
+                                    "tokens_out": len(o.outputs[0].token_ids), "finish": o.outputs[0].finish_reason}) + "\n")
+    (out / "meta.json").write_text(json.dumps(meta, indent=1))
+    print(json.dumps(meta, indent=1))
+    raise SystemExit(0)
 meta = {"model": a.model, "adapter": a.adapter, "gpu_usd_h": a.gpu_usd_h, "load_s": load_s}
 test = [json.loads(l) for l in (inp / "test.jsonl").read_text().splitlines()]
 lat = {}

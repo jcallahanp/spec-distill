@@ -32,7 +32,7 @@ See `results/v3/table.md` (produced by `make eval`) and the results page `docs/p
 | Hard cases req F1 | 0.92 | 0.91 | 0.91 | 0.85 | 0.79 | 0.83 | 0.80 |
 | $ per 1,000 calls | $410.29 | $145.59 | $12.40 | $9.62 | $3.80 | $4.73 | $4.67 |
 
-**Reading it:** after one improvement loop the student matches Haiku 5.5 on requirement F1 (0.80 vs 0.79, within label noise) at about a third of Haiku's list price and 1/100 of Fable's, and beats a single DeepSeek call (its own teacher, 0.74) because it learned from checker-gated labels. It still trails Sonnet and Fable, passes the full call-to-spec checks on the first try less often than Haiku (44% vs 66%), and did not improve on the 10 hard cases (0.83 → 0.79). Verdict: enough for first-pass extraction where data control or volume matters, with call-to-spec's retry and human review behind it; not a replacement for Sonnet/Fable on quality.
+**Reading it:** fine-tuning took Qwen3 8B from unusable (56% valid JSON, 2% passing the product's checks, ~1 invented quote per call) to a Haiku-class extractor: requirement F1 0.80 vs Haiku's 0.79, 92% valid, 91.5% of individual call-to-spec checks passed (Haiku 84%), 16× fewer non-verbatim quotes, at $3.80 per 1,000 calls on a busy A100 (Haiku $12.40 list, Fable $410). With call-to-spec's single retry (the product's real path), 72% of records pass every check (Haiku 66% first try; Claude rows were not re-run with retry, to avoid further API spend). Sonnet 5.5 and Fable 5.2 remain more accurate, and frontier models still lead on the 10 deliberately adversarial calls (student 0.79, Haiku 0.91). Verdict: a cost- and data-control option for first-pass extraction behind the product's checks, retry and human review, not a replacement for Sonnet or Fable.
 
 ## Rules kept
 

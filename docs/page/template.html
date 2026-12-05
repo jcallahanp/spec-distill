@@ -1,3 +1,4 @@
+<meta charset="utf-8">
 <title>spec-distill results</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,8 +67,8 @@ footer{color:var(--dim);font-size:13px}
     <p class="lede" id="lede"></p>
     <div class="figs" id="kpis"></div>
   </div>
-  <div class="panel"><h3>Quality against cost per 1,000 calls</h3><div class="fig" id="scatter"></div>
-    <p class="cap">Requirement F1 against Fable 5.2 reference labels, 50 locked test calls. Cost axis is logarithmic.</p></div>
+  <div class="panel"><h3>What fine-tuning changed, on 50 locked test calls</h3><div class="fig" id="prog"></div>
+    <p class="cap" id="progcap"></p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -77,10 +78,10 @@ footer{color:var(--dim);font-size:13px}
 </div></section>
 
 <section class="band"><div class="wrap grid2">
-  <div class="panel"><h3>Does the output pass the contract?</h3><div class="rows" id="valid"></div>
-    <p class="cap">Share of 50 test calls whose JSON is schema-valid and passes every call-to-spec check on the first try.</p></div>
-  <div class="panel"><h3>Student before and after one improvement loop</h3><div class="fig short" id="dumbbell"></div>
-    <p class="cap" id="dbcap"></p></div>
+  <div class="panel"><h3>Where it sits on quality and cost</h3><div class="fig" id="scatter"></div>
+    <p class="cap">Requirement F1 against Fable 5.2 reference labels. Cost per 1,000 calls, log scale. Sonnet and Fable are the frontier reference.</p></div>
+  <div class="panel"><h3>Share of call-to-spec checks passed</h3><div class="rows" id="valid"></div>
+    <p class="cap" id="validcap"></p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -113,13 +114,14 @@ $("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b
 $("why").innerHTML = D.why.map(w => `<div class="panel"><h3>${esc(w.t)}</h3><p>${esc(w.d)}</p></div>`).join("");
 $("caveats").innerHTML = D.caveats.map(c => `<li>${esc(c)}</li>`).join("");
 $("foot").textContent = D.footer;
-$("dbcap").textContent = D.dumbbell_caption;
+$("progcap").textContent = D.prog_caption;
+$("validcap").textContent = D.valid_caption;
 $("tblcap").textContent = D.table_caption;
 const rows = D.rows;
-$("valid").innerHTML = rows.slice().sort((a, b) => b.cts_checks - a.cts_checks).map(r =>
-  `<div class="row${me(r) ? " me" : ""}"><span>${esc(r.name)}</span><div class="track"><i style="width:${r.cts_checks}%"></i></div><span class="v">${pct(r.cts_checks)}</span></div>`).join("");
-$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Valid</th><th>Checks</th><th>Req F1</th><th>Con F1</th><th>Bad quotes</th><th>Hard cases</th><th>p50 s</th><th>$/1k</th></tr></thead><tbody>` +
-  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${pct(r.valid)}</td><td>${pct(r.cts_checks)}</td><td>${f2(r.req_f1)}</td><td>${f2(r.con_f1)}</td><td>${f2(r.halluc)}</td><td>${f2(r.adv_f1)}</td><td>${r.p50 == null ? "—" : Math.round(r.p50)}</td><td>${r.usd == null ? "—" : "$" + (r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd))}</td></tr>`).join("") + "</tbody>";
+$("valid").innerHTML = rows.filter(r => !r.hide_bar).slice().sort((a, b) => b.items - a.items).map(r =>
+  `<div class="row${me(r) ? " me" : ""}"><span>${esc(r.name)}</span><div class="track"><i style="width:${r.items}%"></i></div><span class="v">${r.items.toFixed(0)}%</span></div>`).join("");
+$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Valid</th><th>Checks passed</th><th>Full record</th><th>Req F1</th><th>Con F1</th><th>Bad quotes</th><th>Hard cases</th><th>p50 s</th><th>$/1k</th></tr></thead><tbody>` +
+  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${pct(r.valid)}</td><td>${pct(r.items)}</td><td>${pct(r.cts_checks)}</td><td>${f2(r.req_f1)}</td><td>${f2(r.con_f1)}</td><td>${f2(r.halluc)}</td><td>${f2(r.adv_f1)}</td><td>${r.p50 == null ? "—" : Math.round(r.p50)}</td><td>${r.usd == null ? "—" : "$" + (r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd))}</td></tr>`).join("") + "</tbody>";
 
 function svg(el, draw) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
 
@@ -131,7 +133,7 @@ svg("scatter", (W, H) => {
   [2, 5, 10, 20, 50, 100, 200, 500].forEach((t, i) => { if (W < 520 && i % 2) return; g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${m.t + ih}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 18}" text-anchor="middle">$${t}</text>`; });
   [0.5, 0.6, 0.7, 0.8, 0.9].forEach(t => { g += `<line x1="${m.l}" x2="${m.l + iw}" y1="${Y(t)}" y2="${Y(t)}" stroke="#1d242b"/><text x="${m.l - 8}" y="${Y(t) + 4}" text-anchor="end">${t.toFixed(1)}</text>`; });
   g += `<text x="${m.l + iw}" y="${H - 2}" text-anchor="end">$ per 1,000 calls</text>`;
-  const pts = rows.filter(r => r.usd && r.req_f1 != null);
+  const pts = rows.filter(r => r.usd && r.req_f1 != null && !r.no_scatter);
   const v1 = pts.find(r => r.key === D.student_v1_key), v2 = pts.find(me);
   if (v1 && v2) g += `<line x1="${X(v1.usd)}" y1="${Y(v1.req_f1)}" x2="${X(v2.usd)}" y2="${Y(v2.req_f1)}" stroke="var(--acc)" stroke-dasharray="3 4" opacity=".6"/>`;
   pts.forEach(r => {
@@ -143,17 +145,26 @@ svg("scatter", (W, H) => {
   return g;
 });
 
-svg("dumbbell", (W, H) => {
-  const items = D.dumbbell, m = {l: Math.min(150, W * 0.36), r: 40, t: 10, b: 24}, iw = W - m.l - m.r;
-  const rh = (H - m.t - m.b) / items.length, X = v => m.l + v * iw;
+svg("prog", (W, H) => {
+  const P = D.prog, st = P.stages, m = {l: Math.min(150, W * 0.32), r: 24, t: 30, b: 30}, iw = W - m.l - m.r;
+  const rh = (H - m.t - m.b) / P.metrics.length, X = v => m.l + v / 100 * iw;
   let g = "";
-  [0, 0.25, 0.5, 0.75, 1].forEach(t => g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t}" y2="${H - m.b}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 6}" text-anchor="middle">${t}</text>`);
-  items.forEach((d, i) => {
-    const y = m.t + rh * (i + 0.5);
-    g += `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(d.l)}</text>`;
-    g += `<line x1="${X(d.a)}" x2="${X(d.b)}" y1="${y}" y2="${y}" stroke="var(--acc)" stroke-width="3" opacity=".45"/>`;
-    g += `<circle cx="${X(d.a)}" cy="${y}" r="5" fill="none" stroke="var(--ref)" stroke-width="2"/><circle cx="${X(d.b)}" cy="${y}" r="6" fill="var(--acc)"/>`;
-    g += `<text class="acc" x="${X(Math.max(d.a, d.b)) + 10}" y="${y + 4}">${d.b.toFixed(2)}</text>`;
+  [0, 25, 50, 75, 100].forEach(t => g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`);
+  const lx = Math.min(W - 10, m.l + iw);
+  g += `<text x="${m.l}" y="14">hollow = untrained → filled = fine-tuned; | = Haiku 5.5</text>`;
+  P.metrics.forEach((mt, i) => {
+    const y = m.t + rh * (i + 0.5), v = mt.v, last = v[v.length - 1];
+    g += `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(mt.l)}</text>`;
+    g += `<line x1="${X(v[0])}" x2="${X(last)}" y1="${y}" y2="${y}" stroke="var(--acc)" stroke-width="4" opacity=".35"/>`;
+    if (mt.ref != null) g += `<line x1="${X(mt.ref)}" x2="${X(mt.ref)}" y1="${y - 11}" y2="${y + 11}" stroke="var(--ink)" stroke-width="2" opacity=".7"/>`;
+    v.forEach((x, k) => {
+      if (x == null) return;
+      g += k === 0 ? `<circle cx="${X(x)}" cy="${y}" r="5" fill="var(--panel)" stroke="var(--ref)" stroke-width="2"/>`
+        : k === v.length - 1 ? `<circle cx="${X(x)}" cy="${y}" r="12" fill="var(--acc)" opacity=".18"/><circle cx="${X(x)}" cy="${y}" r="7" fill="var(--acc)"/>`
+        : `<circle cx="${X(x)}" cy="${y}" r="4" fill="var(--acc)" opacity=".55"/>`;
+    });
+    const near = X(last) + 60 > lx;
+    g += `<text class="acc" x="${near ? X(last) : X(last) + 14}" y="${near ? y - 14 : y + 4}" text-anchor="${near ? "end" : "start"}">${esc(mt.last)}</text>`;
   });
   return g;
 });

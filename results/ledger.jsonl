@@ -1706,3 +1706,4 @@
 {"ts": "2026-12-04T22:46:28Z", "usd": 0.005779, "provider": "openrouter", "step": "chunk9-deepseek-baseline", "note": "deepseek/deepseek-v4.1-flash-1017 adversarial adv07", "tokens_in": 3686, "tokens_out": 19214}
 {"ts": "2026-12-04T23:55:32Z", "usd": 3.55, "provider": "hf-jobs", "step": "chunk9-train", "note": "qwen3-8b lora v2 a100 5106s"}
 {"ts": "2026-12-05T00:16:36Z", "usd": 0.83, "provider": "hf-jobs", "step": "chunk9-eval", "note": "ft v2 eval a100 1197s"}
+{"ts": "2026-12-05T00:35:40Z", "usd": 0.34, "provider": "hf-jobs", "step": "chunk9-retry", "note": "ft v2 retry a100 492s"}

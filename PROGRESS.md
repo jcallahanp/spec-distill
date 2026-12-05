@@ -68,3 +68,8 @@
 ## 2026-12-05 — Chunk 11: teardown + cost ✅
 - No HF jobs running; no endpoints; no AWS. `results/cost.md`: total $37.59 of $60 (Anthropic API $17.49, OpenRouter $11.52, HF GPU $8.58).
 - Next: CHECKPOINT 3 — nothing public without John's yes.
+
+## 2026-12-05 — Reframe (John): improvement over untrained, product retry, per-check rate
+- Student v2 rerun with call-to-spec's one retry (same wording as python/pipeline/extract.py; feedback from their checks.py): full-record pass 44% → 72% (Haiku 66% first try), $0.34 GPU. Claude rows not re-run (no API spend).
+- New metric `check_item_pass_pct` (share of individual call-to-spec checks; invalid records fail all): student v2 91.5%, Haiku 84.3%, untrained 44.7%.
+- Results page v2 republished: leads with untrained → fine-tuned progression; Sonnet/Fable kept as frontier reference; all numbers and caveats still shown.
