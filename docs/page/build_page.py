@@ -12,6 +12,19 @@ from collections import defaultdict
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+
+
+def finished_only(d, student):
+    """Req F1 vs Fable on the calls DeepSeek finished (for the footnote)."""
+    from eval.report import refs, jl, score
+    ds, fb, tr, *_ = refs()
+    dsr = jl(ROOT / d / "raw/deepseek-v4.1-flash.low.test.api.jsonl")
+    ok = [r for r in dsr if r["finish"] == "stop"]
+    ids = {r["id"] for r in ok}
+    fb_ok = {i: v for i, v in fb.items() if i in ids}
+    st = jl(next((ROOT / d / "raw").glob(f"{student}.test.*.jsonl")))
+    return len(dsr) - len(ok), len(ok), score(ok, fb_ok, tr)["req_f1"], score(st, fb_ok, tr)["req_f1"]
 SHOWN = {  # key prefix -> (table name, chart label)
     "claude-fable-5-2": ("Claude Fable 5.2", "Fable 5.2"),
     "claude-sonnet-5-5": ("Claude Sonnet 5.5", "Sonnet 5.5"),
@@ -35,7 +48,7 @@ def main(d, student):
         rows.append({"key": k, "name": n, "short": short, "valid": a["schema_valid_pct"], "req_f1": b["req_f1"],
                      "con_f1": b["con_f1"], "halluc": a["hallucinated_per_call"],
                      "adv_f1": r.get("adversarial", {}).get("req_f1"),
-                     "usd": r.get("usd_per_1000_list") or r.get("usd_per_1000")})
+                     "usd": r.get("usd_per_1000_list") or r.get("usd_per_1000"), "p50": r.get("latency_p50_s")})
     rows.sort(key=lambda r: -r["req_f1"])
     pick = lambda p: next(r for r in rows if r["key"].startswith(p))
     st, b0 = next(r for r in rows if r["key"] == student), pick("qwen3-8b-base")
@@ -45,8 +58,23 @@ def main(d, student):
     for x in led:
         spend[x["provider"]] += x["usd"]
     total = sum(spend.values())
+    n_cut, n_ok, ds_ok, st_ok = finished_only(d, student)
+    meta = json.loads((ROOT / d / "qwen3-8b-ft-v2.meta.json").read_text())
+    single_usd = 2.5 * st["p50"] / 3600 * 1000
+    for r in rows:
+        if r["key"].startswith("deepseek"):
+            r["fn"] = 1
+        if r["key"] == student:
+            r["fn_usd"] = 2
     D = {
         "student_key": student,
+        "notes": [
+            f"DeepSeek ran out of output tokens on {n_cut} of {n_cut + n_ok} calls, which count as failures. On the {n_ok} it "
+            f"finished it scored {ds_ok:.2f} against {st_ok:.2f} for the fine-tuned model. The fine-tuned model scores higher "
+            f"overall because it finishes more of its answers.",
+            f"Assumes batched calls keep the GPU busy (about {meta['test_calls_per_hour']:.0f} calls an hour). One call at a "
+            f"time, the same GPU works out to about ${single_usd:.0f} per 1,000 calls.",
+        ],
         "headline": "Fine-tuning a small open model to write call specs",
         "lede": (f"The model reads a sales discovery-call transcript and returns a call-to-spec requirements record. "
                  f"I fine-tuned Qwen3 8B on 410 synthetic calls. Its requirement F1 went from {b0['req_f1']:.2f} to {st['req_f1']:.2f}, "

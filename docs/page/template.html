@@ -59,6 +59,8 @@ ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 .row.me .track i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
 .row .v{text-align:right;font-variant-numeric:tabular-nums}
 footer{color:var(--dim);font-size:13px}
+.fn{color:var(--dim);font-size:11px;line-height:1.5;margin:0 0 4px;max-width:none}
+sup{font-size:9px;color:var(--dim);margin-left:1px}
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
 </style>
 
@@ -103,7 +105,7 @@ footer{color:var(--dim);font-size:13px}
   <h2>Limits</h2><ul id="caveats"></ul>
 </div></section>
 
-<section class="band"><div class="wrap"><footer id="foot"></footer></div></section>
+<section class="band"><div class="wrap"><div id="notes"></div><footer id="foot"></footer></div></section>
 
 <script>
 {
@@ -120,11 +122,12 @@ $("claude").innerHTML = D.claude_use.map(c => `<li>${esc(c)}</li>`).join("");
 $("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(2, 100 * Math.log10(c.usd) / Math.log10(500))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
 $("caveats").innerHTML = D.limits.map(c => `<li>${esc(c)}</li>`).join("");
 $("foot").textContent = D.footer;
+$("notes").innerHTML = D.notes.map((n, i) => `<p class="fn"><sup>${i + 1}</sup> ${esc(n)}</p>`).join("");
 $("progcap").textContent = D.prog_caption;
 $("tblcap").textContent = D.table_caption;
 const rows = D.rows;
 $("tbl").innerHTML = `<thead><tr><th>Model</th><th>Req F1</th><th>Valid JSON</th><th>Invented quotes</th><th>$ / 1k calls</th></tr></thead><tbody>` +
-  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${f2(r.req_f1)}</td><td>${pct(r.valid)}</td><td>${f2(r.halluc)}</td><td>$${r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd)}</td></tr>`).join("") + "</tbody>";
+  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}${r.fn ? `<sup>${r.fn}</sup>` : ""}</td><td>${f2(r.req_f1)}</td><td>${pct(r.valid)}</td><td>${f2(r.halluc)}</td><td>$${r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd)}${r.fn_usd ? `<sup>${r.fn_usd}</sup>` : ""}</td></tr>`).join("") + "</tbody>";
 
 function svg(el, draw) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
 
