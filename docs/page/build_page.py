@@ -48,7 +48,7 @@ def main(d, student):
         rows.append({"key": k, "name": n, "short": short, "valid": a["schema_valid_pct"], "req_f1": b["req_f1"],
                      "con_f1": b["con_f1"], "halluc": a["hallucinated_per_call"],
                      "adv_f1": r.get("adversarial", {}).get("req_f1"),
-                     "usd": r.get("usd_per_1000_list") or r.get("usd_per_1000"), "p50": r.get("latency_p50_s")})
+                     "usd": r.get("usd_per_1000"), "p50": r.get("latency_p50_s")})
     rows.sort(key=lambda r: -r["req_f1"])
     pick = lambda p: next(r for r in rows if r["key"].startswith(p))
     st, b0 = next(r for r in rows if r["key"] == student), pick("qwen3-8b-base")
@@ -76,21 +76,17 @@ def main(d, student):
             f"time, the same GPU works out to about ${single_usd:.0f} per 1,000 calls.",
         ],
         "headline": "Fine-tuning a small open model to write call specs",
-        "lede": (f"The model reads a sales discovery-call transcript and returns a call-to-spec requirements record. "
-                 f"I fine-tuned Qwen3 8B on 410 synthetic calls. Its requirement F1 went from {b0['req_f1']:.2f} to {st['req_f1']:.2f}, "
-                 f"and valid JSON from {b0['valid']:.0f}% to {st['valid']:.0f}%. Claude Sonnet 5.5 scores {son['req_f1']:.2f} and "
-                 f"Fable 5.2 scores {fab['req_f1']:.2f}. On a rented A100 the fine-tuned model costs about ${st['usd']:.2f} per "
-                 f"1,000 calls. Sonnet costs ${son['usd']:.0f} at list price."),
-        "kpis": [{"v": f"{b0['req_f1']:.2f} → {st['req_f1']:.2f}", "l": "Requirement F1", "acc": True},
+        "lede": (f"The model reads a sales discovery-call transcript and writes a call-to-spec requirements record. I "
+                 f"fine-tuned Qwen3 8B on 410 synthetic calls and compared it with Claude and its DeepSeek teacher on the same "
+                 f"50 test calls. Claude Sonnet 5.5 ({son['req_f1']:.2f}) and Fable 5.2 ({fab['req_f1']:.2f}) remain more accurate."),
+        "kpis": [{"v": f"{b0['req_f1']:.2f} → {st['req_f1']:.2f}", "l": "Requirement F1 (1.0 is perfect)", "acc": True},
                  {"v": f"{b0['valid']:.0f}% → {st['valid']:.0f}%", "l": "Valid JSON", "acc": True},
                  {"v": f"{b0['halluc']:.2f} → {st['halluc']:.2f}", "l": "Invented quotes per call"},
-                 {"v": f"${st['usd']:.2f}", "l": f"Per 1,000 calls (Sonnet ${son['usd']:.0f})", "fn": 2}],
+                 {"v": f"${st['usd']:.2f}", "l": f"Per 1,000 calls, batched (Sonnet ${son['usd']:.0f})", "fn": 2}],
         "why": (f"Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, "
-                f"Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you "
-                f"control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models "
-                f"change when the vendor updates them. It is also the cheapest option measured: about ${st['usd']:.2f} per 1,000 "
-                f"calls on one rented GPU, against ${ds['usd']:.2f} for the DeepSeek API, ${son['usd']:.0f} for Sonnet 5.5 and "
-                f"${fab['usd']:.0f} for Fable 5.2."),
+                f"Sonnet or Fable sends every transcript to that provider. A self-hosted model runs on infrastructure you choose. "
+                f"Its weights change only when you retrain it, while hosted models change when the vendor updates them. For batch "
+                f"work it is also the cheapest option measured (next card)."),
         "costs": [{"name": "Claude Fable 5.2", "usd": fab["usd"]}, {"name": "Claude Sonnet 5.5", "usd": son["usd"]},
                   {"name": "DeepSeek V4.1 Flash API", "usd": ds["usd"]}, {"name": "Qwen3 8B, fine-tuned", "usd": st["usd"], "me": True}],
         "claude_use": [
@@ -107,21 +103,22 @@ def main(d, student):
                          "reference requirements the model found and how many of its own were right; 1.0 is perfect. It is "
                          "shown out of 100 and scored against Fable 5.2's labels. The white tick is Claude Sonnet 5.5."),
         "rows": rows,
-        "table_caption": ("50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own "
-                          "score is an upper reference. Invented quotes are quotes that do not appear in the transcript. "
-                          "Claude and DeepSeek prices are list API prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured "
+        "table_caption": ("50 test calls, first attempt for every model. F1 is scored against labels Fable 5.2 wrote, which favours Fable. "
+                          "Invented quotes are quotes that do not appear in the transcript. Claude costs are Batch API prices (half of "
+                          "list), DeepSeek its API price, and Qwen3 an A100 at $2.50 an hour divided by measured batch "
                           "throughput. Any answer that runs out of output tokens counts as a failure for every model; this happened "
                           "on 10 of DeepSeek's 50 calls."),
         "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]},
                  {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]},
                  {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]},
-                 {"t": "Qwen3 8B + LoRA", "d": ["410 train, 50 dev", "A100 on Hugging Face", "private model repo"], "hot": True},
+                 {"t": "Qwen3 8B + LoRA", "d": ["410 train, 50 dev", "A100 on Hugging Face", "public on Hugging Face"], "hot": True},
                  {"t": "Scoring", "d": ["50 locked test calls", "first attempt, every model", "call-to-spec's own checks"]}],
         "limits": [
             "All calls are synthetic. DeepSeek wrote them, and real calls will be messier.",
             "The reference labels were written by Fable 5.2, not by people.",
             "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
+            "The 110 extra training calls were chosen after looking at the first model's mistakes on the test calls, which flatters the final score slightly.",
         ],
         "footer": "Every number on this page comes from a file in github.com/jcallahanp/spec-distill.",
     }

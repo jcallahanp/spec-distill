@@ -6,9 +6,9 @@
 
 ## Why self-host
 
-- **Data stays in-house.** Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you control.
-- **Fixed behaviour.** The weights don't change, so the same transcript gives the same record next quarter. Hosted models change when the vendor updates them.
-- **Cost.** The fine-tuned model costs about $3.80 per 1,000 calls on one rented A100, against $9.62 for the DeepSeek API, $146 for Sonnet 5.5 and $410 for Fable 5.2.
+- **Data stays in-house.** Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model runs on infrastructure you choose.
+- **Fixed behaviour.** The weights change only when you retrain them. Hosted models change when the vendor updates them.
+- **Cost.** With calls processed in batches, the fine-tuned model costs about $3.80 per 1,000 calls on one rented A100, against $9.62 for the DeepSeek API and $73 and $205 for the Sonnet 5.5 and Fable 5.2 Batch APIs. One call at a time, the same GPU costs about $36 per 1,000 calls.
 
 ## Results
 
@@ -16,8 +16,8 @@ All numbers come from the same 50 locked test calls, first attempt for every mod
 
 | Model | Requirement F1 | Valid JSON | Invented quotes per call | $ per 1,000 calls |
 |---|---|---|---|---|
-| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $410 |
-| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $146 |
+| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $205 |
+| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $73 |
 | **Qwen3 8B, fine-tuned** | **0.80** | **92%** | **0.06** | **$3.80** |
 | DeepSeek V4.1 Flash (teacher)¹ | 0.74 | 78% | 0.02 | $9.62 |
 | Qwen3 8B, untrained | 0.59 | 56% | 0.96 | $4.67 |
@@ -26,7 +26,7 @@ Fine-tuning raised requirement F1 from 0.59 to 0.80 and valid JSON from 56% to 9
 
 1. DeepSeek ran out of output tokens on 10 of 50 calls, and those count as failures, as they would for any model. On the 40 calls it finished, DeepSeek scored 0.85 and the fine-tuned model 0.80. The fine-tuned model scores higher overall because it finishes more of its answers.
 
-The $3.80 assumes batched calls keep the GPU busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls.
+Costs are for batch processing: Claude at Batch API prices (half of list), DeepSeek at its API price, and the fine-tuned model on an A100 at $2.50 an hour kept busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls.
 
 ## How it was built
 

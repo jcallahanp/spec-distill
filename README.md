@@ -6,13 +6,13 @@ I fine-tuned a small open model (Qwen3 8B) to turn sales discovery-call transcri
 
 | Model (50 test calls, first attempt) | Requirement F1 | Valid JSON | $ per 1,000 calls |
 |---|---|---|---|
-| Claude Fable 5.2 | 0.89 | 100% | $410 |
-| Claude Sonnet 5.5 | 0.86 | 98% | $146 |
+| Claude Fable 5.2 | 0.89 | 100% | $205 |
+| Claude Sonnet 5.5 | 0.86 | 98% | $73 |
 | **Qwen3 8B, fine-tuned** | **0.80** | **92%** | **$3.80** |
 | DeepSeek V4.1 Flash (teacher) | 0.74 | 78% | $9.62 |
 | Qwen3 8B, untrained | 0.59 | 56% | $4.67 |
 
-See the case study for how each number was measured, the footnotes, and the limits.
+Costs are for batch processing (Claude at Batch API prices). DeepSeek ran out of output tokens on 10 of its 50 calls, which count as failures; on the 40 it finished it scored 0.85. See the case study for how each number was measured and for the limits.
 
 ## Layout
 

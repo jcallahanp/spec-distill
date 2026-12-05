@@ -14,12 +14,12 @@ Same 50 locked test calls, first attempt for every model, scored against Claude 
 
 | Model | Requirement F1 | Valid JSON | Invented quotes per call | $ per 1,000 calls |
 |---|---|---|---|---|
-| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $410 |
-| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $146 |
+| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $205 |
+| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $73 |
 | **This model** | **0.80** | **92%** | **0.06** | **$3.80** |
 | Qwen3 8B, untrained | 0.59 | 56% | 0.96 | $4.67 |
 
-The cost assumes batched calls on one A100 at $2.50 an hour (about 658 calls an hour).
+Costs are for batch processing: Claude at Batch API prices, this model on one A100 at $2.50 an hour kept busy (about 658 calls an hour). One call at a time it is about $36 per 1,000 calls.
 
 ## Use
 

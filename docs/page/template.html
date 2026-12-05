@@ -41,7 +41,7 @@ p{margin:0}
 .fig{position:relative;min-height:340px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 #prog{min-height:220px}
-#arch{min-height:620px}
+#arch{min-height:480px}
 @media(min-width:900px){#arch{min-height:100px}}
 svg text{font:var(--t-xs) var(--font);fill:var(--dim);paint-order:stroke;stroke:var(--card);stroke-width:4px}
 svg .lab{fill:var(--ink);font-size:var(--t-sm)}
@@ -49,6 +49,7 @@ svg .acc{fill:var(--acc);font-size:var(--t-sm)}
 /* bar list */
 .rows{display:grid;align-content:center;gap:var(--s5)}
 .row{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.5em;gap:var(--s3);align-items:center;font-size:var(--t-sm)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr) auto;row-gap:var(--s2)}.row .track{grid-column:1/-1;grid-row:2}}
 .track{height:var(--s3);background:var(--track);border-radius:var(--r-sm);position:relative;overflow:hidden}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:var(--r-sm);background:var(--ref)}
 .row.me .track i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
@@ -61,7 +62,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:la
 th{color:var(--dim);font-weight:500;vertical-align:bottom}
 tr.me td{color:var(--acc)}
 @media(max-width:600px){th,td{padding:var(--s2) var(--s1)}td:first-child{white-space:normal}.card{padding:var(--s4)}}
-sup{font-size:.75em;line-height:0;color:var(--dim);margin-left:1px}
+sup{font-size:var(--t-xs);line-height:0;color:var(--dim);margin-left:1px}
 /* footnotes and footer: one size */
 .notes{margin:0;padding-left:var(--s4);color:var(--dim);font-size:var(--t-xs);line-height:1.5}
 .notes li+li{margin-top:var(--s1)}
@@ -81,7 +82,7 @@ sup{font-size:.75em;line-height:0;color:var(--dim);margin-left:1px}
 <section class="band"><div class="wrap grid">
   <div class="card"><h2>Why self-host</h2><p id="why"></p></div>
   <div class="card"><h2>Cost per 1,000 calls</h2><div class="rows" id="costs"></div>
-    <p class="cap">Log scale. Claude and DeepSeek at list API prices, measured on the same 50 test calls. Qwen3 8B on one A100 at $2.50 an hour.</p></div>
+    <p class="cap">Measured on the same 50 test calls. Claude at Batch API prices, DeepSeek at its API price, Qwen3 8B on one A100 at $2.50 an hour with batched calls.</p></div>
 
   <div class="card"><h2>Accuracy and cost</h2><div class="fig" id="scatter"></div>
     <p class="cap">Requirement F1 against Fable 5.2's labels. Cost per 1,000 calls on a log scale.</p></div>
@@ -109,7 +110,7 @@ $("lede").textContent = D.lede;
 $("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b>${esc(k.v)}</b><span>${esc(k.l)}${k.fn ? `<sup>${k.fn}</sup>` : ""}</span></div>`).join("");
 $("why").textContent = D.why;
 $("claude").innerHTML = D.claude_use.map(c => `<li>${esc(c)}</li>`).join("");
-$("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(2, 100 * Math.log10(c.usd) / Math.log10(500))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
+$("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(1, 100 * c.usd / Math.max(...D.costs.map(x => x.usd)))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
 $("caveats").innerHTML = D.limits.map(c => `<li>${esc(c)}</li>`).join("");
 $("foot").textContent = D.footer;
 $("notes").innerHTML = D.notes.map(n => `<li>${esc(n)}</li>`).join("");
