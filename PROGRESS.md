@@ -56,3 +56,15 @@
 - 110 extra scenarios (weighted sampler, seed 11, prefix x) → DeepSeek transcripts + labels: 110/110 pass checks, 0 near-dups vs all 440 originals (`results/data-checks-extra.md`). Canonical JSON key order (formatting only, values verified identical). Provenance PASS (460 records), LOCK OK.
 - DeepSeek V4.1 Flash added as a benchmark row (single attempt, same prompt): 78% valid, req F1 0.741 vs Fable gold, $9.62/1k calls, p50 79s. Its labels reached 0.85 only via the checker-retry loop.
 - Retrain v2 running: 410 train, 3 epochs, A100.
+
+## 2026-12-05 — Chunk 9: improvement loop ✅
+- Retrain v2: 410 train (300 + 110 targeted), 3 epochs, canonical key order; A100 85 min ($3.55). Dev loss 0.571 → 0.293 (new format, not comparable to v1's numbers).
+- `results/v3/table.md` (vs Fable labels): v1 → v2 req F1 0.703 → 0.797 (Haiku 0.791, DeepSeek single-call 0.741), schema-valid 72 → 92%, call-to-spec checks 28 → 44%, con F1 0.486 → 0.619, bad quotes/call 0.14 → 0.06, loops 9 → 2, $/1k $3.80. Hard cases 0.826 → 0.792 (no gain; weights came from test errors — disclosed).
+
+## 2026-12-05 — Chunk 10: write-up ✅
+- Results page (private artifact https://claude.ai/artifact/PCJ4Qu257nS8UcTR41EtLm; source docs/page/, built by `make page` from scores.json + ledger; screenshot docs/results-page.png).
+- docs/CASE-STUDY.md, docs/MODEL_CARD.md (also README of the private HF v2 repos), docs/ARCHITECTURE.md (mermaid), docs/DEMO.md (90 s). No secrets, no client names, all data fictional.
+
+## 2026-12-05 — Chunk 11: teardown + cost ✅
+- No HF jobs running; no endpoints; no AWS. `results/cost.md`: total $37.59 of $60 (Anthropic API $17.49, OpenRouter $11.52, HF GPU $8.58).
+- Next: CHECKPOINT 3 — nothing public without John's yes.
