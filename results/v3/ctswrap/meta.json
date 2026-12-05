@@ -1,0 +1,12 @@
+{
+ "model": "jcallahanp/spec-distill-qwen3-8b-merged-v2",
+ "adapter": null,
+ "wrap": "cts",
+ "gpu_usd_h": 2.5,
+ "load_s": 122.29968905448914,
+ "latency_calls": 10,
+ "test_batch_wall_s": 282.9609000682831,
+ "test_calls_per_hour": 636.1302920529411,
+ "adversarial_batch_wall_s": 80.29023838043213,
+ "adversarial_calls_per_hour": 448.3733107058966
+}
