@@ -27,6 +27,7 @@ p{margin:0}
 @media(min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.span2{grid-column:1/-1}}
 .hero .lede{margin-top:var(--s4);color:var(--dim)}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s5)}
+@media(max-width:440px){.kpis{grid-template-columns:minmax(0,1fr)}}
 .kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4)}
 .kpi b{display:block;font:700 var(--t-lg)/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpi span{display:block;margin-top:var(--s1);color:var(--dim);font-size:var(--t-sm)}
@@ -59,6 +60,7 @@ th,td{text-align:right;padding:var(--s2) var(--s2);border-bottom:1px solid var(-
 th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
 th{color:var(--dim);font-weight:500;vertical-align:bottom}
 tr.me td{color:var(--acc)}
+@media(max-width:600px){th,td{padding:var(--s2) var(--s1)}td:first-child{white-space:normal}.card{padding:var(--s4)}}
 sup{font-size:.75em;line-height:0;color:var(--dim);margin-left:1px}
 /* footnotes and footer: one size */
 .notes{margin:0;padding-left:var(--s4);color:var(--dim);font-size:var(--t-xs);line-height:1.5}
