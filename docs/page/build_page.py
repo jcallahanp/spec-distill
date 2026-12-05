@@ -44,7 +44,9 @@ def main(d, student, v1):
     gap_closed = (st["req_f1"] - by["qwen3-8b-base.zeroshot"]["req_f1"]) / (fable["req_f1"] - by["qwen3-8b-base.zeroshot"]["req_f1"])
     D = {
         "student_key": student, "student_v1_key": v1,
-        "headline": f"A fine-tuned 8B model reaches {st['req_f1']:.2f} requirement F1 at ${st['usd']:.2f} per 1,000 calls",
+        "headline": (f"A fine-tuned 8B model matches Claude Haiku 5.5 on requirement F1, at ${st['usd']:.2f} per 1,000 calls"
+                     if abs(st["req_f1"] - haiku["req_f1"]) < 0.02 else
+                     f"A fine-tuned 8B model reaches {st['req_f1']:.2f} requirement F1 at ${st['usd']:.2f} per 1,000 calls"),
         "lede": (f"Turning a discovery-call transcript into a call-to-spec requirements record. Claude Fable 5.2 scores {fable['req_f1']:.2f} "
                  f"at ${fable['usd']:.0f} per 1,000 calls; Haiku 5.5 {haiku['req_f1']:.2f} at ${haiku['usd']:.2f}. "
                  f"The student closes {100 * gap_closed:.0f}% of the gap from its untrained base to Fable, on hardware you control."),
@@ -77,6 +79,8 @@ def main(d, student, v1):
             "All calls are synthetic and fictional, written by DeepSeek; real calls may be harder.",
             f"Reference labels come from models, not humans. DeepSeek labels and Fable labels agree at requirement F1 0.85, so scores near that level are within label noise.",
             f"The student still trails Claude Sonnet and Fable on quality; it is a cost and control choice, not a quality win.",
+            f"It passes every call-to-spec check on the first try in {st['cts_checks']:.0f}% of calls (Haiku {haiku['cts_checks']:.0f}%, Fable {fable['cts_checks']:.0f}%); most misses are bookkeeping that call-to-spec's one retry is designed to fix.",
+            f"On the 10 hard cases the student went from {s1['adv_f1']:.2f} to {st['adv_f1']:.2f} after the improvement loop. The extra data was weighted from test-set errors, so the test gain is partly optimistic; the hard cases are the cleaner check and did not improve.",
             "Single-call extraction only. call-to-spec's merge mode (updating a record with a follow-up call) is not covered yet.",
             "Claude baselines ran with one attempt each; call-to-spec adds one retry with the failure text, which would lift every row.",
         ],

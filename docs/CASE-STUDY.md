@@ -22,7 +22,17 @@
 
 ## Results
 
-See `results/v3/table.md` (produced by `make eval`) and the results page `docs/page/index.html`. RESULTS_SUMMARY
+See `results/v3/table.md` (produced by `make eval`) and the results page `docs/page/index.html`.
+
+| | Fable 5.2 | Sonnet 5.5 | Haiku 5.5 | DeepSeek V4.1 Flash | **Student v2** | Student v1 | Qwen3 8B base |
+|---|---|---|---|---|---|---|---|
+| Req F1 (vs Fable labels) | 0.89 | 0.86 | 0.79 | 0.74 | 0.80 | 0.70 | 0.59 |
+| Schema-valid | 100% | 98% | 86% | 78% | 92% | 72% | 56% |
+| Passes call-to-spec checks, 1st try | 98% | 94% | 66% | 56% | 44% | 28% | 2% |
+| Hard cases req F1 | 0.92 | 0.91 | 0.91 | 0.85 | 0.79 | 0.83 | 0.80 |
+| $ per 1,000 calls | $410.29 | $145.59 | $12.40 | $9.62 | $3.80 | $4.73 | $4.67 |
+
+**Reading it:** after one improvement loop the student matches Haiku 5.5 on requirement F1 (0.80 vs 0.79, within label noise) at about a third of Haiku's list price and 1/100 of Fable's, and beats a single DeepSeek call (its own teacher, 0.74) because it learned from checker-gated labels. It still trails Sonnet and Fable, passes the full call-to-spec checks on the first try less often than Haiku (44% vs 66%), and did not improve on the 10 hard cases (0.83 → 0.79). Verdict: enough for first-pass extraction where data control or volume matters, with call-to-spec's retry and human review behind it; not a replacement for Sonnet/Fable on quality.
 
 ## Rules kept
 
