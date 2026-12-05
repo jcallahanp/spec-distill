@@ -18,7 +18,7 @@ body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-s
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
 h1{font-size:clamp(30px,4.4vw,50px);font-weight:700}
 h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin-bottom:12px}
-h3{font-size:18px;font-weight:500;margin-bottom:6px}
+h3,.panel>h2{font-size:18px;font-weight:500;margin-bottom:6px;letter-spacing:-.02em}
 p{margin:0 0 12px;max-width:70ch}
 .lede{color:var(--dim);font-size:17px;margin-top:14px}
 .top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
@@ -61,7 +61,7 @@ ul{margin:0;padding-left:20px}li{margin-bottom:6px}
 footer{color:var(--dim);font-size:13px}
 .fn{color:var(--dim);font-size:11px;line-height:1.5;margin:0 0 4px;max-width:none}
 sup{font-size:9px;color:var(--dim);margin-left:1px}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 5px}}
+@media(max-width:600px){table{font-size:12px}th,td{padding:6px 4px}th,td:first-child{white-space:normal}}
 </style>
 
 <section class="band"><div class="wrap top">
@@ -70,7 +70,7 @@ sup{font-size:9px;color:var(--dim);margin-left:1px}
     <p class="lede" id="lede"></p>
     <div class="figs" id="kpis"></div>
   </div>
-  <div class="panel"><h3>Before and after fine-tuning</h3><div class="fig" id="prog"></div>
+  <div class="panel"><h2>Before and after fine-tuning</h2><div class="fig" id="prog"></div>
     <p class="cap" id="progcap"></p></div>
 </div></section>
 
@@ -80,9 +80,9 @@ sup{font-size:9px;color:var(--dim);margin-left:1px}
 </div></section>
 
 <section class="band"><div class="wrap grid2">
-  <div class="panel"><h3>Accuracy and cost</h3><div class="fig" id="scatter"></div>
+  <div class="panel"><h2>Accuracy and cost</h2><div class="fig" id="scatter"></div>
     <p class="cap">Requirement F1 against Fable 5.2's labels. Cost per 1,000 calls on a log scale.</p></div>
-  <div class="panel"><h3>Cost per 1,000 calls</h3><div class="rows" id="costs"></div>
+  <div class="panel"><h2>Cost per 1,000 calls</h2><div class="rows" id="costs"></div>
     <p class="cap">Log scale. Claude and DeepSeek at list API prices, measured on the same 50 test calls. Qwen3 8B on one A100 at $2.50 an hour.</p></div>
 </div></section>
 
@@ -109,14 +109,14 @@ sup{font-size:9px;color:var(--dim);margin-left:1px}
 
 <script>
 {
-const D = {"student_key": "qwen3-8b-ft.v2", "notes": ["DeepSeek ran out of output tokens on 10 of 50 calls, which count as failures. On the 40 it finished it scored 0.85 against 0.80 for the fine-tuned model. The fine-tuned model scores higher overall because it finishes more of its answers.", "Assumes batched calls keep the GPU busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls."], "headline": "Fine-tuning a small open model to write call specs", "lede": "The model reads a sales discovery-call transcript and returns a call-to-spec requirements record. I fine-tuned Qwen3 8B on 410 synthetic calls. Its requirement F1 went from 0.59 to 0.80, and valid JSON from 56% to 92%. Claude Sonnet 5.5 scores 0.86 and Fable 5.2 scores 0.89. On a rented A100 the fine-tuned model costs about $3.80 per 1,000 calls. Sonnet costs $146 at list price.", "kpis": [{"v": "0.59 \u2192 0.80", "l": "requirement F1", "acc": true}, {"v": "56% \u2192 92%", "l": "valid JSON", "acc": true}, {"v": "0.96 \u2192 0.06", "l": "invented quotes per call"}, {"v": "$3.80", "l": "per 1,000 calls (Sonnet $146)"}], "why": "Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models change when the vendor updates them. It is also the cheapest option measured: about $3.80 per 1,000 calls on one rented GPU, against $9.62 for the DeepSeek API, $146 for Sonnet 5.5 and $410 for Fable 5.2.", "costs": [{"name": "Claude Fable 5.2", "usd": 410.29007999999993}, {"name": "Claude Sonnet 5.5", "usd": 145.58932000000001}, {"name": "DeepSeek V4.1 Flash API", "usd": 9.61686359136}, {"name": "Qwen3 8B, fine-tuned", "usd": 3.801259646813075, "me": true}], "claude_use": ["Claude Code (Opus 5.5) ran the project: it wrote the code, the scenario list and the prompts DeepSeek used to write calls and labels.", "Claude Fable 5.2 wrote the reference labels for the 50 test calls. Every model on this page is scored against them.", "Claude Sonnet 5.5 and Fable 5.2 were run on the same 50 calls as benchmarks.", "After the first training round, Claude read the model's mistakes and chose which kinds of calls to add. DeepSeek wrote those calls.", "No Claude-written text is in the training data. Anthropic's terms do not allow using Claude output to train other models, so DeepSeek, whose terms allow it, wrote all of it."], "prog": {"ref_label": "Sonnet 5.5", "metrics": [{"l": "Requirement F1", "v": [58.648648648648646, 79.7311271975181], "ref": 86.35634028892456, "last": "0.80"}, {"l": "Valid JSON", "v": [56.0, 92.0], "ref": 98.0, "last": "92%"}]}, "prog_caption": "Same 50 test calls, first attempt, before and after fine-tuning. F1 is shown out of 100 and scored against Fable 5.2's labels. The white tick is Claude Sonnet 5.5.", "rows": [{"key": "claude-fable-5-2.medium", "name": "Claude Fable 5.2", "short": "Fable 5.2", "valid": 100.0, "req_f1": 0.8917748917748917, "con_f1": 0.7653061224489797, "halluc": 0.0, "adv_f1": 0.9175257731958762, "usd": 410.29007999999993, "p50": 96.43132066726685}, {"key": "claude-sonnet-5-5.high", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "valid": 98.0, "req_f1": 0.8635634028892456, "con_f1": 0.7193460490463216, "halluc": 0.0, "adv_f1": 0.9064039408866995, "usd": 145.58932000000001, "p50": 89.51584839820862}, {"key": "qwen3-8b-ft.v2", "name": "Qwen3 8B, fine-tuned", "short": "Qwen3 8B fine-tuned", "valid": 92.0, "req_f1": 0.797311271975181, "con_f1": 0.6185567010309277, "halluc": 0.06, "adv_f1": 0.7924528301886793, "usd": 3.801259646813075, "p50": 51.374722361564636, "fn_usd": 2}, {"key": "deepseek-v4.1-flash.low", "name": "DeepSeek V4.1 Flash (teacher)", "short": "DeepSeek (teacher)", "valid": 78.0, "req_f1": 0.7413268411442483, "con_f1": 0.5949367088607594, "halluc": 0.02, "adv_f1": 0.8502415458937198, "usd": 9.61686359136, "p50": 79.1977469921112, "fn": 1}, {"key": "qwen3-8b-base.zeroshot", "name": "Qwen3 8B, untrained", "short": "Qwen3 8B untrained", "valid": 56.0, "req_f1": 0.5864864864864865, "con_f1": 0.43511450381679384, "halluc": 0.96, "adv_f1": 0.7955801104972374, "usd": 4.672445750898785, "p50": 47.76710772514343}], "table_caption": "50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own score is an upper reference. Invented quotes are quotes that do not appear in the transcript. Claude and DeepSeek prices are list API prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput. Any answer that runs out of output tokens counts as a failure for every model; this happened on 10 of DeepSeek's 50 calls.", "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]}, {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]}, {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]}, {"t": "Qwen3 8B + LoRA", "d": ["410 train, 50 dev", "A100 on Hugging Face", "private model repo"], "hot": true}, {"t": "Scoring", "d": ["50 locked test calls", "first attempt, every model", "call-to-spec's own checks"]}], "limits": ["All calls are synthetic. DeepSeek wrote them, and real calls will be messier.", "The reference labels were written by Fable 5.2, not by people.", "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.", "It handles one call at a time. Updating a record from a follow-up call is not covered yet."], "footer": "Total spend $37.93 of a $60 budget: OpenRouter $11.52, Anthropic API $17.49, Hugging Face GPU $8.92. Every number comes from a file in the private repo jcallahanp/spec-distill."};
+const D = {"student_key": "qwen3-8b-ft.v2", "notes": ["DeepSeek ran out of output tokens on 10 of 50 calls, which count as failures. On the 40 it finished it scored 0.85 against 0.80 for the fine-tuned model. The fine-tuned model scores higher overall because it finishes more of its answers.", "Assumes batched calls keep the GPU busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls."], "headline": "Fine-tuning a small open model to write call specs", "lede": "The model reads a sales discovery-call transcript and returns a call-to-spec requirements record. I fine-tuned Qwen3 8B on 410 synthetic calls. Its requirement F1 went from 0.59 to 0.80, and valid JSON from 56% to 92%. Claude Sonnet 5.5 scores 0.86 and Fable 5.2 scores 0.89. On a rented A100 the fine-tuned model costs about $3.80 per 1,000 calls. Sonnet costs $146 at list price.", "kpis": [{"v": "0.59 \u2192 0.80", "l": "Requirement F1", "acc": true}, {"v": "56% \u2192 92%", "l": "Valid JSON", "acc": true}, {"v": "0.96 \u2192 0.06", "l": "Invented quotes per call"}, {"v": "$3.80", "l": "Per 1,000 calls (Sonnet $146)", "fn": 2}], "why": "Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models change when the vendor updates them. It is also the cheapest option measured: about $3.80 per 1,000 calls on one rented GPU, against $9.62 for the DeepSeek API, $146 for Sonnet 5.5 and $410 for Fable 5.2.", "costs": [{"name": "Claude Fable 5.2", "usd": 410.29007999999993}, {"name": "Claude Sonnet 5.5", "usd": 145.58932000000001}, {"name": "DeepSeek V4.1 Flash API", "usd": 9.61686359136}, {"name": "Qwen3 8B, fine-tuned", "usd": 3.801259646813075, "me": true}], "claude_use": ["Claude Code (Opus 5.5) ran the project: it wrote the code, the scenario list and the prompts DeepSeek used to write calls and labels.", "Claude Fable 5.2 wrote the reference labels for the 50 test calls. Every model on this page is scored against them.", "Claude Sonnet 5.5 and Fable 5.2 were run on the same 50 calls as benchmarks.", "After the first training round, Claude read the model's mistakes and chose which kinds of calls to add. DeepSeek wrote those calls.", "No Claude-written text is in the training data. Anthropic's terms do not allow using Claude output to train other models, so DeepSeek, whose terms allow it, wrote all of it."], "prog": {"ref_label": "Sonnet 5.5", "metrics": [{"l": "Requirement F1", "v": [58.648648648648646, 79.7311271975181], "ref": 86.35634028892456, "last": "0.80"}, {"l": "Valid JSON", "v": [56.0, 92.0], "ref": 98.0, "last": "92%"}]}, "prog_caption": "Same 50 test calls, first attempt, before and after fine-tuning. Requirement F1 measures how many of the reference requirements the model found and how many of its own were right; 1.0 is perfect. It is shown out of 100 and scored against Fable 5.2's labels. The white tick is Claude Sonnet 5.5.", "rows": [{"key": "claude-fable-5-2.medium", "name": "Claude Fable 5.2", "short": "Fable 5.2", "valid": 100.0, "req_f1": 0.8917748917748917, "con_f1": 0.7653061224489797, "halluc": 0.0, "adv_f1": 0.9175257731958762, "usd": 410.29007999999993, "p50": 96.43132066726685}, {"key": "claude-sonnet-5-5.high", "name": "Claude Sonnet 5.5", "short": "Sonnet 5.5", "valid": 98.0, "req_f1": 0.8635634028892456, "con_f1": 0.7193460490463216, "halluc": 0.0, "adv_f1": 0.9064039408866995, "usd": 145.58932000000001, "p50": 89.51584839820862}, {"key": "qwen3-8b-ft.v2", "name": "Qwen3 8B, fine-tuned", "short": "Qwen3 8B fine-tuned", "valid": 92.0, "req_f1": 0.797311271975181, "con_f1": 0.6185567010309277, "halluc": 0.06, "adv_f1": 0.7924528301886793, "usd": 3.801259646813075, "p50": 51.374722361564636, "fn_usd": 2}, {"key": "deepseek-v4.1-flash.low", "name": "DeepSeek V4.1 Flash (teacher)", "short": "DeepSeek (teacher)", "valid": 78.0, "req_f1": 0.7413268411442483, "con_f1": 0.5949367088607594, "halluc": 0.02, "adv_f1": 0.8502415458937198, "usd": 9.61686359136, "p50": 79.1977469921112, "fn": 1}, {"key": "qwen3-8b-base.zeroshot", "name": "Qwen3 8B, untrained", "short": "Qwen3 8B untrained", "valid": 56.0, "req_f1": 0.5864864864864865, "con_f1": 0.43511450381679384, "halluc": 0.96, "adv_f1": 0.7955801104972374, "usd": 4.672445750898785, "p50": 47.76710772514343}], "table_caption": "50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own score is an upper reference. Invented quotes are quotes that do not appear in the transcript. Claude and DeepSeek prices are list API prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput. Any answer that runs out of output tokens counts as a failure for every model; this happened on 10 of DeepSeek's 50 calls.", "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]}, {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]}, {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]}, {"t": "Qwen3 8B + LoRA", "d": ["410 train, 50 dev", "A100 on Hugging Face", "private model repo"], "hot": true}, {"t": "Scoring", "d": ["50 locked test calls", "first attempt, every model", "call-to-spec's own checks"]}], "limits": ["All calls are synthetic. DeepSeek wrote them, and real calls will be messier.", "The reference labels were written by Fable 5.2, not by people.", "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.", "It handles one call at a time. Updating a record from a follow-up call is not covered yet."], "footer": "Every number on this page comes from a file in the private repo jcallahanp/spec-distill."};
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const f2 = x => x == null ? "—" : x.toFixed(2), pct = x => x == null ? "—" : Math.round(x) + "%";
 const me = r => r.key === D.student_key;
 $("headline").textContent = D.headline;
 $("lede").textContent = D.lede;
-$("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join("");
+$("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b>${esc(k.v)}</b><span>${esc(k.l)}${k.fn ? `<sup>${k.fn}</sup>` : ""}</span></div>`).join("");
 $("why").textContent = D.why;
 $("claude").innerHTML = D.claude_use.map(c => `<li>${esc(c)}</li>`).join("");
 $("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(2, 100 * Math.log10(c.usd) / Math.log10(500))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
@@ -126,10 +126,10 @@ $("notes").innerHTML = D.notes.map((n, i) => `<p class="fn"><sup>${i + 1}</sup> 
 $("progcap").textContent = D.prog_caption;
 $("tblcap").textContent = D.table_caption;
 const rows = D.rows;
-$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Req F1</th><th>Valid JSON</th><th>Invented quotes</th><th>$ / 1k calls</th></tr></thead><tbody>` +
+$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Req F1</th><th>Valid JSON</th><th>Invented quotes</th><th>$ per 1,000 calls</th></tr></thead><tbody>` +
   rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}${r.fn ? `<sup>${r.fn}</sup>` : ""}</td><td>${f2(r.req_f1)}</td><td>${pct(r.valid)}</td><td>${f2(r.halluc)}</td><td>$${r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd)}${r.fn_usd ? `<sup>${r.fn_usd}</sup>` : ""}</td></tr>`).join("") + "</tbody>";
 
-function svg(el, draw) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
+function svg(el, draw, label) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
 
 svg("scatter", (W, H) => {
   const m = {l: 44, r: 18, t: 14, b: 40}, iw = W - m.l - m.r, ih = H - m.t - m.b;
@@ -149,10 +149,10 @@ svg("scatter", (W, H) => {
     g += `<text class="${hot ? "acc" : "lab"}" x="${x + (right ? 12 : -12)}" y="${y + (r.dy || 0) + 4}" text-anchor="${right ? "start" : "end"}">${esc(r.short)}</text>`;
   });
   return g;
-});
+}, "Accuracy and cost: " + D.rows.map(r => `${r.name} F1 ${r.req_f1.toFixed(2)} at $${r.usd.toFixed(2)} per 1,000 calls`).join("; "));
 
 svg("prog", (W, H) => {
-  const P = D.prog, m = {l: Math.min(150, W * 0.32), r: 24, t: 30, b: 30}, iw = W - m.l - m.r;
+  const P = D.prog, narrow = W < 480, m = {l: narrow ? 14 : Math.min(150, W * 0.32), r: 24, t: 34, b: 30}, iw = W - m.l - m.r;
   const rh = (H - m.t - m.b) / P.metrics.length, X = v => m.l + v / 100 * iw;
   let g = "";
   [0, 25, 50, 75, 100].forEach(t => g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`);
@@ -160,7 +160,7 @@ svg("prog", (W, H) => {
   g += `<text x="${m.l}" y="14">○ untrained   ● fine-tuned   | ${esc(P.ref_label)}</text>`;
   P.metrics.forEach((mt, i) => {
     const y = m.t + rh * (i + 0.5), v = mt.v, last = v[v.length - 1];
-    g += `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(mt.l)}</text>`;
+    g += narrow ? `<text class="lab" x="${m.l}" y="${y - 16}">${esc(mt.l)}</text>` : `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(mt.l)}</text>`;
     g += `<line x1="${X(v[0])}" x2="${X(last)}" y1="${y}" y2="${y}" stroke="var(--acc)" stroke-width="4" opacity=".35"/>`;
     if (mt.ref != null) g += `<line x1="${X(mt.ref)}" x2="${X(mt.ref)}" y1="${y - 11}" y2="${y + 11}" stroke="var(--ink)" stroke-width="2" opacity=".7"/>`;
     v.forEach((x, k) => {
@@ -172,7 +172,7 @@ svg("prog", (W, H) => {
     g += `<text class="acc" x="${X(last)}" y="${y - 16}" text-anchor="middle">${esc(mt.last)}</text>`;
   });
   return g;
-});
+}, "Before and after fine-tuning: " + D.prog.metrics.map(m => `${m.l} ${m.v[0].toFixed(0)} to ${m.last}`).join("; ") + `; ${D.prog.ref_label} shown for reference`);
 
 svg("arch", (W, H) => {
   const st = D.arch, n = st.length, vert = W < 860;
@@ -183,10 +183,10 @@ svg("arch", (W, H) => {
     const hot = s.hot;
     g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${hot ? "color-mix(in srgb,var(--acc) 14%,transparent)" : "#161b21"}" stroke="${hot ? "var(--acc)" : "#2a323a"}"/>`;
     g += `<text class="${hot ? "acc" : "lab"}" x="${x + 10}" y="${y + 22}">${esc(s.t)}</text>`;
-    s.d.forEach((line, k) => g += `<text x="${x + 10}" y="${y + 42 + k * 17}">${esc(line)}</text>`);
+    s.d.forEach((line, k) => g += `<text x="${x + 10}" y="${y + 42 + k * 17}">${esc(line[0].toUpperCase() + line.slice(1))}</text>`);
     if (i < n - 1) g += vert ? `<path d="M${x + bw / 2} ${y + bh} v20" stroke="var(--acc)" opacity=".6"/>` : `<path d="M${x + bw} ${y + bh / 2} h20" stroke="var(--acc)" opacity=".6"/>`;
   });
   return g;
-});
+}, "How it was built: " + D.arch.map(s => s.t).join(", then "));
 }
 </script>

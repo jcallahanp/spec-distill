@@ -81,10 +81,10 @@ def main(d, student):
                  f"and valid JSON from {b0['valid']:.0f}% to {st['valid']:.0f}%. Claude Sonnet 5.5 scores {son['req_f1']:.2f} and "
                  f"Fable 5.2 scores {fab['req_f1']:.2f}. On a rented A100 the fine-tuned model costs about ${st['usd']:.2f} per "
                  f"1,000 calls. Sonnet costs ${son['usd']:.0f} at list price."),
-        "kpis": [{"v": f"{b0['req_f1']:.2f} → {st['req_f1']:.2f}", "l": "requirement F1", "acc": True},
-                 {"v": f"{b0['valid']:.0f}% → {st['valid']:.0f}%", "l": "valid JSON", "acc": True},
-                 {"v": f"{b0['halluc']:.2f} → {st['halluc']:.2f}", "l": "invented quotes per call"},
-                 {"v": f"${st['usd']:.2f}", "l": f"per 1,000 calls (Sonnet ${son['usd']:.0f})"}],
+        "kpis": [{"v": f"{b0['req_f1']:.2f} → {st['req_f1']:.2f}", "l": "Requirement F1", "acc": True},
+                 {"v": f"{b0['valid']:.0f}% → {st['valid']:.0f}%", "l": "Valid JSON", "acc": True},
+                 {"v": f"{b0['halluc']:.2f} → {st['halluc']:.2f}", "l": "Invented quotes per call"},
+                 {"v": f"${st['usd']:.2f}", "l": f"Per 1,000 calls (Sonnet ${son['usd']:.0f})", "fn": 2}],
         "why": (f"Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, "
                 f"Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you "
                 f"control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models "
@@ -103,8 +103,9 @@ def main(d, student):
         "prog": {"ref_label": "Sonnet 5.5", "metrics": [
             {"l": "Requirement F1", "v": [100 * b0["req_f1"], 100 * st["req_f1"]], "ref": 100 * son["req_f1"], "last": f"{st['req_f1']:.2f}"},
             {"l": "Valid JSON", "v": [b0["valid"], st["valid"]], "ref": son["valid"], "last": f"{st['valid']:.0f}%"}]},
-        "prog_caption": ("Same 50 test calls, first attempt, before and after fine-tuning. F1 is shown out of 100 and scored "
-                         "against Fable 5.2's labels. The white tick is Claude Sonnet 5.5."),
+        "prog_caption": ("Same 50 test calls, first attempt, before and after fine-tuning. Requirement F1 measures how many of the "
+                         "reference requirements the model found and how many of its own were right; 1.0 is perfect. It is "
+                         "shown out of 100 and scored against Fable 5.2's labels. The white tick is Claude Sonnet 5.5."),
         "rows": rows,
         "table_caption": ("50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own "
                           "score is an upper reference. Invented quotes are quotes that do not appear in the transcript. "
@@ -122,9 +123,7 @@ def main(d, student):
             "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
         ],
-        "footer": (f"Total spend ${total:.2f} of a $60 budget: OpenRouter ${spend['openrouter']:.2f}, Anthropic API "
-                   f"${spend['anthropic']:.2f}, Hugging Face GPU ${spend['hf-jobs']:.2f}. Every number comes from a file in the "
-                   f"private repo jcallahanp/spec-distill."),
+        "footer": "Every number on this page comes from a file in the private repo jcallahanp/spec-distill.",
     }
     html = (ROOT / "docs/page/template.html").read_text().replace("/*DATA*/null", json.dumps(D))
     (ROOT / "docs/page/index.html").write_text(html)
