@@ -19,4 +19,4 @@ checks:
 	$(PY) scripts/provenance_check.py
 	$(PY) scripts/split.py verify
 page:
-	$(PY) docs/page/build_page.py results/$(V) $(STUDENT) qwen3-8b-ft.v1
+	$(PY) docs/page/build_page.py results/$(V) $(STUDENT)
