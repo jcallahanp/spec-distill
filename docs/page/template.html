@@ -11,7 +11,7 @@
 :root{color-scheme:dark;
   --bg:#0b0d10;--card:#12161b;--line:#232a31;--ink:#e6eaee;--dim:#8b96a1;--acc:#3cf0c5;--ref:#6d7782;--track:#1a2027;--grid:#1d242b;
   --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:28px;--t-xl:clamp(32px,4vw,44px);
-  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --s0:2px;--s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
   --r:12px;--r-sm:6px;--font:Inter,system-ui,sans-serif;--display:"Space Grotesk",Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
 body{background:var(--bg);color:var(--ink);font:var(--t-md)/1.55 var(--font);margin:0;overflow-x:clip}
@@ -61,7 +61,8 @@ th,td{text-align:right;padding:var(--s2) var(--s2);border-bottom:1px solid var(-
 th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
 th{color:var(--dim);font-weight:500;vertical-align:bottom}
 tr.me td{color:var(--acc)}
-@media(max-width:600px){th,td{padding:var(--s2) var(--s1)}td:first-child{white-space:normal}.card{padding:var(--s4)}}
+@media(max-width:600px){table{font-size:var(--t-xs)}th,td{padding:var(--s2) var(--s1)}td:first-child{white-space:normal}.card{padding:var(--s4)}}
+@media(max-width:359px){.card{padding:var(--s3)}th,td{padding-inline:var(--s0);padding-block:var(--s2)}th:first-child,td:first-child{padding-left:0}}
 sup{font-size:var(--t-xs);line-height:0;color:var(--dim);margin-left:1px}
 /* footnotes and footer: one size */
 .notes{margin:0;padding-left:var(--s4);color:var(--dim);font-size:var(--t-xs);line-height:1.5}

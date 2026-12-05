@@ -1709,3 +1709,13 @@
 {"ts": "2026-12-05T00:35:40Z", "usd": 0.34, "provider": "hf-jobs", "step": "chunk9-retry", "note": "ft v2 retry a100 492s"}
 {"ts": "2026-12-05T19:22:54Z", "usd": 0.84, "provider": "hf-jobs", "step": "format-test", "note": "v2 with call-to-spec prompt wrapper, A100 ~20 min (estimated from job timings)"}
 {"ts": "2026-12-05T20:16:58Z", "usd": 1.2, "provider": "hf-jobs", "step": "serve-for-cts-eval", "note": "vLLM server job l40sx1 ~40 min (19:38-20:18 UTC) for call-to-spec eval"}
+{"ts": "2026-12-05T21:51:02Z", "usd": 0.008801, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0126", "tokens_out": 12782}
+{"ts": "2026-12-05T21:51:05Z", "usd": 0.0095, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0041", "tokens_out": 13837}
+{"ts": "2026-12-05T21:51:42Z", "usd": 0.020683, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0001", "tokens_out": 25437}
+{"ts": "2026-12-05T21:51:43Z", "usd": 0.019191, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0146", "tokens_out": 21110}
+{"ts": "2026-12-05T21:51:52Z", "usd": 0.007369, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0056", "tokens_out": 19292}
+{"ts": "2026-12-05T21:52:44Z", "usd": 0.010917, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0222", "tokens_out": 21577}
+{"ts": "2026-12-05T21:53:02Z", "usd": 0.03622, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0410", "tokens_out": 40000}
+{"ts": "2026-12-05T21:53:07Z", "usd": 0.009099, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0323", "tokens_out": 22190}
+{"ts": "2026-12-05T21:53:48Z", "usd": 0.015989, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0263", "tokens_out": 31447}
+{"ts": "2026-12-05T21:54:09Z", "usd": 0.011002, "provider": "openrouter", "step": "deepseek-40k-rerun", "note": "deepseek/deepseek-v4.1-flash-1017 test s0006", "tokens_out": 40000}

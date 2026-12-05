@@ -40,6 +40,8 @@ def main(d, student):
         model = k.rsplit(".", 1)[0]
         if k == student:
             n, short = "Qwen3 8B, fine-tuned", "Qwen3 8B fine-tuned"
+        elif k == "deepseek-v4.1-flash.low":
+            continue
         elif model in SHOWN:
             n, short = SHOWN[model]
         else:
@@ -69,16 +71,17 @@ def main(d, student):
     D = {
         "student_key": student,
         "notes": [
-            f"DeepSeek ran out of output tokens on {n_cut} of {n_cut + n_ok} calls, which count as failures. On the {n_ok} it "
-            f"finished it scored {ds_ok:.2f} against {st_ok:.2f} for the fine-tuned model. The fine-tuned model scores higher "
-            f"overall because it finishes more of its answers.",
+            f"DeepSeek is scored with a 40,000-token output limit, the limit it had when writing the training labels. "
+            f"With 24,000 tokens, {n_cut} of its {n_cut + n_ok} answers ran out of space and its score fell to 0.74. The fine-tuned model had a 12,000-token limit; 2 of its "
+            f"answers ran out (repetition loops).",
             f"Assumes batched calls keep the GPU busy (about {meta['test_calls_per_hour']:.0f} calls an hour). One call at a "
             f"time, the same GPU works out to about ${single_usd:.0f} per 1,000 calls.",
         ],
         "headline": "Fine-tuning a small open model to write call specs",
         "lede": (f"The model reads a sales discovery-call transcript and writes a call-to-spec requirements record. I "
                  f"fine-tuned Qwen3 8B on 410 synthetic calls and compared it with Claude and its DeepSeek teacher on the same "
-                 f"50 test calls. Claude Sonnet 5.5 ({son['req_f1']:.2f}) and Fable 5.2 ({fab['req_f1']:.2f}) remain more accurate."),
+                 f"50 test calls. Fable 5.2 ({fab['req_f1']:.2f}), Sonnet 5.5 ({son['req_f1']:.2f}) and the DeepSeek teacher "
+                 f"({ds['req_f1']:.2f}) remain more accurate; the fine-tuned model is the cheapest to run."),
         "kpis": [{"v": f"{b0['req_f1']:.2f} → {st['req_f1']:.2f}", "l": "Requirement F1 (1.0 is perfect)", "acc": True},
                  {"v": f"{b0['valid']:.0f}% → {st['valid']:.0f}%", "l": "Valid JSON", "acc": True},
                  {"v": f"{b0['halluc']:.2f} → {st['halluc']:.2f}", "l": "Invented quotes per call"},
@@ -106,8 +109,7 @@ def main(d, student):
         "table_caption": ("50 test calls, first attempt for every model. F1 is scored against labels Fable 5.2 wrote, which favours Fable. "
                           "Invented quotes are quotes that do not appear in the transcript. Claude costs are Batch API prices (half of "
                           "list), DeepSeek its API price, and Qwen3 an A100 at $2.50 an hour divided by measured batch "
-                          "throughput. Any answer that runs out of output tokens counts as a failure for every model; this happened "
-                          "on 10 of DeepSeek's 50 calls."),
+                          "throughput. An answer that runs out of output tokens counts as a failure for every model."),
         "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]},
                  {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]},
                  {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]},
@@ -116,7 +118,7 @@ def main(d, student):
         "limits": [
             "All calls are synthetic. DeepSeek wrote them, and real calls will be messier.",
             "The reference labels were written by Fable 5.2, not by people.",
-            "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
+            "Fable, Sonnet and the DeepSeek teacher remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
             "The 110 extra training calls were chosen after looking at the first model's mistakes on the test calls, which flatters the final score slightly.",
         ],

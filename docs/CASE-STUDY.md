@@ -8,7 +8,7 @@
 
 - **Data stays in-house.** Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model runs on infrastructure you choose.
 - **Fixed behaviour.** The weights change only when you retrain them. Hosted models change when the vendor updates them.
-- **Cost.** With calls processed in batches, the fine-tuned model costs about $3.80 per 1,000 calls on one rented A100, against $9.62 for the DeepSeek API and $73 and $205 for the Sonnet 5.5 and Fable 5.2 Batch APIs. One call at a time, the same GPU costs about $36 per 1,000 calls.
+- **Cost.** With calls processed in batches, the fine-tuned model costs about $3.80 per 1,000 calls on one rented A100, against $9.74 for the DeepSeek API and $73 and $205 for the Sonnet 5.5 and Fable 5.2 Batch APIs. One call at a time, the same GPU costs about $36 per 1,000 calls.
 
 ## Results
 
@@ -18,13 +18,13 @@ All numbers come from the same 50 locked test calls, first attempt for every mod
 |---|---|---|---|---|
 | Claude Fable 5.2 | 0.89 | 100% | 0.00 | $205 |
 | Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $73 |
+| DeepSeek V4.1 Flash (teacher)¹ | 0.83 | 94% | 0.02 | $9.74 |
 | **Qwen3 8B, fine-tuned** | **0.80** | **92%** | **0.06** | **$3.80** |
-| DeepSeek V4.1 Flash (teacher)¹ | 0.74 | 78% | 0.02 | $9.62 |
 | Qwen3 8B, untrained | 0.59 | 56% | 0.96 | $4.67 |
 
-Fine-tuning raised requirement F1 from 0.59 to 0.80 and valid JSON from 56% to 92%, and cut invented quotes from about one per call to 0.06. Sonnet and Fable are still more accurate.
+Fine-tuning raised requirement F1 from 0.59 to 0.80 and valid JSON from 56% to 92%, and cut invented quotes from about one per call to 0.06. Fable, Sonnet and the DeepSeek teacher are still more accurate; the fine-tuned model is the cheapest to run.
 
-1. DeepSeek ran out of output tokens on 10 of 50 calls, and those count as failures, as they would for any model. On the 40 calls it finished, DeepSeek scored 0.85 and the fine-tuned model 0.80. The fine-tuned model scores higher overall because it finishes more of its answers.
+1. DeepSeek is scored with a 40,000-token output limit, the limit it had when writing the training labels. With 24,000 tokens, 10 of its 50 answers ran out of space and its score fell to 0.74. The fine-tuned model used a 12,000-token limit; 2 of its answers ran out (repetition loops).
 
 Costs are for batch processing: Claude at Batch API prices (half of list), DeepSeek at its API price, and the fine-tuned model on an A100 at $2.50 an hour kept busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls.
 
@@ -49,7 +49,7 @@ Costs are for batch processing: Claude at Batch API prices (half of list), DeepS
 
 - All calls are synthetic. DeepSeek wrote them, and real calls will be messier.
 - The reference labels were written by Fable 5.2, not by people.
-- Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.
+- Fable, Sonnet and the DeepSeek teacher remain more accurate. Records should go through call-to-spec's checks and a human review before use.
 - It handles one call at a time. Updating a record from a follow-up call is not covered yet.
 - The extra calls in the improvement round were chosen by looking at test-set errors, which flatters the second model slightly.
 
