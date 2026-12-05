@@ -1708,3 +1708,4 @@
 {"ts": "2026-12-05T00:16:36Z", "usd": 0.83, "provider": "hf-jobs", "step": "chunk9-eval", "note": "ft v2 eval a100 1197s"}
 {"ts": "2026-12-05T00:35:40Z", "usd": 0.34, "provider": "hf-jobs", "step": "chunk9-retry", "note": "ft v2 retry a100 492s"}
 {"ts": "2026-12-05T19:22:54Z", "usd": 0.84, "provider": "hf-jobs", "step": "format-test", "note": "v2 with call-to-spec prompt wrapper, A100 ~20 min (estimated from job timings)"}
+{"ts": "2026-12-05T20:16:58Z", "usd": 1.2, "provider": "hf-jobs", "step": "serve-for-cts-eval", "note": "vLLM server job l40sx1 ~40 min (19:38-20:18 UTC) for call-to-spec eval"}
