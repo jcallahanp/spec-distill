@@ -2,112 +2,98 @@
 <title>spec-distill results</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE work: a technical case study for a pre-sales hiring team
-   IDEA an instrument readout: one glowing trace (the student) against grey reference models
-   PICTURE quality-vs-cost scatter, log cost axis, student glowing, frontier models grey
-   COLOUR near-black #0b0d10 ground, ink #e6eaee, accent glow #3cf0c5, greys for references, warn #ff8a5c
-   TYPE Space Grotesk 700 display + Inter text
-   LAYOUT laptop: finding + key figures left, scatter right; phone: title, scatter, figures */
-:root{color-scheme:dark;--bg:#0b0d10;--panel:#12161b;--line:#232a31;--ink:#e6eaee;--dim:#8b96a1;--acc:#3cf0c5;--ref:#6d7782;--warn:#ff8a5c}
+/* Design system. Every size, gap and colour on the page comes from these tokens; nothing else is allowed.
+   Type: 5 sizes. xs 12 = captions, footnotes, axis text. sm 14 = tables, labels, chart labels, secondary text.
+   md 16 = body and card titles. lg 28 = key figures. xl = page title (the only display-face text).
+   Space: 4/8/12/16/24/32/48. Components: hero, card (title + body + optional caption), table, bar list, footnotes. */
+:root{color-scheme:dark;
+  --bg:#0b0d10;--card:#12161b;--line:#232a31;--ink:#e6eaee;--dim:#8b96a1;--acc:#3cf0c5;--ref:#6d7782;--track:#1a2027;--grid:#1d242b;
+  --t-xs:12px;--t-sm:14px;--t-md:16px;--t-lg:28px;--t-xl:clamp(32px,4vw,44px);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;
+  --r:12px;--font:Inter,system-ui,sans-serif;--display:"Space Grotesk",Inter,sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;margin:0;overflow-x:clip}
-.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1240px;margin:0 auto}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
-h1{font-size:clamp(30px,4.4vw,50px);font-weight:700}
-h2{font-size:clamp(22px,2.6vw,30px);font-weight:700;margin-bottom:12px}
-h3,.panel>h2{font-family:Inter,system-ui,sans-serif;font-size:16px;font-weight:600;letter-spacing:0;line-height:1.3;margin-bottom:12px}
-p{margin:0 0 12px;max-width:80ch}
-.lede{color:var(--dim);font-size:17px;margin-top:14px}
-.top{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:900px){.top{grid-template-columns:minmax(0,5fr) minmax(0,7fr);align-items:stretch}}
-.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
-.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
-.kpi b{display:block;font:700 clamp(22px,2.6vw,30px)/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap;margin-bottom:4px}
-.kpi span{color:var(--dim);font-size:13px}
+body{background:var(--bg);color:var(--ink);font:var(--t-md)/1.55 var(--font);margin:0;overflow-x:clip}
+.band{padding:var(--s7) max(5vw,var(--s4),env(safe-area-inset-right,0px)) 0 max(5vw,var(--s4),env(safe-area-inset-left,0px))}
+.band:last-child{padding-bottom:var(--s7)}
+.wrap{max-width:1200px;margin:0 auto}
+h1{font:700 var(--t-xl)/1.08 var(--display);letter-spacing:-.02em;margin:0}
+h2{font:600 var(--t-md)/1.3 var(--font);margin:0 0 var(--s3)}
+p{margin:0}
+.dim{color:var(--dim)}
+/* layout: one 2-column grid; cards in a row share height */
+.grid{display:grid;gap:var(--s5);grid-template-columns:minmax(0,1fr)}
+@media(min-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.span2{grid-column:1/-1}}
+.hero .lede{margin-top:var(--s4);color:var(--dim)}
+.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s5)}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4)}
+.kpi b{display:block;font:700 var(--t-lg)/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi span{display:block;margin-top:var(--s1);color:var(--dim);font-size:var(--t-sm)}
 .kpi.acc b{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column}
-.panel>.fig{flex:1}
-.fig{position:relative;min-height:380px}
+/* card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s5);display:flex;flex-direction:column}
+.card>.fig,.card>.rows{flex:1}
+.cap{margin-top:auto;padding-top:var(--s4);color:var(--dim);font-size:var(--t-xs);line-height:1.5}
+.card ul{margin:0;padding-left:var(--s5)}.card li+li{margin-top:var(--s2)}
+/* charts */
+.fig{position:relative;min-height:340px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.fig.short{min-height:300px}
-#prog{min-height:200px}
+#prog{min-height:220px}
 #arch{min-height:620px}
-@media(min-width:900px){#arch{min-height:140px}}
-svg text{font:13px Inter,sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
-svg .lab{fill:var(--ink)}
-svg .acc{fill:var(--acc)}
-.cap{color:var(--dim);font-size:13px;margin-top:10px;max-width:none}
-.grid2{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
-@media(min-width:820px){.grid2{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:stretch}}
-.panel>.rows{flex:1;align-content:center;gap:22px}
-.panel>.cap{margin-top:auto;padding-top:10px}
-.why{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));margin-top:8px}
-.why .panel p{color:var(--dim);font-size:15px;margin:0}
-.scroll{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-th,td{text-align:right;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{color:var(--dim);font-weight:500}
-tr.me td{color:var(--acc)}
-.note{border-left:2px solid var(--warn);padding:4px 12px;color:var(--dim);font-size:14px;margin-top:14px}
-ul{margin:0;padding-left:20px;max-width:80ch}li{margin-bottom:6px}
-.rows{display:grid;gap:10px}
-.row{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
-.track{height:12px;background:#1a2027;border-radius:6px;position:relative;overflow:hidden}
+@media(min-width:900px){#arch{min-height:100px}}
+svg text{font:var(--t-xs) var(--font);fill:var(--dim);paint-order:stroke;stroke:var(--card);stroke-width:4px}
+svg .lab{fill:var(--ink);font-size:var(--t-sm)}
+svg .acc{fill:var(--acc);font-size:var(--t-sm)}
+/* bar list */
+.rows{display:grid;align-content:center;gap:var(--s5)}
+.row{display:grid;grid-template-columns:minmax(8em,13em) minmax(0,1fr) 4.5em;gap:var(--s3);align-items:center;font-size:var(--t-sm)}
+.track{height:var(--s3);background:var(--track);border-radius:6px;position:relative;overflow:hidden}
 .track i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ref)}
 .row.me .track i{background:var(--acc);box-shadow:0 0 12px var(--acc)}
 .row .v{text-align:right;font-variant-numeric:tabular-nums}
-footer{color:var(--dim);font-size:13px}
-.fn{color:var(--dim);font-size:11px;line-height:1.5;margin:0 0 4px;max-width:none}
-sup{font-size:9px;color:var(--dim);margin-left:1px}
-@media(max-width:600px){table{font-size:12px}th,td{padding:6px 4px}th,td:first-child{white-space:normal}}
+/* table */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:var(--t-sm);font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:var(--s2) var(--s2);border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left;padding-left:0}th:last-child,td:last-child{padding-right:0}
+th{color:var(--dim);font-weight:500;vertical-align:bottom}
+tr.me td{color:var(--acc)}
+sup{font-size:.75em;line-height:0;color:var(--dim);margin-left:1px}
+/* footnotes and footer: one size */
+.notes{margin:0;padding-left:var(--s4);color:var(--dim);font-size:var(--t-xs);line-height:1.5}
+.notes li+li{margin-top:var(--s1)}
+.foot{margin-top:var(--s3);color:var(--dim);font-size:var(--t-xs)}
 </style>
 
-<section class="band"><div class="wrap top">
+<section class="band"><div class="wrap grid hero">
   <div>
     <h1 id="headline"></h1>
     <p class="lede" id="lede"></p>
-    <div class="figs" id="kpis"></div>
+    <div class="kpis" id="kpis"></div>
   </div>
-  <div class="panel"><h2>Before and after fine-tuning</h2><div class="fig" id="prog"></div>
+  <div class="card"><h2>Before and after fine-tuning</h2><div class="fig" id="prog"></div>
     <p class="cap" id="progcap"></p></div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <h2>Why self-host</h2>
-  <p id="why"></p>
-</div></section>
-
-<section class="band"><div class="wrap grid2">
-  <div class="panel"><h2>Accuracy and cost</h2><div class="fig" id="scatter"></div>
-    <p class="cap">Requirement F1 against Fable 5.2's labels. Cost per 1,000 calls on a log scale.</p></div>
-  <div class="panel"><h2>Cost per 1,000 calls</h2><div class="rows" id="costs"></div>
+<section class="band"><div class="wrap grid">
+  <div class="card"><h2>Why self-host</h2><p id="why"></p></div>
+  <div class="card"><h2>Cost per 1,000 calls</h2><div class="rows" id="costs"></div>
     <p class="cap">Log scale. Claude and DeepSeek at list API prices, measured on the same 50 test calls. Qwen3 8B on one A100 at $2.50 an hour.</p></div>
+
+  <div class="card"><h2>Accuracy and cost</h2><div class="fig" id="scatter"></div>
+    <p class="cap">Requirement F1 against Fable 5.2's labels. Cost per 1,000 calls on a log scale.</p></div>
+  <div class="card"><h2>Results</h2><div class="scroll"><table id="tbl"></table></div>
+    <p class="cap" id="tblcap"></p></div>
+
+  <div class="card span2"><h2>How it was built</h2><div class="fig" id="arch"></div>
+    <p class="cap">DeepSeek wrote every training call and label.</p></div>
+
+  <div class="card"><h2>How Claude was used</h2><ul id="claude"></ul></div>
+  <div class="card"><h2>Limits</h2><ul id="caveats"></ul></div>
 </div></section>
 
-<section class="band"><div class="wrap">
-  <h2>Results</h2>
-  <div class="scroll"><table id="tbl"></table></div>
-  <p class="cap" id="tblcap"></p>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>How it was built</h2><div class="panel"><div class="fig" id="arch"></div></div>
-  <p class="cap">DeepSeek wrote every training call and label.</p>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>How Claude was used</h2><ul id="claude"></ul>
-</div></section>
-
-<section class="band"><div class="wrap">
-  <h2>Limits</h2><ul id="caveats"></ul>
-</div></section>
-
-<section class="band"><div class="wrap"><div id="notes"></div><footer id="foot"></footer></div></section>
+<section class="band"><div class="wrap"><ol class="notes" id="notes"></ol><p class="foot" id="foot"></p></div></section>
 
 <script>
 {
@@ -124,7 +110,7 @@ $("claude").innerHTML = D.claude_use.map(c => `<li>${esc(c)}</li>`).join("");
 $("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(2, 100 * Math.log10(c.usd) / Math.log10(500))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
 $("caveats").innerHTML = D.limits.map(c => `<li>${esc(c)}</li>`).join("");
 $("foot").textContent = D.footer;
-$("notes").innerHTML = D.notes.map((n, i) => `<p class="fn"><sup>${i + 1}</sup> ${esc(n)}</p>`).join("");
+$("notes").innerHTML = D.notes.map(n => `<li>${esc(n)}</li>`).join("");
 $("progcap").textContent = D.prog_caption;
 $("tblcap").textContent = D.table_caption;
 const rows = D.rows;
@@ -159,7 +145,7 @@ svg("prog", (W, H) => {
   let g = "";
   [0, 25, 50, 75, 100].forEach(t => g += `<line x1="${X(t)}" x2="${X(t)}" y1="${m.t - 6}" y2="${H - m.b}" stroke="#1d242b"/><text x="${X(t)}" y="${H - 10}" text-anchor="middle">${t}</text>`);
   const lx = Math.min(W - 10, m.l + iw);
-  g += `<text x="${m.l}" y="14">○ untrained   ● fine-tuned   | ${esc(P.ref_label)}</text>`;
+  g += `<text x="${m.l}" y="12">○ untrained   ● fine-tuned   | ${esc(P.ref_label)}</text>`;
   P.metrics.forEach((mt, i) => {
     const y = m.t + rh * (i + 0.5), v = mt.v, last = v[v.length - 1];
     g += narrow ? `<text class="lab" x="${m.l}" y="${y - 16}">${esc(mt.l)}</text>` : `<text class="lab" x="${m.l - 10}" y="${y + 4}" text-anchor="end">${esc(mt.l)}</text>`;
@@ -178,15 +164,15 @@ svg("prog", (W, H) => {
 
 svg("arch", (W, H) => {
   const st = D.arch, n = st.length, vert = W < 860;
-  const bw = vert ? W - 40 : (W - 20 * (n + 1)) / n, bh = vert ? (H - 20 * (n + 1)) / n : H - 40;
+  const gap = 16, bw = vert ? W : (W - gap * (n - 1)) / n, bh = vert ? (H - gap * (n - 1)) / n : H;
   let g = "";
   st.forEach((s, i) => {
-    const x = vert ? 20 : 20 + i * (bw + 20), y = vert ? 20 + i * (bh + 20) : (H - bh) / 2;
+    const x = vert ? 0 : i * (bw + gap), y = vert ? i * (bh + gap) : 0;
     const hot = s.hot;
-    g += `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="10" fill="${hot ? "color-mix(in srgb,var(--acc) 14%,transparent)" : "#161b21"}" stroke="${hot ? "var(--acc)" : "#2a323a"}"/>`;
-    g += `<text class="${hot ? "acc" : "lab"}" x="${x + 10}" y="${y + 22}">${esc(s.t)}</text>`;
-    s.d.forEach((line, k) => g += `<text x="${x + 10}" y="${y + 42 + k * 17}">${esc(line[0].toUpperCase() + line.slice(1))}</text>`);
-    if (i < n - 1) g += vert ? `<path d="M${x + bw / 2} ${y + bh} v20" stroke="var(--acc)" opacity=".6"/>` : `<path d="M${x + bw} ${y + bh / 2} h20" stroke="var(--acc)" opacity=".6"/>`;
+    g += `<rect x="${x + .5}" y="${y + .5}" width="${bw - 1}" height="${bh - 1}" rx="10" fill="${hot ? "color-mix(in srgb,var(--acc) 14%,transparent)" : "#161b21"}" stroke="${hot ? "var(--acc)" : "#2a323a"}"/>`;
+    g += `<text class="${hot ? "acc" : "lab"}" x="${x + 12}" y="${y + 22}">${esc(s.t)}</text>`;
+    s.d.forEach((line, k) => g += `<text x="${x + 12}" y="${y + 42 + k * 16}">${esc(line[0].toUpperCase() + line.slice(1))}</text>`);
+    if (i < n - 1) g += vert ? `<path d="M${x + bw / 2} ${y + bh} v${gap}" stroke="var(--acc)" opacity=".6"/>` : `<path d="M${x + bw} ${y + bh / 2} h${gap}" stroke="var(--acc)" opacity=".6"/>`;
   });
   return g;
 }, "How it was built: " + D.arch.map(s => s.t).join(", then "));
