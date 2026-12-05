@@ -72,8 +72,8 @@ def main(d, student):
         "table_caption": ("50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own "
                           "score is an upper reference. Invented quotes are quotes that do not appear in the transcript. "
                           "Claude prices are list prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput. "
-                          "DeepSeek is scored on one attempt. Its training labels were checked and retried, which is how the "
-                          "fine-tuned model can score above it."),
+                          "DeepSeek's score is low because 10 of its 50 answers ran out of output tokens and count as failures. "
+                          "On the 40 it finished, DeepSeek scored 0.85 and the fine-tuned model 0.80, so the teacher is still ahead."),
         "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]},
                  {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]},
                  {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]},
