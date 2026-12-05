@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SHOWN = {  # key prefix -> (table name, chart label)
     "claude-fable-5-2": ("Claude Fable 5.2", "Fable 5.2"),
     "claude-sonnet-5-5": ("Claude Sonnet 5.5", "Sonnet 5.5"),
+    "deepseek-v4.1-flash": ("DeepSeek V4.1 Flash (teacher)", "DeepSeek (teacher)"),
     "qwen3-8b-base": ("Qwen3 8B, untrained", "Qwen3 8B untrained"),
 }
 
@@ -38,15 +39,12 @@ def main(d, student):
     rows.sort(key=lambda r: -r["req_f1"])
     pick = lambda p: next(r for r in rows if r["key"].startswith(p))
     st, b0 = next(r for r in rows if r["key"] == student), pick("qwen3-8b-base")
-    son, fab = pick("claude-sonnet"), pick("claude-fable")
+    son, fab, ds = pick("claude-sonnet"), pick("claude-fable"), pick("deepseek")
     led = [json.loads(l) for l in (ROOT / "results/ledger.jsonl").read_text().splitlines() if l.strip()]
     spend = defaultdict(float)
     for x in led:
         spend[x["provider"]] += x["usd"]
     total = sum(spend.values())
-    # DeepSeek API cost per 1,000 calls, from calls that finished (runaway answers that hit the token cap are left out).
-    dsr = [json.loads(l) for l in (ROOT / d / "raw/deepseek-v4.1-flash.low.test.api.jsonl").read_text().splitlines() if l.strip()]
-    ds_usd = 1000 * sum(x["usd"] for x in dsr if x["finish"] == "stop") / sum(x["finish"] == "stop" for x in dsr)
     D = {
         "student_key": student,
         "headline": "Fine-tuning a small open model to write call specs",
@@ -63,10 +61,10 @@ def main(d, student):
                 f"Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you "
                 f"control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models "
                 f"change when the vendor updates them. It is also the cheapest option measured: about ${st['usd']:.2f} per 1,000 "
-                f"calls on one rented GPU, against ${ds_usd:.2f} for the DeepSeek API, ${son['usd']:.0f} for Sonnet 5.5 and "
+                f"calls on one rented GPU, against ${ds['usd']:.2f} for the DeepSeek API, ${son['usd']:.0f} for Sonnet 5.5 and "
                 f"${fab['usd']:.0f} for Fable 5.2."),
         "costs": [{"name": "Claude Fable 5.2", "usd": fab["usd"]}, {"name": "Claude Sonnet 5.5", "usd": son["usd"]},
-                  {"name": "DeepSeek V4.1 Flash API", "usd": ds_usd}, {"name": "Qwen3 8B, fine-tuned", "usd": st["usd"], "me": True}],
+                  {"name": "DeepSeek V4.1 Flash API", "usd": ds["usd"]}, {"name": "Qwen3 8B, fine-tuned", "usd": st["usd"], "me": True}],
         "claude_use": [
             "Claude Code (Opus 5.5) ran the project: it wrote the code, the scenario list and the prompts DeepSeek used to write calls and labels.",
             "Claude Fable 5.2 wrote the reference labels for the 50 test calls. Every model on this page is scored against them.",
@@ -82,8 +80,9 @@ def main(d, student):
         "rows": rows,
         "table_caption": ("50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own "
                           "score is an upper reference. Invented quotes are quotes that do not appear in the transcript. "
-                          "Claude prices are list prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput."
-                          ""),
+                          "Claude and DeepSeek prices are list API prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured "
+                          "throughput. Any answer that runs out of output tokens counts as a failure for every model; this happened "
+                          "on 10 of DeepSeek's 50 calls."),
         "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]},
                  {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]},
                  {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]},
