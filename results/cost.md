@@ -1,12 +1,12 @@
 # Cost report (2026-12-05)
 
-**Total $37.59 of the $60 cap.** Source: `results/ledger.jsonl` (one row per paid call or job).
+**Total $39.97 of the $60 cap.** Source: `results/ledger.jsonl` (one row per paid call or job).
 
 | provider | $ |
 |---|---|
 | anthropic | 17.49 |
 | openrouter | 11.52 |
-| hf-jobs | 8.58 |
+| hf-jobs | 10.96 |
 
 | provider | step | $ |
 |---|---|---|
@@ -15,17 +15,24 @@
 | hf-jobs | chunk9-train | 3.55 |
 | hf-jobs | chunk7-train | 2.10 |
 | openrouter | chunk3-transcripts | 1.92 |
+| hf-jobs | serve-for-cts-eval | 1.20 |
 | hf-jobs | chunk8-eval | 1.13 |
 | hf-jobs | chunk6-baseline | 0.97 |
+| hf-jobs | format-test | 0.84 |
 | hf-jobs | chunk9-eval | 0.83 |
 | openrouter | chunk9-deepseek-baseline | 0.54 |
+| hf-jobs | chunk9-retry | 0.34 |
+| anthropic | chunk1-smoke | 0.00 |
+| openrouter | chunk1-smoke | 0.00 |
 
 Notes:
-- Anthropic API $17.49: chunk 6 Claude baselines, billed before John's rule (no API billing; Max-plan subagents only). API code paths are now disabled.
-- Claude Code subagents (Fable agreement labels, adversarial test cases, error analysis) ran on the Max plan: $0 billed.
-- Hugging Face GPU = A100 running seconds × $2.50/h from `hf jobs inspect` (6 jobs incl. one failed launch).
+- **Anthropic API, $17.49:** the chunk 6 Claude baselines, billed before John's rule against API billing. The API code paths are now disabled.
+- **Claude Code subagents, $0:** Fable agreement labels, adversarial test cases and error analysis ran on the Max plan.
+- **Hugging Face GPU:** running time × hourly price. A100 jobs are $2.50/h. The call-to-spec serving job ran on an L40S at $1.80/h.
 
 ## Teardown (verified 2026-12-05)
-- `hf jobs ps`: no running jobs. No Inference Endpoints created. No AWS resources (AWS dropped).
-- Left in place (no hourly billing): private model repos (~33 GB, within free private storage), private bucket `spec-distill-runs` (4 MB), private GitHub repo.
-- OpenRouter key `spec-distill` remains ($25 limit); revoke if no further generation is planned.
+- **No billing left:** `hf jobs ps` shows no running jobs. The managed Inference Endpoint (paused, never served) was deleted. There are no AWS resources.
+- **Public:** GitHub repo, GitHub Pages site, and the v2 model repos (`-merged-v2`, `-lora-v2`). The v1 model repos and the `spec-distill-runs` bucket stay private.
+- **To do (John):**
+  - revoke the OpenRouter key `spec-distill`
+  - replace the full-access HF token `HF_ENDPOINTS_TOKEN` with a narrow one, or delete it
