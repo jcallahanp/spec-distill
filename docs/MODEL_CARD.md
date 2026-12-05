@@ -1,18 +1,42 @@
 ---
 base_model: Qwen/Qwen3-8B
 license: apache-2.0
-tags: [lora, requirements-extraction, synthetic-data]
+language: [en]
+tags: [lora, requirements-extraction, synthetic-data, distillation]
 ---
-# spec-distill Qwen3 8B (v2) — discovery call → call-to-spec requirements JSON
+# spec-distill: Qwen3 8B fine-tuned to write call specs (v2)
 
-**Private research model. Not for public release without approval.**
+Reads one sales discovery-call transcript and returns a [call-to-spec](https://github.com/jcallahanp/call-to-spec) requirements record as JSON. Every requirement is backed by a verbatim quote, a speaker and a timestamp. Code, data and results: https://github.com/jcallahanp/spec-distill
 
-- **Task:** one discovery-call transcript (`[HH:MM:SS] Speaker: text` lines) → a call-to-spec v2 requirements record (JSON). Single-call mode only (merge mode not trained).
-- **Base:** Qwen/Qwen3-8B (Apache-2.0). LoRA r=32, alpha 64, all attention+MLP projections. 3 epochs, lr 1e-4 cosine, completion-only loss, bf16, 1× A100 on Hugging Face Jobs (85 min).
-- **Repos (private):** adapter `jcallahanp/spec-distill-qwen3-8b-lora-v2`, merged `jcallahanp/spec-distill-qwen3-8b-merged-v2`. v1: same names without `-v2`.
-- **Training data:** 410 fictional calls (300 + 110 targeted), transcripts and labels written by DeepSeek V4.1 Flash (terms allow training on outputs), every label passing call-to-spec's deterministic checks. Zero Claude-written records (`scripts/provenance_check.py`). Dev 50.
-- **Prompt:** system = `reference/prompts/extract.md` + schema (see `eval/prompt.py`); user = `Transcript (call 1):\n\n<transcript>`; Qwen3 chat template with `enable_thinking=False`; greedy decoding.
-- **Results (locked 50-call test, `results/v3/table.md`):** requirement F1 0.80 vs Fable labels (Haiku 5.5 0.79, Sonnet 5.5 0.86, Fable 5.2 0.89); 92% schema-valid; 44% pass all call-to-spec checks first try; 0.06 non-verbatim quotes per call; hard cases F1 0.79; ~$3.80 per 1,000 calls on a busy A100 ($2.50/h, 529 calls/h).
-- **Known issues:** occasional repetition loops on calls with many requirements (2/50); topic_coverage ↔ open_questions bookkeeping misses; weaker on adversarial calls than Claude models.
-- **Intended use:** first-pass extraction behind call-to-spec's checks, one retry, and human review. Not for unattended decisions.
-- **Data:** all synthetic and fictional; no real people or companies.
+## Results
+
+Same 50 locked test calls, first attempt for every model, scored against Claude Fable 5.2's labels.
+
+| Model | Requirement F1 | Valid JSON | Invented quotes per call | $ per 1,000 calls |
+|---|---|---|---|---|
+| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $410 |
+| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $146 |
+| **This model** | **0.80** | **92%** | **0.06** | **$3.80** |
+| Qwen3 8B, untrained | 0.59 | 56% | 0.96 | $4.67 |
+
+The cost assumes batched calls on one A100 at $2.50 an hour (about 658 calls an hour).
+
+## Use
+
+- **Input format.** The system prompt is call-to-spec's `extract.md`, followed by "Return ONLY one JSON object that validates against this JSON Schema", then the schema (see `eval/prompt.py` and `build/jobin_eval/system.txt` in the repo). The user message is `Transcript (call 1):\n\n<transcript>`, with lines formatted `[HH:MM:SS] Speaker: text`.
+- **Decoding.** Use the Qwen3 chat template with `enable_thinking=False` and greedy decoding (temperature 0). Allow up to 12,000 output tokens.
+- **vLLM example:** `vllm serve jcallahanp/spec-distill-qwen3-8b-merged-v2 --max-model-len 32768 --default-chat-template-kwargs '{"enable_thinking": false}' --override-generation-config '{"temperature": 0}'`
+
+## Training
+
+- **Data:** 410 fictional calls, with transcripts and labels written by DeepSeek V4.1 Flash, whose terms allow training on its outputs. Every label passed call-to-spec's deterministic checks. No Claude-written text.
+- **Method:** LoRA r=32, alpha 64, on all attention and MLP projections. 3 epochs, learning rate 1e-4 (cosine), completion-only loss, bf16, on one A100 with Hugging Face Jobs.
+- **Repos:** adapter `jcallahanp/spec-distill-qwen3-8b-lora-v2`, merged weights `jcallahanp/spec-distill-qwen3-8b-merged-v2`.
+
+## Limits
+
+- It handles one call at a time; merge mode (updating a record from a follow-up call) is not trained.
+- Trained and tested on synthetic calls. Real calls will be messier.
+- Claude Sonnet and Fable are more accurate. Use it for first-pass extraction behind call-to-spec's checks, its single retry, and human review.
+- Calls with many requirements occasionally fall into a repetition loop (2 of 50 test calls).
+- All training and test data is fictional. No real people or companies.

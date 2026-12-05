@@ -26,6 +26,7 @@ ap.add_argument("--inputs", required=True)
 ap.add_argument("--out", required=True)
 ap.add_argument("--gpu-usd-h", type=float, required=True)
 ap.add_argument("--max-tokens", type=int, default=12000)
+ap.add_argument("--wrap", default="train", choices=["train", "cts"], help="user-message wrapper: training format or call-to-spec engine format")
 ap.add_argument("--retry", help="split name: generate only rows of <inputs>/<split>_retry.jsonl {id, transcript, feedback}")
 a = ap.parse_args()
 
@@ -46,7 +47,8 @@ sp = SamplingParams(temperature=0.0, max_tokens=a.max_tokens)
 
 
 def msgs(tr, feedback=None):
-    u = "Transcript (call 1):\n\n" + tr
+    u = ("Transcript (call 1):\n\n" + tr) if a.wrap == "train" else \
+        f'<transcript call_number="1">\n{tr}\n</transcript>\n\nProduce the requirements record.'  # call-to-spec engine/src/extract.ts
     if feedback:  # mirrors call-to-spec's one retry (python/pipeline/extract.py user_message)
         u += "\n\nYour previous record failed these checks. Fix them:\n" + feedback
     return [{"role": "system", "content": system}, {"role": "user", "content": u}]
@@ -72,7 +74,7 @@ if a.retry:
     (out / "meta.json").write_text(json.dumps(meta, indent=1))
     print(json.dumps(meta, indent=1))
     raise SystemExit(0)
-meta = {"model": a.model, "adapter": a.adapter, "gpu_usd_h": a.gpu_usd_h, "load_s": load_s}
+meta = {"model": a.model, "adapter": a.adapter, "wrap": a.wrap, "gpu_usd_h": a.gpu_usd_h, "load_s": load_s}
 test = [json.loads(l) for l in (inp / "test.jsonl").read_text().splitlines()]
 lat = {}
 for r in test[:10]:

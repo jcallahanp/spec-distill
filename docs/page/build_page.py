@@ -123,7 +123,7 @@ def main(d, student):
             "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
         ],
-        "footer": "Every number on this page comes from a file in the private repo jcallahanp/spec-distill.",
+        "footer": "Every number on this page comes from a file in github.com/jcallahanp/spec-distill.",
     }
     html = (ROOT / "docs/page/template.html").read_text().replace("/*DATA*/null", json.dumps(D))
     (ROOT / "docs/page/index.html").write_text(html)

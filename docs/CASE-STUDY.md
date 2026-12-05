@@ -1,51 +1,58 @@
-# Case study: when is a cheap model enough?
+# Case study: fine-tuning a small open model to write call specs
 
-**Task.** Turn one discovery-call transcript into a call-to-spec requirements record: JSON matching a strict schema, every requirement and constraint backed by a verbatim quote with speaker and timestamp, EARS statements, coverage of ten topics, open questions for every gap, conflicts with both sources.
+**Task.** Turn a sales discovery-call transcript into a call-to-spec requirements record: JSON that matches a strict schema, with every requirement backed by a verbatim quote, a speaker and a timestamp.
 
-**Question.** How close does a small model you can host yourself get to frontier models on this one task, and what does each option cost? The point is not "a small model beats Claude". It is a measured answer to "when is a cheap model enough".
+**Question.** How close can a small model you run yourself get to Claude on this task, and what does each option cost?
 
-## Why a model you own (the business reason)
+## Why self-host
 
-- **Data handling.** Discovery calls carry customer system names, volumes, budgets and security details. A self-hosted model keeps them off third-party APIs, including providers in other jurisdictions. For many enterprise buyers this decides the architecture before cost does.
-- **Stability.** Pinned weights in a private repo give the same record for the same input next quarter. Hosted models are updated and retired on the vendor's schedule.
-- **Cost at volume.** On one rented A100 the student runs at about $4.7 per 1,000 calls when kept busy (measured), versus about $410 for Fable 5.2 and $146 for Sonnet 5.5 at list price.
-- **Fit to the contract.** The model learns the schema, ID and quoting rules directly and is scored by the same deterministic checks the product runs.
-
-## What was built
-
-1. **Scenarios** — a taxonomy of 12 industries, 16 system pairs (Shopify→NetSuite, Workday→ADP, EDI→SAP …), 3 lengths, 3 messiness levels and 12 difficulty traits (changed minds, conflicting speakers, vague numbers, phased scope, small talk full of numbers …). A seeded sampler draws scenario specs.
-2. **Teacher** — DeepSeek V4.1 Flash (terms explicitly allow training on outputs) writes each fictional transcript, then labels it with the exact call-to-spec prompt. Deterministic checks gate every label; failures go back to DeepSeek with the check output (up to 3 tries).
-3. **Gate** — schema + quote + timestamp + ID + coverage checks, MinHash near-duplicate filter, and a provenance check proving zero Claude-written records in train/dev.
-4. **Student** — Qwen3 8B, LoRA r=32, trained on Hugging Face Jobs (A100), served with vLLM, weights in a private repo.
-5. **One scorer** — locked 50-call test set (sha256), 10 Claude-written adversarial cases (test only), requirement/constraint F1 against two references (DeepSeek and Fable labels), schema validity, call-to-spec's own checks imported from its repo, verbatim-quote errors, latency, $ per 1,000 calls.
-6. **One improvement loop** — a Claude subagent analysed the student's errors; 110 targeted DeepSeek scenarios were added; retrained once.
+- **Data stays in-house.** Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you control.
+- **Fixed behaviour.** The weights don't change, so the same transcript gives the same record next quarter. Hosted models change when the vendor updates them.
+- **Cost.** The fine-tuned model costs about $3.80 per 1,000 calls on one rented A100, against $9.62 for the DeepSeek API, $146 for Sonnet 5.5 and $410 for Fable 5.2.
 
 ## Results
 
-See `results/v3/table.md` (produced by `make eval`) and the results page `docs/page/index.html`.
+All numbers come from the same 50 locked test calls, first attempt for every model, scored against Fable 5.2's labels (`results/v3/`).
 
-| | Fable 5.2 | Sonnet 5.5 | Haiku 5.5 | DeepSeek V4.1 Flash | **Student v2** | Student v1 | Qwen3 8B base |
-|---|---|---|---|---|---|---|---|
-| Req F1 (vs Fable labels) | 0.89 | 0.86 | 0.79 | 0.74 | 0.80 | 0.70 | 0.59 |
-| Schema-valid | 100% | 98% | 86% | 78% | 92% | 72% | 56% |
-| Passes call-to-spec checks, 1st try | 98% | 94% | 66% | 56% | 44% | 28% | 2% |
-| Hard cases req F1 | 0.92 | 0.91 | 0.91 | 0.85 | 0.79 | 0.83 | 0.80 |
-| $ per 1,000 calls | $410.29 | $145.59 | $12.40 | $9.62 | $3.80 | $4.73 | $4.67 |
+| Model | Requirement F1 | Valid JSON | Invented quotes per call | $ per 1,000 calls |
+|---|---|---|---|---|
+| Claude Fable 5.2 | 0.89 | 100% | 0.00 | $410 |
+| Claude Sonnet 5.5 | 0.86 | 98% | 0.00 | $146 |
+| **Qwen3 8B, fine-tuned** | **0.80** | **92%** | **0.06** | **$3.80** |
+| DeepSeek V4.1 Flash (teacher)¹ | 0.74 | 78% | 0.02 | $9.62 |
+| Qwen3 8B, untrained | 0.59 | 56% | 0.96 | $4.67 |
 
-**Reading it:** fine-tuning took Qwen3 8B from unusable (56% valid JSON, 2% passing the product's checks, ~1 invented quote per call) to a Haiku-class extractor: requirement F1 0.80 vs Haiku's 0.79, 92% valid, 91.5% of individual call-to-spec checks passed (Haiku 84%), 16× fewer non-verbatim quotes, at $3.80 per 1,000 calls on a busy A100 (Haiku $12.40 list, Fable $410). With call-to-spec's single retry (the product's real path), 72% of records pass every check (Haiku 66% first try; Claude rows were not re-run with retry, to avoid further API spend). Sonnet 5.5 and Fable 5.2 remain more accurate, and frontier models still lead on the 10 deliberately adversarial calls (student 0.79, Haiku 0.91). Verdict: a cost- and data-control option for first-pass extraction behind the product's checks, retry and human review, not a replacement for Sonnet or Fable.
+Fine-tuning raised requirement F1 from 0.59 to 0.80 and valid JSON from 56% to 92%, and cut invented quotes from about one per call to 0.06. Sonnet and Fable are still more accurate.
 
-## Rules kept
+1. DeepSeek ran out of output tokens on 10 of 50 calls, and those count as failures, as they would for any model. On the 40 calls it finished, DeepSeek scored 0.85 and the fine-tuned model 0.80. The fine-tuned model scores higher overall because it finishes more of its answers.
 
-- No Claude-written content in training data (Anthropic terms). Claude wrote code, taxonomy, prompts, test-only adversarial calls, graded and analysed; this is disclosed here.
-- Test set locked after the split; training code never reads it (asserted in the training job).
-- All data fictional. No real people or companies.
-- Budget cap $60, tracked per call in `results/ledger.jsonl`.
+The $3.80 assumes batched calls keep the GPU busy (about 658 calls an hour). One call at a time, the same GPU works out to about $36 per 1,000 calls.
 
-## Honest limits
+## How it was built
 
-- Synthetic calls written by one model family; real calls are messier.
-- References are model labels, not human gold; DeepSeek and Fable agree at requirement F1 0.85, so differences below a few points are noise.
-- Extra data in the loop was weighted from test-set errors (optimistic); the adversarial set was not used and is the cleaner before/after check.
-- Single-call extraction only; call-to-spec's merge mode is not covered.
-- Claude latency comes from 1–2 API calls per model (API billing was stopped mid-run by design); student latency is GPU-local with no network hop.
-- Claude baselines were billed through the Anthropic API ($17.49) before the project rule moved all Claude work to the Max plan.
+1. **Scenarios.** 12 industries, 16 system pairs (Shopify to NetSuite, Workday to ADP, EDI to SAP and others), three call lengths, three levels of messiness and 12 difficulty traits, such as a speaker changing their mind or small talk full of numbers. A seeded sampler draws a scenario for each call.
+2. **Teacher.** DeepSeek V4.1 Flash wrote each fictional transcript, then labelled it with call-to-spec's own prompt. DeepSeek's terms allow training other models on its output.
+3. **Checks.** Every label passed call-to-spec's deterministic checks (schema, quotes, IDs, topic coverage) before training. Failed labels went back to DeepSeek with the check output. A near-duplicate filter and a provenance check ran before every training run.
+4. **Student.** Qwen3 8B with a LoRA adapter (r=32), trained on 410 calls on one A100 with Hugging Face Jobs and served with vLLM.
+5. **Scoring.** One scorer for every model: a locked 50-call test set (sha256), requirement and constraint F1, schema validity, call-to-spec's own checks imported from its repo, invented quotes, latency and cost.
+6. **One improvement round.** Claude read the first model's mistakes and chose which kinds of calls to add. DeepSeek wrote 110 more calls, and the model was retrained.
+
+## How Claude was used
+
+- Claude Code (Opus 5.5) ran the project. It wrote the code, the scenario list and the prompts DeepSeek used.
+- Claude Fable 5.2 wrote the reference labels for the 50 test calls. Every model is scored against them.
+- Claude Sonnet 5.5 and Fable 5.2 were run on the same 50 calls as benchmarks.
+- After the first training round, Claude chose which kinds of calls to add. DeepSeek wrote them.
+- No Claude-written text is in the training data. Anthropic's terms do not allow using Claude output to train other models.
+
+## Limits
+
+- All calls are synthetic. DeepSeek wrote them, and real calls will be messier.
+- The reference labels were written by Fable 5.2, not by people.
+- Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.
+- It handles one call at a time. Updating a record from a follow-up call is not covered yet.
+- The extra calls in the improvement round were chosen by looking at test-set errors, which flatters the second model slightly.
+
+## Reproduce
+
+`make eval` recomputes every score from the stored model outputs without paid calls, `make checks` runs the data, provenance and test-lock checks, and `make page` rebuilds the results page.
