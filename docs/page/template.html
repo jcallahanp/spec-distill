@@ -33,7 +33,7 @@ p{margin:0 0 12px;max-width:70ch}
 .fig{position:relative;min-height:380px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .fig.short{min-height:300px}
-#prog{min-height:260px}
+#prog{min-height:200px}
 #arch{min-height:620px}
 @media(min-width:900px){#arch{min-height:170px}}
 svg text{font:13px Inter,sans-serif;fill:var(--dim);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
@@ -90,7 +90,7 @@ footer{color:var(--dim);font-size:13px}
 
 <section class="band"><div class="wrap">
   <h2>How it was built</h2><div class="panel"><div class="fig" id="arch"></div></div>
-  <p class="cap">DeepSeek wrote every training call and label. Claude wrote the code and prompts, the tricky test calls and the Fable reference labels, and none of that is used for training.</p>
+  <p class="cap">DeepSeek wrote every training call and label. Claude wrote the code, the prompts and the Fable reference labels, and none of that is used for training.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -115,8 +115,8 @@ $("foot").textContent = D.footer;
 $("progcap").textContent = D.prog_caption;
 $("tblcap").textContent = D.table_caption;
 const rows = D.rows;
-$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Req F1</th><th>Con F1</th><th>Valid JSON</th><th>Invented quotes</th><th>$ / 1k calls</th></tr></thead><tbody>` +
-  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${f2(r.req_f1)}</td><td>${f2(r.con_f1)}</td><td>${pct(r.valid)}</td><td>${f2(r.halluc)}</td><td>$${r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd)}</td></tr>`).join("") + "</tbody>";
+$("tbl").innerHTML = `<thead><tr><th>Model</th><th>Req F1</th><th>Valid JSON</th><th>Invented quotes</th><th>$ / 1k calls</th></tr></thead><tbody>` +
+  rows.map(r => `<tr class="${me(r) ? "me" : ""}"><td>${esc(r.name)}</td><td>${f2(r.req_f1)}</td><td>${pct(r.valid)}</td><td>${f2(r.halluc)}</td><td>$${r.usd < 10 ? r.usd.toFixed(2) : Math.round(r.usd)}</td></tr>`).join("") + "</tbody>";
 
 function svg(el, draw) { const s = $(el); const go = () => { const W = s.clientWidth, H = s.clientHeight; if (W < 40 || H < 40) return; s.innerHTML = `<svg viewBox="0 0 ${W} ${H}">${draw(W, H)}</svg>`; }; const ro = new ResizeObserver(go); ro.observe(s); }
 

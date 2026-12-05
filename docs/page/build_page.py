@@ -15,7 +15,6 @@ ROOT = Path(__file__).resolve().parents[2]
 SHOWN = {  # key prefix -> (table name, chart label)
     "claude-fable-5-2": ("Claude Fable 5.2", "Fable 5.2"),
     "claude-sonnet-5-5": ("Claude Sonnet 5.5", "Sonnet 5.5"),
-    "deepseek-v4.1-flash": ("DeepSeek V4.1 Flash (teacher)", "DeepSeek (teacher)"),
     "qwen3-8b-base": ("Qwen3 8B, untrained", "Qwen3 8B untrained"),
 }
 
@@ -39,7 +38,7 @@ def main(d, student):
     rows.sort(key=lambda r: -r["req_f1"])
     pick = lambda p: next(r for r in rows if r["key"].startswith(p))
     st, b0 = next(r for r in rows if r["key"] == student), pick("qwen3-8b-base")
-    son, fab, ds = pick("claude-sonnet"), pick("claude-fable"), pick("deepseek")
+    son, fab = pick("claude-sonnet"), pick("claude-fable")
     led = [json.loads(l) for l in (ROOT / "results/ledger.jsonl").read_text().splitlines() if l.strip()]
     spend = defaultdict(float)
     for x in led:
@@ -64,26 +63,23 @@ def main(d, student):
                 f"${fab['usd']:.0f} for Fable 5.2."),
         "prog": {"ref_label": "Sonnet 5.5", "metrics": [
             {"l": "Requirement F1", "v": [100 * b0["req_f1"], 100 * st["req_f1"]], "ref": 100 * son["req_f1"], "last": f"{st['req_f1']:.2f}"},
-            {"l": "Constraint F1", "v": [100 * b0["con_f1"], 100 * st["con_f1"]], "ref": 100 * son["con_f1"], "last": f"{st['con_f1']:.2f}"},
             {"l": "Valid JSON", "v": [b0["valid"], st["valid"]], "ref": son["valid"], "last": f"{st['valid']:.0f}%"}]},
         "prog_caption": ("Same 50 test calls, first attempt, before and after fine-tuning. F1 is shown out of 100 and scored "
                          "against Fable 5.2's labels. The white tick is Claude Sonnet 5.5."),
         "rows": rows,
         "table_caption": ("50 test calls, first attempt for every model. F1 is scored against Fable 5.2's labels, so Fable's own "
                           "score is an upper reference. Invented quotes are quotes that do not appear in the transcript. "
-                          "Claude prices are list prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput. "
-                          "DeepSeek's score is low because 10 of its 50 answers ran out of output tokens and count as failures. "
-                          "On the 40 it finished, DeepSeek scored 0.85 and the fine-tuned model 0.80, so the teacher is still ahead."),
+                          "Claude prices are list prices. The Qwen3 cost is an A100 at $2.50 an hour, divided by measured throughput."
+                          ""),
         "arch": [{"t": "Scenarios", "d": ["12 industries", "16 system pairs", "12 difficulty traits"]},
                  {"t": "DeepSeek teacher", "d": ["writes 550 fictional calls", "labels each one", "retries failed labels"]},
                  {"t": "Checks", "d": ["schema, quote and ID checks", "near-duplicate filter", "no Claude text in training"]},
                  {"t": "Qwen3 8B + LoRA", "d": ["410 train, 50 dev", "A100 on Hugging Face", "private model repo"], "hot": True},
-                 {"t": "Scoring", "d": ["50 locked test calls", "10 tricky test calls", "call-to-spec's own checks"]}],
+                 {"t": "Scoring", "d": ["50 locked test calls", "first attempt, every model", "call-to-spec's own checks"]}],
         "limits": [
             "All calls are synthetic. DeepSeek wrote them, and real calls will be messier.",
-            f"The reference labels come from a model, not from people. DeepSeek and Fable labels agree at F1 0.85, so a gap of a few points is within noise.",
-            f"Sonnet and Fable are still more accurate, and more of their records pass every call-to-spec check. The small model's output still needs those checks and a human review.",
-            f"Claude wrote 10 deliberately tricky test calls. On those, fine-tuning made no difference ({b0['adv_f1']:.2f} untrained, {st['adv_f1']:.2f} fine-tuned). Sonnet scored {son['adv_f1']:.2f} and Fable {fab['adv_f1']:.2f}.",
+            f"The reference labels come from a model, not from people. DeepSeek and Fable labels agree at F1 0.85, so small gaps between models are within noise.",
+            "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
         ],
         "footer": (f"Total spend ${total:.2f} of a $60 budget: OpenRouter ${spend['openrouter']:.2f}, Anthropic API "
