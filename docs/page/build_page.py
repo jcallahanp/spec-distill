@@ -78,7 +78,7 @@ def main(d, student):
                  {"t": "Scoring", "d": ["50 locked test calls", "first attempt, every model", "call-to-spec's own checks"]}],
         "limits": [
             "All calls are synthetic. DeepSeek wrote them, and real calls will be messier.",
-            f"The reference labels come from a model, not from people. DeepSeek and Fable labels agree at F1 0.85, so small gaps between models are within noise.",
+            "The reference labels were written by Fable 5.2, not by people.",
             "Sonnet and Fable remain more accurate. Records should go through call-to-spec's checks and a human review before use.",
             "It handles one call at a time. Updating a record from a follow-up call is not covered yet.",
         ],
