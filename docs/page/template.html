@@ -77,9 +77,11 @@ footer{color:var(--dim);font-size:13px}
   <p id="why"></p>
 </div></section>
 
-<section class="band"><div class="wrap">
+<section class="band"><div class="wrap grid2">
   <div class="panel"><h3>Accuracy and cost</h3><div class="fig" id="scatter"></div>
     <p class="cap">Requirement F1 against Fable 5.2's labels. Cost per 1,000 calls on a log scale.</p></div>
+  <div class="panel"><h3>Cost per 1,000 calls</h3><div class="rows" id="costs"></div>
+    <p class="cap">Log scale. Claude and DeepSeek at list API prices, measured on the same 50 test calls. Qwen3 8B on one A100 at $2.50 an hour.</p></div>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -90,7 +92,11 @@ footer{color:var(--dim);font-size:13px}
 
 <section class="band"><div class="wrap">
   <h2>How it was built</h2><div class="panel"><div class="fig" id="arch"></div></div>
-  <p class="cap">DeepSeek wrote every training call and label. Claude wrote the code, the prompts and the Fable reference labels, and none of that is used for training.</p>
+  <p class="cap">DeepSeek wrote every training call and label.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>How Claude was used</h2><ul id="claude"></ul>
 </div></section>
 
 <section class="band"><div class="wrap">
@@ -110,6 +116,8 @@ $("headline").textContent = D.headline;
 $("lede").textContent = D.lede;
 $("kpis").innerHTML = D.kpis.map(k => `<div class="kpi${k.acc ? " acc" : ""}"><b>${esc(k.v)}</b><span>${esc(k.l)}</span></div>`).join("");
 $("why").textContent = D.why;
+$("claude").innerHTML = D.claude_use.map(c => `<li>${esc(c)}</li>`).join("");
+$("costs").innerHTML = D.costs.map(c => `<div class="row${c.me ? " me" : ""}"><span>${esc(c.name)}</span><div class="track"><i style="width:${Math.max(2, 100 * Math.log10(c.usd) / Math.log10(500))}%"></i></div><span class="v">$${c.usd < 10 ? c.usd.toFixed(2) : Math.round(c.usd)}</span></div>`).join("");
 $("caveats").innerHTML = D.limits.map(c => `<li>${esc(c)}</li>`).join("");
 $("foot").textContent = D.footer;
 $("progcap").textContent = D.prog_caption;

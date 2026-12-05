@@ -44,6 +44,9 @@ def main(d, student):
     for x in led:
         spend[x["provider"]] += x["usd"]
     total = sum(spend.values())
+    # DeepSeek API cost per 1,000 calls, from calls that finished (runaway answers that hit the token cap are left out).
+    dsr = [json.loads(l) for l in (ROOT / d / "raw/deepseek-v4.1-flash.low.test.api.jsonl").read_text().splitlines() if l.strip()]
+    ds_usd = 1000 * sum(x["usd"] for x in dsr if x["finish"] == "stop") / sum(x["finish"] == "stop" for x in dsr)
     D = {
         "student_key": student,
         "headline": "Fine-tuning a small open model to write call specs",
@@ -56,11 +59,21 @@ def main(d, student):
                  {"v": f"{b0['valid']:.0f}% → {st['valid']:.0f}%", "l": "valid JSON", "acc": True},
                  {"v": f"{b0['halluc']:.2f} → {st['halluc']:.2f}", "l": "invented quotes per call"},
                  {"v": f"${st['usd']:.2f}", "l": f"per 1,000 calls (Sonnet ${son['usd']:.0f})"}],
-        "why": (f"Discovery calls contain customer system names, data volumes, budgets and security details. A self-hosted model "
-                f"keeps those transcripts on servers you control. Its weights are fixed, so the same transcript gives the same "
-                f"record next quarter, while hosted models change when the vendor updates them. It is also cheaper at volume: "
-                f"about ${st['usd']:.2f} per 1,000 calls on one rented GPU, against ${son['usd']:.0f} for Sonnet 5.5 and "
+        "why": (f"Discovery calls contain customer system names, data volumes, budgets and security details. Calling DeepSeek, "
+                f"Sonnet or Fable sends every transcript to an outside provider. A self-hosted model keeps them on servers you "
+                f"control. Its weights are fixed, so the same transcript gives the same record next quarter, while hosted models "
+                f"change when the vendor updates them. It is also the cheapest option measured: about ${st['usd']:.2f} per 1,000 "
+                f"calls on one rented GPU, against ${ds_usd:.2f} for the DeepSeek API, ${son['usd']:.0f} for Sonnet 5.5 and "
                 f"${fab['usd']:.0f} for Fable 5.2."),
+        "costs": [{"name": "Claude Fable 5.2", "usd": fab["usd"]}, {"name": "Claude Sonnet 5.5", "usd": son["usd"]},
+                  {"name": "DeepSeek V4.1 Flash API", "usd": ds_usd}, {"name": "Qwen3 8B, fine-tuned", "usd": st["usd"], "me": True}],
+        "claude_use": [
+            "Claude Code (Opus 5.5) ran the project: it wrote the code, the scenario list and the prompts DeepSeek used to write calls and labels.",
+            "Claude Fable 5.2 wrote the reference labels for the 50 test calls. Every model on this page is scored against them.",
+            "Claude Sonnet 5.5 and Fable 5.2 were run on the same 50 calls as benchmarks.",
+            "After the first training round, Claude read the model's mistakes and chose which kinds of calls to add. DeepSeek wrote those calls.",
+            "No Claude-written text is in the training data. Anthropic's terms do not allow using Claude output to train other models, so DeepSeek, whose terms allow it, wrote all of it.",
+        ],
         "prog": {"ref_label": "Sonnet 5.5", "metrics": [
             {"l": "Requirement F1", "v": [100 * b0["req_f1"], 100 * st["req_f1"]], "ref": 100 * son["req_f1"], "last": f"{st['req_f1']:.2f}"},
             {"l": "Valid JSON", "v": [b0["valid"], st["valid"]], "ref": son["valid"], "last": f"{st['valid']:.0f}%"}]},
