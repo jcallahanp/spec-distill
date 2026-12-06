@@ -28,8 +28,8 @@ p{margin:0}
 .hero .lede{margin-top:var(--s4);color:var(--dim)}
 .kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s3);margin-top:var(--s5)}
 @media(max-width:440px){.kpis{grid-template-columns:minmax(0,1fr)}}
-.kpi{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4)}
-.kpi b{display:block;font:700 var(--t-lg)/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi{container-type:inline-size;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:var(--s3) var(--s4)}
+.kpi b{display:block;font:700 clamp(var(--t-md),15cqi,var(--t-lg))/1.15 var(--font);letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .kpi span{display:block;margin-top:var(--s1);color:var(--dim);font-size:var(--t-sm)}
 .kpi.acc b{color:var(--acc);text-shadow:0 0 18px color-mix(in srgb,var(--acc) 45%,transparent)}
 /* card */
